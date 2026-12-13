@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import hmac
 import html
 import ipaddress
 import json
@@ -2945,7 +2946,16 @@ function runTrial(url, body) {{
             trial_remaining: Optional[int] = None
             genesis_key = request.headers.get("X-Genesis-Key")
             key_credits_remaining: Optional[int] = None
-            if not auth_header and genesis_key:
+            origin_secret = os.getenv("X402LAYER_ORIGIN_KEY", "").strip()
+            provided_origin_key = (
+                request.headers.get("x-api-key")
+                or request.headers.get("x-origin-key")
+                or request.headers.get("x-x402layer-key")
+                or ""
+            ).strip()
+            if not auth_header and origin_secret and provided_origin_key and hmac.compare_digest(provided_origin_key, origin_secret):
+                use_trial = True
+            elif not auth_header and genesis_key:
                 kres = server_instance.credit_ledger.consume_credit(genesis_key, cost_credits=1)
                 if kres.get("ok"):
                     use_trial = True

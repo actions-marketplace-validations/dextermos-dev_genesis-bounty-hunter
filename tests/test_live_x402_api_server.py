@@ -1400,6 +1400,23 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
                 cross_replay = onchain_srv.handle_request("/api/v1/x402/ping", {"ping": "replay"}, auth_payment_header="D" * 64)
                 self.assertEqual(cross_replay["status"], 402)
 
+    def test_22_origin_key_proxy_bypass(self):
+        import os
+        from fastapi.testclient import TestClient
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+
+        with patch.dict(os.environ, {"X402LAYER_ORIGIN_KEY": "sec_x402layer_123"}):
+            # Wrong or missing origin key -> 402
+            bad = client.post("/api/v1/x402/ping", json={"ping": "no"}, headers={"x-api-key": "wrong"})
+            self.assertEqual(bad.status_code, 402)
+
+            # Matching X402LAYER_ORIGIN_KEY -> 200 OK
+            good = client.post("/api/v1/x402/ping", json={"ping": "proxy"}, headers={"x-api-key": "sec_x402layer_123"})
+            self.assertEqual(good.status_code, 200)
+            self.assertTrue(good.json()["data"]["pong"])
+
 
 if __name__ == "__main__":
     unittest.main()
