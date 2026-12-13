@@ -17,6 +17,7 @@ import socket
 import sqlite3
 import sys
 import time
+from decimal import Decimal
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlparse
 
@@ -165,8 +166,14 @@ class LiveX402MicroServiceServer:
                 break
         return raw
 
+    def _nano_quote(self, cost_usd: float) -> tuple[Decimal, int]:
+        """Exact Decimal conversion from route price to XNO and atomic raw (10**30)."""
+        xno_amt = max(Decimal("0.001"), Decimal(str(cost_usd)).quantize(Decimal("0.0001")))
+        raw_amt = int(xno_amt * (Decimal(10) ** 30))
+        return xno_amt, raw_amt
+
     def verify_nano_xno_payment(self, block_hash: str, min_usdc_amount: float) -> Dict[str, Any]:
-        """Verifica on-chain en Nano Mainnet el bloque send hacia OFFICIAL_NANO_WALLET."""
+        """Verifica on-chain en Nano Mainnet el bloque send reciente hacia OFFICIAL_NANO_WALLET."""
         h = block_hash.strip().upper()
         replay_key = f"nano:{h}"
         if self._is_tx_consumed(replay_key):
@@ -186,12 +193,14 @@ class LiveX402MicroServiceServer:
             return {"ok": False, "error": "Nano send block not yet confirmed"}
         if info.get("subtype") != "send":
             return {"ok": False, "error": "Nano block subtype is not send"}
+        block_ts = int(info.get("local_timestamp") or 0)
+        if block_ts < int(time.time()) - 600:
+            return {"ok": False, "error": "Nano send block expired or too old (must be recent)"}
         contents = info.get("contents") or {}
         if contents.get("link_as_account") != self.OFFICIAL_NANO_WALLET:
             return {"ok": False, "error": "Nano send block recipient does not match OFFICIAL_NANO_WALLET"}
 
-        xno_required = max(0.001, round(float(min_usdc_amount), 4))
-        raw_required = int(round(xno_required * (10**30)))
+        _, raw_required = self._nano_quote(min_usdc_amount)
         sent_raw = int(info.get("amount") or 0)
         if sent_raw < raw_required:
             return {"ok": False, "error": f"Insufficient Nano payment: sent {sent_raw} raw < {raw_required} raw"}
@@ -1594,11 +1603,11 @@ class LiveX402MicroServiceServer:
                     "network": "nano:mainnet",
                     "asset": "XNO",
                     "payTo": self.OFFICIAL_NANO_WALLET,
-                    "amount": str(int(round(max(0.001, round(cost, 4)) * (10**30)))),
+                    "amount": str(self._nano_quote(cost)[1]),
                     "maxTimeoutSeconds": 300,
                     "extra": {
                         "currency": "XNO",
-                        "amountXno": str(max(0.001, round(cost, 4))),
+                        "amountXno": str(self._nano_quote(cost)[0]),
                         "facilitator": "https://facilitator.pursekeeper.dev",
                         "header": "X-Nano-Payment",
                     },
@@ -1649,30 +1658,41 @@ class LiveX402MicroServiceServer:
     def verify_and_settle_x402_payload(
         self, payment_payload: Dict[str, Any], endpoint: str, cost: float
     ) -> Dict[str, Any]:
-        """Verifica y liquida un payload EIP-3009 (PAYMENT-SIGNATURE) mediante el facilitator x402."""
-        amount_units = str(int(round(cost * 1_000_000)))
+        """Verifica y liquida un payload x402 (EIP-3009 Base o nano:mainnet) mediante el facilitator correspondiente."""
         version = int(payment_payload.get("x402Version", 2) or 2)
-        payment_requirements = {
-            "scheme": "exact",
-            "network": "eip155:8453" if version >= 2 else "base",
-            "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-            "payTo": self.OFFICIAL_SETTLEMENT_WALLET,
-            "maxTimeoutSeconds": 300,
-            "extra": {"name": "USD Coin", "version": "2"},
-        }
-        if version >= 2:
-            payment_requirements["amount"] = amount_units
+        accepted_net = str((payment_payload.get("accepted") or {}).get("network") or payment_payload.get("network") or "")
+        if accepted_net == "nano:mainnet":
+            nano_req = self.build_402_challenge(endpoint, cost)["accepts"][1]
+            body = {
+                "x402Version": version,
+                "paymentPayload": payment_payload,
+                "paymentRequirements": nano_req,
+            }
+            fac_urls = ["https://facilitator.pursekeeper.dev"]
         else:
-            payment_requirements["maxAmountRequired"] = amount_units
-            payment_requirements["resource"] = f"https://genesis-x402-gateway.onrender.com{endpoint}"
+            amount_units = str(int(round(cost * 1_000_000)))
+            payment_requirements = {
+                "scheme": "exact",
+                "network": "eip155:8453" if version >= 2 else "base",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "payTo": self.OFFICIAL_SETTLEMENT_WALLET,
+                "maxTimeoutSeconds": 300,
+                "extra": {"name": "USD Coin", "version": "2"},
+            }
+            if version >= 2:
+                payment_requirements["amount"] = amount_units
+            else:
+                payment_requirements["maxAmountRequired"] = amount_units
+                payment_requirements["resource"] = f"https://genesis-x402-gateway.onrender.com{endpoint}"
+            body = {
+                "x402Version": version,
+                "paymentPayload": payment_payload,
+                "paymentRequirements": payment_requirements,
+            }
+            fac_urls = self.facilitator_urls
 
-        body = {
-            "x402Version": version,
-            "paymentPayload": payment_payload,
-            "paymentRequirements": payment_requirements,
-        }
         last_err: Optional[Exception] = None
-        for fac_url in self.facilitator_urls:
+        for fac_url in fac_urls:
             try:
                 v_resp = requests.post(f"{fac_url}/verify", json=body, timeout=12)
                 v_resp.raise_for_status()
@@ -1690,6 +1710,7 @@ class LiveX402MicroServiceServer:
                 return {
                     "ok": True,
                     "tx_hash": tx_hash,
+                    "network": "nano:mainnet" if accepted_net == "nano:mainnet" else "eip155:8453",
                     "facilitator": fac_url,
                     "settlement_response": s_data,
                 }
@@ -1712,6 +1733,7 @@ class LiveX402MicroServiceServer:
 
         cost = self.ENDPOINT_PRICING[endpoint]
         tx_hash = "free-trial"
+        payment_rail = "eip155:8453"
         settlement_response: Optional[Dict[str, Any]] = None
 
         if not auth_payment_header and not allow_free_trial:
@@ -1743,6 +1765,7 @@ class LiveX402MicroServiceServer:
                         return {"status": 402, "error": verif.get("error", "Payment verification failed")}
                     self._mark_tx_consumed(tx_hash, endpoint, cost)
             elif re.fullmatch(r"[0-9a-fA-F]{64}", tx_hash):
+                payment_rail = "nano:mainnet"
                 if self.verify_onchain:
                     try:
                         verif = self.verify_nano_xno_payment(tx_hash, cost)
@@ -1755,6 +1778,9 @@ class LiveX402MicroServiceServer:
                 payment_payload = self._decode_x402_payment_payload(auth_payment_header)
                 if not payment_payload:
                     return {"status": 400, "error": "Invalid Base L2 transaction proof hash or PAYMENT-SIGNATURE"}
+                accepted_net = str((payment_payload.get("accepted") or {}).get("network") or payment_payload.get("network") or "")
+                if accepted_net == "nano:mainnet":
+                    payment_rail = "nano:mainnet"
                 if self.verify_onchain:
                     try:
                         verif = self.verify_and_settle_x402_payload(payment_payload, endpoint, cost)
@@ -1763,6 +1789,8 @@ class LiveX402MicroServiceServer:
                     if not verif.get("ok"):
                         return {"status": 402, "error": verif.get("error", "x402 signature verification failed")}
                     tx_hash = verif.get("tx_hash") or f"facilitator:{hashlib.sha256(auth_payment_header.encode()).hexdigest()[:16]}"
+                    if verif.get("network") == "nano:mainnet":
+                        payment_rail = "nano:mainnet"
                     settlement_response = verif.get("settlement_response")
                     if tx_hash.startswith("0x") and not self._is_tx_consumed(tx_hash):
                         self._mark_tx_consumed(tx_hash, endpoint, cost)
@@ -1879,17 +1907,32 @@ class LiveX402MicroServiceServer:
         else:
             result = {"status": "SUCCESS"}
 
-        out: Dict[str, Any] = {
-            "status": 200,
-            "data": result,
-            "receipt": {
-                "mode": "free_trial" if (allow_free_trial and not auth_payment_header) else "x402_paid",
-                "cost_usdc": 0.0 if (allow_free_trial and not auth_payment_header) else cost,
+        is_free = allow_free_trial and not auth_payment_header
+        if payment_rail == "nano:mainnet" and not is_free:
+            xno_cost, _ = self._nano_quote(cost)
+            receipt_obj: Dict[str, Any] = {
+                "mode": "x402_paid",
+                "asset": "XNO",
+                "cost_xno": float(xno_cost),
+                "network": "Nano Mainnet (nano:mainnet)",
+                "beneficiary": self.OFFICIAL_NANO_WALLET,
+                "tx_proof": tx_hash,
+                "timestamp": int(time.time()),
+            }
+        else:
+            receipt_obj = {
+                "mode": "free_trial" if is_free else "x402_paid",
+                "cost_usdc": 0.0 if is_free else cost,
                 "network": "Base L2 (8453)",
                 "beneficiary": self.OFFICIAL_SETTLEMENT_WALLET,
                 "tx_proof": tx_hash,
                 "timestamp": int(time.time()),
-            },
+            }
+
+        out: Dict[str, Any] = {
+            "status": 200,
+            "data": result,
+            "receipt": receipt_obj,
         }
         if settlement_response is not None:
             out["settlement_response"] = settlement_response

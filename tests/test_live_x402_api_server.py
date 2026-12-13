@@ -1322,12 +1322,16 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         wk = client.get("/.well-known/x402").json()
         self.assertEqual(len(wk["payments"]), 2)
 
-        # On-chain Nano block verification + replay protection
+        # On-chain Nano block verification + replay protection + exact Decimal raw + freshness + receipt
         import tempfile
+        import time as _t
         from pathlib import Path
         nano_hash = "B" * 64
         with tempfile.TemporaryDirectory() as tmpd:
             onchain_srv = LiveX402MicroServiceServer(verify_onchain=True, db_path=str(Path(tmpd) / "nano.sqlite"))
+
+            # Exact 10**27 raw check (no float drift)
+            self.assertEqual(accepts[1]["amount"], "1000000000000000000000000000")
 
             def fake_nano_rpc(url, json=None, headers=None, timeout=8):
                 m = MagicMock()
@@ -1335,7 +1339,8 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
                 m.json.return_value = {
                     "confirmed": "true",
                     "subtype": "send",
-                    "amount": str(int(0.002 * 10**30)),
+                    "local_timestamp": str(int(_t.time())),
+                    "amount": "1000000000000000000000000000",
                     "contents": {"link_as_account": onchain_srv.OFFICIAL_NANO_WALLET},
                 }
                 return m
@@ -1344,9 +1349,53 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
                 ok_res = onchain_srv.handle_request("/api/v1/x402/ping", {"ping": "nano"}, auth_payment_header=nano_hash)
                 self.assertEqual(ok_res["status"], 200, ok_res)
                 self.assertTrue(ok_res["data"]["pong"])
+                self.assertEqual(ok_res["receipt"]["network"], "Nano Mainnet (nano:mainnet)")
+                self.assertEqual(ok_res["receipt"]["asset"], "XNO")
+                self.assertEqual(ok_res["receipt"]["cost_xno"], 0.001)
+                self.assertNotIn("cost_usdc", ok_res["receipt"])
                 # Replay rejected
                 replay_res = onchain_srv.handle_request("/api/v1/x402/ping", {"ping": "nano"}, auth_payment_header=nano_hash)
                 self.assertEqual(replay_res["status"], 402)
+
+            # Old historical block rejected
+            def fake_old_nano_rpc(url, json=None, headers=None, timeout=8):
+                m = MagicMock()
+                m.raise_for_status.return_value = None
+                m.json.return_value = {
+                    "confirmed": "true",
+                    "subtype": "send",
+                    "local_timestamp": "1700000000",
+                    "amount": "1000000000000000000000000000",
+                    "contents": {"link_as_account": onchain_srv.OFFICIAL_NANO_WALLET},
+                }
+                return m
+
+            with patch("tools.live_x402_api_server.requests.post", side_effect=fake_old_nano_rpc):
+                old_res = onchain_srv.handle_request("/api/v1/x402/ping", {"ping": "old"}, auth_payment_header="C" * 64)
+                self.assertEqual(old_res["status"], 402)
+
+            # PAYMENT-SIGNATURE with accepted.network=nano:mainnet routes to facilitator.pursekeeper.dev
+            import base64 as _b64
+            import json as _json
+            nano_sig = _b64.b64encode(_json.dumps({"x402Version": 2, "accepted": {"network": "nano:mainnet"}, "payload": {"block": {}}}).encode()).decode()
+            called_urls = []
+
+            def fake_pursekeeper_fac(url, json=None, timeout=12):
+                called_urls.append(url)
+                m = MagicMock()
+                m.raise_for_status.return_value = None
+                if url.endswith("/verify"):
+                    m.json.return_value = {"isValid": True}
+                else:
+                    m.json.return_value = {"success": True, "transaction": "D" * 64}
+                return m
+
+            with patch("tools.live_x402_api_server.requests.post", side_effect=fake_pursekeeper_fac):
+                fac_res = onchain_srv.handle_request("/api/v1/x402/ping", {"ping": "fac"}, auth_payment_header=nano_sig)
+                self.assertEqual(fac_res["status"], 200, fac_res)
+                self.assertTrue(any("facilitator.pursekeeper.dev/verify" in u for u in called_urls))
+                self.assertTrue(any("facilitator.pursekeeper.dev/settle" in u for u in called_urls))
+                self.assertEqual(fac_res["receipt"]["network"], "Nano Mainnet (nano:mainnet)")
 
 
 if __name__ == "__main__":
