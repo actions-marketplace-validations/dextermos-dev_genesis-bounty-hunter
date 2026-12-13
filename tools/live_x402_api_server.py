@@ -760,10 +760,15 @@ class LiveX402MicroServiceServer:
                 scripts = ver_obj.get("scripts") or {}
                 has_install_scripts = any(k in scripts for k in ("preinstall", "install", "postinstall"))
                 license_name = str(j.get("license") or ver_obj.get("license") or "")
+                raw_repo = ver_obj.get("repository") or j.get("repository") or {}
+                repo_url = raw_repo.get("url") if isinstance(raw_repo, dict) else str(raw_repo or "")
                 meta_info = {
                     "versions_count": len(j.get("versions") or {}),
                     "created_at": (j.get("time") or {}).get("created"),
                     "modified_at": (j.get("time") or {}).get("modified"),
+                    "maintainers_count": len(j.get("maintainers") or []),
+                    "deprecated": bool(ver_obj.get("deprecated")),
+                    "repository_url": re.sub(r"\.git$", "", repo_url.replace("git+", "")) if repo_url else "",
                 }
             else:
                 reg = requests.get(f"https://pypi.org/pypi/{name}/json", timeout=8)
@@ -773,7 +778,15 @@ class LiveX402MicroServiceServer:
                 info = j.get("info") or {}
                 latest_version = str(info.get("version") or "")
                 license_name = str(info.get("license") or "")
-                meta_info = {"versions_count": len(j.get("releases") or {}), "author": info.get("author")}
+                proj_urls = info.get("project_urls") or {}
+                repo_url = str(proj_urls.get("Source") or proj_urls.get("Repository") or info.get("home_page") or "")
+                meta_info = {
+                    "versions_count": len(j.get("releases") or {}),
+                    "author": info.get("author"),
+                    "maintainers_count": 1 if info.get("author") else 0,
+                    "deprecated": False,
+                    "repository_url": repo_url,
+                }
         except Exception as exc:
             return {"ok": False, "ecosystem": eco, "name": name, "error": str(exc)}
 
@@ -823,10 +836,11 @@ class LiveX402MicroServiceServer:
                 pass
 
         is_brand_new = age_days is not None and age_days < 14
+        is_deprecated = bool(meta_info.get("deprecated"))
         verdict = (
             "RISKY"
             if (vulns or typosquat_suspect or (is_brand_new and has_install_scripts))
-            else ("WARN" if (has_install_scripts or is_brand_new or meta_info.get("versions_count", 0) <= 1) else "TRUSTED")
+            else ("WARN" if (has_install_scripts or is_brand_new or is_deprecated or meta_info.get("versions_count", 0) <= 1) else "TRUSTED")
         )
         return {
             "ok": True,
@@ -999,7 +1013,30 @@ class LiveX402MicroServiceServer:
                 "char_count": 0,
             }
         extracted = self._extract_clean_web(url_str, max_chars=max_chars)
-        if not extracted.get("ok"):
+        title = str(extracted.get("title") or "").strip() if extracted.get("ok") else ""
+        body_text = str(extracted.get("text") or extracted.get("content") or "").strip() if extracted.get("ok") else ""
+        render_mode = "http_direct"
+
+        # JS/SPA fallback when direct HTTP returns empty/blocked or asks to enable JS
+        if (
+            not extracted.get("ok")
+            or len(body_text) < 15
+            or "enable javascript" in body_text.lower()
+        ) and self._is_public_http_url(url_str):
+            try:
+                jr = requests.get(
+                    f"https://r.jina.ai/{url_str}",
+                    timeout=8,
+                    headers={"User-Agent": "Genesis-SafeFetch/1.0"},
+                )
+                jtxt = str(getattr(jr, "text", "") or "").strip()
+                if getattr(jr, "status_code", 0) == 200 and len(jtxt) > len(body_text):
+                    body_text = jtxt[:max_chars]
+                    render_mode = "js_fallback"
+            except Exception:
+                pass
+
+        if not body_text and not extracted.get("ok"):
             return {
                 "ok": False,
                 "url": url_str,
@@ -1010,9 +1047,8 @@ class LiveX402MicroServiceServer:
                 "title": "",
                 "markdown": "",
                 "char_count": 0,
+                "render_mode": render_mode,
             }
-        title = str(extracted.get("title") or "").strip()
-        body_text = str(extracted.get("text") or extracted.get("content") or "").strip()
         inj = self._check_prompt_injection(body_text[:12000])
         inj_safe = bool(inj.get("safe", True))
         md = f"# {title}\n\n{body_text}".strip() if title else body_text
@@ -1026,6 +1062,7 @@ class LiveX402MicroServiceServer:
             "title": title,
             "markdown": md if inj_safe else "",
             "char_count": len(md) if inj_safe else 0,
+            "render_mode": render_mode,
         }
 
     def _audit_agent_skill(self, target: str) -> Dict[str, Any]:
@@ -1151,6 +1188,63 @@ class LiveX402MicroServiceServer:
             if combined is not None and combined < 0.995:
                 arb_candidates.append(entry)
 
+        kalshi_markets: List[Dict[str, Any]] = []
+        try:
+            k_resp = requests.get(
+                "https://api.elections.kalshi.com/trade-api/v2/markets?status=open&limit=50",
+                timeout=6,
+                headers={"User-Agent": "Genesis-PolymarketEdge/1.0"},
+            )
+            if getattr(k_resp, "status_code", 0) == 200:
+                raw_k = k_resp.json().get("markets") or []
+                for km in raw_k:
+                    ya = km.get("yes_ask")
+                    na = km.get("no_ask")
+                    if ya is None or na is None:
+                        continue
+                    ya_f = round(float(ya) / 100.0, 4)
+                    na_f = round(float(na) / 100.0, 4)
+                    k_comb = round(ya_f + na_f, 4)
+                    kalshi_markets.append(
+                        {
+                            "ticker": km.get("ticker") or "",
+                            "title": km.get("title") or km.get("subtitle") or "Kalshi Market",
+                            "yes_ask": ya_f,
+                            "no_ask": na_f,
+                            "combined_ask": k_comb,
+                            "arb_edge_bps": round((1.0 - k_comb) * 10_000, 1),
+                            "volume_24h": float(km.get("volume_24h") or km.get("volume") or 0.0),
+                        }
+                    )
+                kalshi_markets.sort(key=lambda x: x["volume_24h"], reverse=True)
+        except Exception:
+            pass
+
+        cross_matches: List[Dict[str, Any]] = []
+        stop_words = {"will", "the", "with", "from", "that", "this", "what", "when", "before", "after", "more", "than"}
+        for pm in analyzed:
+            p_words = {w for w in re.findall(r"[a-z0-9]{4,}", str(pm["question"]).lower()) if w not in stop_words}
+            if not p_words or not pm["best_asks"]:
+                continue
+            p_yes = pm["best_asks"][0]
+            for km in kalshi_markets[:25]:
+                k_words = {w for w in re.findall(r"[a-z0-9]{4,}", str(km["title"]).lower()) if w not in stop_words}
+                overlap = p_words & k_words
+                if len(overlap) >= 2:
+                    spread_bps = round(abs(p_yes - km["yes_ask"]) * 10_000, 1)
+                    cross_matches.append(
+                        {
+                            "polymarket_question": pm["question"],
+                            "kalshi_title": km["title"],
+                            "kalshi_ticker": km["ticker"],
+                            "polymarket_yes_ask": p_yes,
+                            "kalshi_yes_ask": km["yes_ask"],
+                            "yes_spread_bps": spread_bps,
+                            "matched_terms": sorted(overlap)[:5],
+                        }
+                    )
+                    break
+
         return {
             "ok": True,
             "markets_scanned": len(markets),
@@ -1158,6 +1252,9 @@ class LiveX402MicroServiceServer:
             "arb_candidates_count": len(arb_candidates),
             "arb_candidates": arb_candidates,
             "top_markets": analyzed,
+            "kalshi_markets_scanned": len(kalshi_markets),
+            "kalshi_top_markets": kalshi_markets[:6],
+            "cross_venue_matches": cross_matches[:5],
         }
 
     def _extract_structured_web(self, url: str) -> Dict[str, Any]:

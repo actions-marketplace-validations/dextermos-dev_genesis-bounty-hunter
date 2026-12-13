@@ -991,6 +991,94 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             props = t["inputSchema"]["properties"]
             self.assertTrue(any("examples" in prop for prop in props.values()))
 
+    def test_18_kalshi_cross_venue_js_fallback_and_package_metadata(self):
+        valid_tx = "0x" + "7" * 64
+
+        def fake_get(url, timeout=8, headers=None):
+            m = MagicMock()
+            m.status_code = 200
+            if "gamma-api.polymarket.com" in url:
+                m.json.return_value = [
+                    {
+                        "question": "Will Bitcoin reach 150k in 2026?",
+                        "slug": "btc-150k-2026",
+                        "liquidity": 90000,
+                        "volume": 350000,
+                        "clobTokenIds": ["t1", "t2"],
+                    }
+                ]
+            elif "clob.polymarket.com" in url:
+                m.json.return_value = {"asks": [{"price": "0.42" if "t1" in url else "0.56"}]}
+            elif "api.elections.kalshi.com" in url:
+                m.json.return_value = {
+                    "markets": [
+                        {
+                            "ticker": "BTC-150K-26",
+                            "title": "Bitcoin reach 150k before 2026 ends",
+                            "yes_ask": 48,
+                            "no_ask": 51,
+                            "volume_24h": 42000,
+                        }
+                    ]
+                }
+            elif "r.jina.ai" in url:
+                m.text = "# Rendered Docs\n\n" + ("Clean SPA content extracted from JS app. " * 12)
+            elif "example.org/spa" in url:
+                m.text = "<html><title>SPA App</title><body><div id='root'></div></body></html>"
+            elif "registry.npmjs.org" in url:
+                m.json.return_value = {
+                    "dist-tags": {"latest": "2.0.0"},
+                    "maintainers": [{"name": "alice"}, {"name": "bob"}],
+                    "repository": {"type": "git", "url": "git+https://github.com/org/pkg.git"},
+                    "versions": {
+                        "2.0.0": {"scripts": {}, "license": "MIT", "deprecated": "Use new-pkg instead"},
+                        "1.0.0": {"scripts": {}, "license": "MIT"},
+                    },
+                    "time": {"created": "2022-01-01T00:00:00Z"},
+                }
+            else:
+                m.json.return_value = {}
+            return m
+
+        def fake_osv(url, json=None, timeout=8):
+            m = MagicMock()
+            m.json.return_value = {"vulns": []}
+            return m
+
+        with patch("tools.live_x402_api_server.requests.get", side_effect=fake_get), patch(
+            "tools.live_x402_api_server.requests.post", side_effect=fake_osv
+        ):
+            edge = self.server.handle_request(
+                "/api/v1/market/polymarket-edge",
+                {"max_markets": 5, "min_liquidity": 1000},
+                auth_payment_header=valid_tx,
+            )
+            self.assertEqual(edge["status"], 200)
+            self.assertEqual(edge["data"]["kalshi_markets_scanned"], 1)
+            self.assertEqual(len(edge["data"]["cross_venue_matches"]), 1)
+            self.assertEqual(edge["data"]["cross_venue_matches"][0]["yes_spread_bps"], 600.0)
+
+            sf = self.server.handle_request(
+                "/api/v1/agent/safe-fetch",
+                {"url": "https://example.org/spa"},
+                auth_payment_header=valid_tx,
+            )
+            self.assertEqual(sf["status"], 200)
+            self.assertTrue(sf["data"]["safe_for_rag"])
+            self.assertEqual(sf["data"]["render_mode"], "js_fallback")
+            self.assertIn("Rendered Docs", sf["data"]["markdown"])
+
+            pkg = self.server.handle_request(
+                "/api/v1/agent/package-trust",
+                {"ecosystem": "npm", "name": "legacy-pkg"},
+                auth_payment_header=valid_tx,
+            )
+            self.assertEqual(pkg["status"], 200)
+            self.assertEqual(pkg["data"]["maintainers_count"], 2)
+            self.assertTrue(pkg["data"]["deprecated"])
+            self.assertEqual(pkg["data"]["verdict"], "WARN")
+            self.assertEqual(pkg["data"]["repository_url"], "https://github.com/org/pkg")
+
 
 if __name__ == "__main__":
     unittest.main()
