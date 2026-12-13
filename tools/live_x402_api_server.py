@@ -3193,8 +3193,12 @@ function runTrial(url, body) {{
         fwd = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
         ip = fwd or (request.client.host if request.client else "unknown")
         cost = float(server_instance.ENDPOINT_PRICING.get(endpoint, 0.0))
-        daily_limit = 1 if cost >= 0.015 else 2
-        tier_tag = "premium" if cost >= 0.015 else "standard"
+        if endpoint in ("/api/v1/guard/compress-and-protect", "/api/v1/harness/audit-pr"):
+            daily_limit = 8
+            tier_tag = "saas_wedge"
+        else:
+            daily_limit = 1 if cost >= 0.015 else 2
+            tier_tag = "premium" if cost >= 0.015 else "standard"
         day_key = f"{datetime.now(timezone.utc).strftime('%Y-%m-%d')}:{ip}:{tier_tag}"
         used = trial_quota.get(day_key, 0)
         if used >= daily_limit:

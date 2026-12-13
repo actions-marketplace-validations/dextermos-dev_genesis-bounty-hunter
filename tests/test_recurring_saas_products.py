@@ -131,6 +131,24 @@ class TestRecurringSaasProducts(unittest.TestCase):
         self.assertEqual(r_ok.status_code, 200)
         self.assertEqual(r_ok.json()["data"]["verdict"], "PASS")
 
+    def test_04_saas_wedge_trial_quota_is_8_per_day(self):
+        headers = {"X-Forwarded-For": "203.0.113.77"}
+        for idx in range(8):
+            r = self.client.post(
+                "/api/v1/harness/audit-pr?trial=1",
+                json={"diff": f"+++ b/f{idx}.py\n+x = {idx}\n"},
+                headers=headers,
+            )
+            self.assertEqual(r.status_code, 200, f"Trial call {idx+1}/8 should succeed")
+            self.assertEqual(r.json().get("trial_remaining_today"), 7 - idx)
+
+        r9 = self.client.post(
+            "/api/v1/harness/audit-pr?trial=1",
+            json={"diff": "+++ b/f9.py\n+x = 9\n"},
+            headers=headers,
+        )
+        self.assertEqual(r9.status_code, 402)
+
 
 if __name__ == "__main__":
     unittest.main()

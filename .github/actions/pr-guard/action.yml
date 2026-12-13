@@ -1,0 +1,91 @@
+name: 'Genesis Pre-PR Harness Guard'
+description: 'Audits PR diffs against 8 deterministic security & prompt-injection checks via Genesis Sovereign x402 API (8 free trial runs/day or X-Genesis-Key).'
+inputs:
+  genesis_api_key:
+    description: 'Optional X-Genesis-Key for unlimited/paid runs (omit to use 8 free trial runs/day)'
+    required: false
+    default: ''
+  gateway_url:
+    description: 'Genesis x402 Gateway base URL'
+    required: false
+    default: 'https://genesis-x402-gateway.onrender.com'
+  fail_on_block:
+    description: 'Fail the workflow step when verdict is BLOCK'
+    required: false
+    default: 'true'
+outputs:
+  verdict:
+    description: 'Harness verdict (PASS or BLOCK)'
+    value: ${{ steps.audit.outputs.verdict }}
+  score:
+    description: 'Security score (0-100)'
+    value: ${{ steps.audit.outputs.score }}
+runs:
+  using: 'composite'
+  steps:
+    - name: Run Genesis Pre-PR Harness
+      id: audit
+      shell: bash
+      env:
+        GENESIS_KEY: ${{ inputs.genesis_api_key }}
+        GATEWAY_URL: ${{ inputs.gateway_url }}
+        FAIL_ON_BLOCK: ${{ inputs.fail_on_block }}
+      run: |
+        python3 - <<'PY'
+        import json, os, subprocess, sys, urllib.request, urllib.error
+
+        diff = subprocess.check_output(
+            ["git", "diff", "HEAD~1", "HEAD"], stderr=subprocess.DEVNULL
+        ).decode("utf-8", errors="ignore")[:12000] if os.path.exists(".git") else ""
+
+        if not diff.strip():
+            diff = subprocess.check_output(
+                ["git", "diff", "--cached"], stderr=subprocess.DEVNULL
+            ).decode("utf-8", errors="ignore")[:12000] if os.path.exists(".git") else ""
+
+        gateway = os.environ["GATEWAY_URL"].rstrip("/")
+        key = os.environ.get("GENESIS_KEY", "").strip()
+        url = f"{gateway}/api/v1/harness/audit-pr" + ("" if key else "?trial=1")
+        headers = {"Content-Type": "application/json"}
+        if key:
+            headers["X-Genesis-Key"] = key
+
+        payload = json.dumps({"diff": diff or "# no diff detected"}).encode("utf-8")
+        req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                raw = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", errors="ignore")
+            print(f"::warning::Genesis PR Guard HTTP {e.code}: {body[:300]}")
+            sys.exit(0)
+
+        data = raw.get("data", raw)
+        verdict = data.get("verdict", "PASS")
+        score = str(data.get("score", 100))
+        findings = data.get("findings", [])
+
+        with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+            fh.write(f"verdict={verdict}\n")
+            fh.write(f"score={score}\n")
+
+        summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary_path:
+            lines = [
+                f"## Genesis Pre-PR Harness: **{verdict}** (Score: `{score}/100`)",
+                "",
+            ]
+            if findings:
+                lines.append("| Severity | Rule | Detail |")
+                lines.append("|---|---|---|")
+                for f in findings[:15]:
+                    lines.append(f"| `{f.get('severity', '')}` | `{f.get('rule', '')}` | {f.get('message', '')} |")
+            else:
+                lines.append("No deterministic security or prompt-injection findings detected.")
+            with open(summary_path, "a") as sf:
+                sf.write("\n".join(lines) + "\n")
+
+        print(f"Genesis PR Guard Verdict: {verdict} (Score: {score}/100, Findings: {len(findings)})")
+        if os.environ.get("FAIL_ON_BLOCK", "true").lower() == "true" and verdict == "BLOCK":
+            sys.exit(1)
+        PY

@@ -1,7 +1,7 @@
 {
   "name": "genesis-x402-mcp",
   "mcpName": "io.github.dextermos-dev/genesis-x402-gateway",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "Zero-key AI Agent Security Firewall & RFC-x402 v2 MCP bridge (Base L2 USDC + 3 free tools)",
   "bin": {
     "genesis-x402-mcp": "bin/genesis-x402-mcp.js"

@@ -27,6 +27,52 @@ async function runCliCommand(argv) {
   if (cmd === "audit-pr" && arg && fs.existsSync(arg)) {
     prDiff = fs.readFileSync(arg, "utf8").slice(0, 50000);
   }
+  const path = require("path");
+  if (cmd === "init-ci") {
+    const wfDir = path.join(process.cwd(), ".github", "workflows");
+    const wfPath = path.join(wfDir, "genesis-pr-guard.yml");
+    fs.mkdirSync(wfDir, { recursive: true });
+    const yaml = [
+      "name: Genesis PR Security Guard",
+      "on:",
+      "  pull_request:",
+      "    types: [opened, synchronize, reopened]",
+      "jobs:",
+      "  pr-guard:",
+      "    runs-on: ubuntu-latest",
+      "    steps:",
+      "      - uses: actions/checkout@v4",
+      "        with:",
+      "          fetch-depth: 2",
+      "      - uses: dextermos-dev/genesis-bounty-hunter/.github/actions/pr-guard@main",
+      "        with:",
+      "          genesis_api_key: ${{ secrets.GENESIS_API_KEY }}",
+      "",
+    ].join("\n");
+    fs.writeFileSync(wfPath, yaml, "utf8");
+    console.log(`Created ${wfPath}`);
+    process.exit(0);
+  }
+  if (cmd === "init-mcp") {
+    const mcpPath = path.join(process.cwd(), ".mcp.json");
+    let cfg = { mcpServers: {} };
+    if (fs.existsSync(mcpPath)) {
+      try {
+        cfg = JSON.parse(fs.readFileSync(mcpPath, "utf8"));
+      } catch {}
+    }
+    cfg.mcpServers = cfg.mcpServers || {};
+    cfg.mcpServers["genesis-x402"] = {
+      command: "npx",
+      args: ["-y", "genesis-x402-mcp"],
+      env: {
+        GENESIS_API_KEY: "${GENESIS_API_KEY}",
+      },
+    };
+    fs.writeFileSync(mcpPath, JSON.stringify(cfg, null, 2) + "\n", "utf8");
+    console.log(`Updated ${mcpPath}`);
+    process.exit(0);
+  }
   const routes = {
     audit: { path: "/api/v1/agent/skill-audit", body: { url: arg || "dextermos-dev/genesis-bounty-hunter" } },
     "audit-pr": { path: "/api/v1/harness/audit-pr", body: { diff: prDiff || "+++ b/app.py\n+print(1)\n" } },
@@ -41,9 +87,11 @@ async function runCliCommand(argv) {
   if (cmd === "--help" || cmd === "-h" || !routes[cmd]) {
     console.log(
       [
-        "Genesis Sovereign x402 MCP & CLI (v3.2.0)",
+        "Genesis Sovereign x402 MCP & CLI (v3.3.0)",
         "Usage:",
         "  genesis-x402-mcp                      # Start stdio MCP bridge",
+        "  genesis-x402-mcp init-ci              # Generate .github/workflows/genesis-pr-guard.yml",
+        "  genesis-x402-mcp init-mcp             # Configure .mcp.json for Claude/Cursor",
         "  genesis-x402-mcp guard <html_or_json> # Compress tokens, cut loops & block injection",
         "  genesis-x402-mcp audit-pr <diff_file> # Pre-PR secret & shell-sink security harness",
         "  genesis-x402-mcp webhook <https_url>  # Register reliable HMAC webhook + DLQ proxy",
