@@ -1707,9 +1707,9 @@ def create_fastapi_app(verify_onchain: bool = True):
             "schema": {
                 "type": "object",
                 "properties": {
-                    "ecosystem": {"type": "string", "description": "npm or pypi"},
-                    "name": {"type": "string", "description": "Package name"},
-                    "version": {"type": "string", "description": "Optional version"},
+                    "ecosystem": {"type": "string", "description": "npm or pypi", "default": "npm", "examples": ["npm", "pypi"]},
+                    "name": {"type": "string", "description": "Package name", "examples": ["express", "langchain"]},
+                    "version": {"type": "string", "description": "Optional version", "examples": ["4.19.2"]},
                 },
                 "required": ["ecosystem", "name"],
             },
@@ -1741,8 +1741,8 @@ def create_fastapi_app(verify_onchain: bool = True):
             "schema": {
                 "type": "object",
                 "properties": {
-                    "url": {"type": "string", "description": "Public URL to safely fetch for RAG"},
-                    "max_chars": {"type": "integer", "description": "Max characters (500-20000)", "default": 8000},
+                    "url": {"type": "string", "description": "Public URL to safely fetch for RAG", "examples": ["https://docs.cdp.coinbase.com/x402/welcome"]},
+                    "max_chars": {"type": "integer", "description": "Max characters (500-20000)", "default": 8000, "examples": [4000, 8000]},
                 },
                 "required": ["url"],
             },
@@ -1754,7 +1754,7 @@ def create_fastapi_app(verify_onchain: bool = True):
             "schema": {
                 "type": "object",
                 "properties": {
-                    "url": {"type": "string", "description": "GitHub repo URL, owner/repo slug, or direct SKILL.md URL"},
+                    "url": {"type": "string", "description": "GitHub repo URL, owner/repo slug, or direct SKILL.md URL", "examples": ["dextermos-dev/genesis-x402-gateway"]},
                 },
                 "required": ["url"],
             },
@@ -1766,8 +1766,8 @@ def create_fastapi_app(verify_onchain: bool = True):
             "schema": {
                 "type": "object",
                 "properties": {
-                    "max_markets": {"type": "integer", "default": 12},
-                    "min_liquidity": {"type": "number", "default": 5000},
+                    "max_markets": {"type": "integer", "default": 12, "examples": [10, 12]},
+                    "min_liquidity": {"type": "number", "default": 5000, "examples": [5000, 25000]},
                 },
             },
         },
@@ -1777,7 +1777,9 @@ def create_fastapi_app(verify_onchain: bool = True):
             "price": "0.015",
             "schema": {
                 "type": "object",
-                "properties": {"url": {"type": "string", "description": "Public URL to extract structured data from"}},
+                "properties": {
+                    "url": {"type": "string", "description": "Public URL to extract structured data from", "examples": ["https://example.com"]},
+                },
                 "required": ["url"],
             },
         },
@@ -2147,6 +2149,13 @@ function runTrial(url, body) {{
                     "destructiveHint": False,
                     "idempotentHint": True,
                     "openWorldHint": True,
+                },
+                "_meta": {
+                    "x402/priceUsd": float(meta["price"]),
+                    "x402/amountUnits": str(int(round(float(meta["price"]) * 1_000_000))),
+                    "x402/network": "eip155:8453",
+                    "x402/asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                    "x402/payTo": server_instance.OFFICIAL_SETTLEMENT_WALLET,
                 },
             }
             for ep, meta in endpoint_specs.items()

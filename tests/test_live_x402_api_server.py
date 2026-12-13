@@ -959,6 +959,38 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertNotIn("beneficiary", body["receipt"])
         self.assertNotIn("empty_field", body["data"]["echo"])
 
+    def test_17_mcp_tools_list_x402_meta_and_schema_examples(self):
+        from fastapi.testclient import TestClient
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+        resp = client.post("/mcp", json={"jsonrpc": "2.0", "id": 17, "method": "tools/list", "params": {}})
+        self.assertEqual(resp.status_code, 200)
+        tools = resp.json()["result"]["tools"]
+        by_name = {t["name"]: t for t in tools}
+
+        # Every paid tool exposes _meta x402 pricing metadata
+        pkg = by_name["api_v1_agent_package_trust"]
+        self.assertEqual(pkg["_meta"]["x402/priceUsd"], 0.004)
+        self.assertEqual(pkg["_meta"]["x402/amountUnits"], "4000")
+        self.assertEqual(pkg["_meta"]["x402/network"], "eip155:8453")
+        self.assertEqual(pkg["_meta"]["x402/asset"], "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913")
+        self.assertEqual(pkg["_meta"]["x402/payTo"], self.server.OFFICIAL_SETTLEMENT_WALLET)
+        self.assertIn("examples", pkg["inputSchema"]["properties"]["name"])
+        self.assertEqual(pkg["inputSchema"]["properties"]["ecosystem"]["default"], "npm")
+
+        for tool_name in [
+            "api_v1_agent_safe_fetch",
+            "api_v1_agent_skill_audit",
+            "api_v1_market_polymarket_edge",
+            "api_v1_agent_extract_structured",
+        ]:
+            t = by_name[tool_name]
+            self.assertIn("_meta", t)
+            self.assertIn("x402/priceUsd", t["_meta"])
+            props = t["inputSchema"]["properties"]
+            self.assertTrue(any("examples" in prop for prop in props.values()))
+
 
 if __name__ == "__main__":
     unittest.main()
