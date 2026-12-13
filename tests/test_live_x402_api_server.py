@@ -98,7 +98,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         wk = client.get("/.well-known/x402")
         self.assertEqual(wk.status_code, 200)
-        self.assertEqual(len(wk.json()["resources"]), 25)
+        self.assertEqual(len(wk.json()["resources"]), 28)
         wk_json = client.get("/.well-known/x402.json")
         self.assertEqual(wk_json.status_code, 200)
 
@@ -111,7 +111,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         ag = client.get("/.well-known/agent.json")
         self.assertEqual(ag.status_code, 200)
-        self.assertEqual(len(ag.json()["skills"]), 25)
+        self.assertEqual(len(ag.json()["skills"]), 28)
 
         g402 = client.get("/api/v1/market/funding-board")
         self.assertEqual(g402.status_code, 402)
@@ -166,7 +166,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         mcp_list = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         self.assertEqual(mcp_list.status_code, 200)
         tools = mcp_list.json()["result"]["tools"]
-        self.assertEqual(len(tools), 28)
+        self.assertEqual(len(tools), 31)
         self.assertTrue(all("annotations" in t and "readOnlyHint" in t["annotations"] for t in tools))
 
         mcp_call = client.post(
@@ -194,7 +194,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         mcp_discover = client.post("/mcp", json={"jsonrpc": "2.0", "id": 5, "method": "server/discover"})
         self.assertEqual(mcp_discover.status_code, 200)
-        self.assertEqual(len(mcp_discover.json()["result"]["tools"]), 28)
+        self.assertEqual(len(mcp_discover.json()["result"]["tools"]), 31)
         self.assertEqual(mcp_discover.json()["result"]["x402"]["network"], "eip155:8453")
 
         stats = client.get("/stats")
@@ -532,7 +532,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         ac_resp = client.get("/.well-known/agent-card.json")
         self.assertEqual(ac_resp.status_code, 200)
-        self.assertEqual(len(ac_resp.json()["skills"]), 25)
+        self.assertEqual(len(ac_resp.json()["skills"]), 28)
 
         opr_resp = client.get("/.well-known/oauth-protected-resource/mcp")
         self.assertEqual(opr_resp.status_code, 200)
@@ -1323,27 +1323,30 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(len(wk["payments"]), 2)
 
         # On-chain Nano block verification + replay protection
-        nano_hash = "A" * 64
-        onchain_srv = LiveX402MicroServiceServer(verify_onchain=True, db_path=self.server.db_path)
+        import tempfile
+        from pathlib import Path
+        nano_hash = "B" * 64
+        with tempfile.TemporaryDirectory() as tmpd:
+            onchain_srv = LiveX402MicroServiceServer(verify_onchain=True, db_path=str(Path(tmpd) / "nano.sqlite"))
 
-        def fake_nano_rpc(url, json=None, headers=None, timeout=8):
-            m = MagicMock()
-            m.raise_for_status.return_value = None
-            m.json.return_value = {
-                "confirmed": "true",
-                "subtype": "send",
-                "amount": str(int(0.002 * 10**30)),
-                "contents": {"link_as_account": onchain_srv.OFFICIAL_NANO_WALLET},
-            }
-            return m
+            def fake_nano_rpc(url, json=None, headers=None, timeout=8):
+                m = MagicMock()
+                m.raise_for_status.return_value = None
+                m.json.return_value = {
+                    "confirmed": "true",
+                    "subtype": "send",
+                    "amount": str(int(0.002 * 10**30)),
+                    "contents": {"link_as_account": onchain_srv.OFFICIAL_NANO_WALLET},
+                }
+                return m
 
-        with patch("tools.live_x402_api_server.requests.post", side_effect=fake_nano_rpc):
-            ok_res = onchain_srv.handle_request("/api/v1/x402/ping", {"ping": "nano"}, auth_payment_header=nano_hash)
-            self.assertEqual(ok_res["status"], 200)
-            self.assertTrue(ok_res["data"]["pong"])
-            # Replay rejected
-            replay_res = onchain_srv.handle_request("/api/v1/x402/ping", {"ping": "nano"}, auth_payment_header=nano_hash)
-            self.assertEqual(replay_res["status"], 402)
+            with patch("tools.live_x402_api_server.requests.post", side_effect=fake_nano_rpc):
+                ok_res = onchain_srv.handle_request("/api/v1/x402/ping", {"ping": "nano"}, auth_payment_header=nano_hash)
+                self.assertEqual(ok_res["status"], 200, ok_res)
+                self.assertTrue(ok_res["data"]["pong"])
+                # Replay rejected
+                replay_res = onchain_srv.handle_request("/api/v1/x402/ping", {"ping": "nano"}, auth_payment_header=nano_hash)
+                self.assertEqual(replay_res["status"], 402)
 
 
 if __name__ == "__main__":

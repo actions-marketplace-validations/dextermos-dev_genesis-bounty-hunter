@@ -30,6 +30,10 @@ if PROJECT_ROOT not in sys.path:
     sys.path.append(PROJECT_ROOT)
 
 from products.base_agent_gateway.base_agent_settler import BaseAgentGateway
+from products.recurring_saas.credit_ledger import ZeroKycCreditLedger
+from products.recurring_saas.pr_harness import PrePrSecurityHarness
+from products.recurring_saas.token_guard import TokenGuardProxy
+from products.recurring_saas.webhook_relay import WebhookRelayProxy
 from products.solana_anchor_guard.anchor_guard import AnchorGuardAuditor
 from products.webacy_integration.webacy_agent_shield import WebacyAgentShield
 
@@ -77,6 +81,9 @@ class LiveX402MicroServiceServer:
         "/api/v1/agent/deep-research": 0.015,
         "/api/v1/intel/threat-feed": 0.015,
         "/api/v1/intel/arb-history": 0.015,
+        "/api/v1/guard/compress-and-protect": 0.005,
+        "/api/v1/webhooks/register": 0.005,
+        "/api/v1/harness/audit-pr": 0.015,
     }
 
     CACHE_TTL_SECONDS = 30
@@ -101,6 +108,11 @@ class LiveX402MicroServiceServer:
         extra_facs = [u.strip().rstrip("/") for u in os.getenv("X402_FACILITATOR_URLS", "").split(",") if u.strip()]
         self.facilitator_urls = [self.facilitator_url] + [u for u in extra_facs if u != self.facilitator_url]
         self.db_path = db_path or os.path.join(PROJECT_ROOT, "database", "bounty_hunter_master.sqlite")
+        saas_db = db_path if db_path else None
+        self.credit_ledger = ZeroKycCreditLedger(db_path=saas_db)
+        self.token_guard = TokenGuardProxy()
+        self.webhook_relay = WebhookRelayProxy(db_path=saas_db)
+        self.pr_harness = PrePrSecurityHarness()
         if self.verify_onchain:
             self._init_replay_db()
 
@@ -1836,6 +1848,28 @@ class LiveX402MicroServiceServer:
         elif endpoint == "/api/v1/intel/arb-history":
             min_bps = float(payload.get("min_spread_bps", 0.0))
             result = self._query_arb_history(min_bps)
+        elif endpoint == "/api/v1/guard/compress-and-protect":
+            result = self.token_guard.process(
+                content=str(payload.get("content", "")),
+                session_id=str(payload.get("session_id", "default")),
+                max_budget_usd=float(payload.get("max_budget_usd", 5.0)),
+                max_loop_repeats=int(payload.get("max_loop_repeats", 3)),
+                max_output_chars=int(payload.get("max_output_chars", 12000)),
+            )
+        elif endpoint == "/api/v1/webhooks/register":
+            target_url = str(payload.get("target_url", "")).strip()
+            if not self._is_public_http_url(target_url):
+                result = {"ok": False, "error": "Blocked non-public target_url (SSRF guard)"}
+            else:
+                result = self.webhook_relay.register_endpoint(
+                    target_url=target_url,
+                    signing_secret=payload.get("signing_secret"),
+                )
+        elif endpoint == "/api/v1/harness/audit-pr":
+            result = self.pr_harness.audit_diff(
+                diff_text=str(payload.get("diff", "")),
+                files=payload.get("files") if isinstance(payload.get("files"), dict) else None,
+            )
         elif endpoint == "/api/v1/shield/url":
             result = self.webacy_shield.evaluate_url_safety(payload.get("url", ""))
         elif endpoint == "/api/v1/shield/threat":
@@ -2170,6 +2204,46 @@ def create_fastapi_app(verify_onchain: bool = True):
                 "type": "object",
                 "properties": {
                     "min_spread_bps": {"type": "number", "description": "Minimum spread in bps", "default": 0, "examples": [0, 100]},
+                },
+            },
+        },
+        "/api/v1/guard/compress-and-protect": {
+            "summary": "Token Guard: Agent Loop Breaker, HTML/JSON Compressor & Injection Firewall ($0.005)",
+            "description": "Prevent $200+/mo runaway AI agent bills: cuts token bloat (HTML->Markdown, compact JSON), halts infinite loops, caps session USD spend, and blocks prompt injections.",
+            "price": "0.005",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "content": {"type": "string", "description": "Raw HTML, JSON, or tool output to compress & guard"},
+                    "session_id": {"type": "string", "description": "Agent session ID for loop/budget tracking", "default": "default"},
+                    "max_budget_usd": {"type": "number", "description": "Hard session USD spend cap", "default": 5.0},
+                    "max_loop_repeats": {"type": "integer", "description": "Repeated identical call threshold", "default": 3},
+                },
+                "required": ["content"],
+            },
+        },
+        "/api/v1/webhooks/register": {
+            "summary": "Reliable Webhook Proxy & Dead-Letter Replay Registration ($0.005)",
+            "description": "Register an HTTPS target URL to receive HMAC-signed webhooks with automatic DLQ capture and replay.",
+            "price": "0.005",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "target_url": {"type": "string", "description": "Public HTTPS webhook destination URL"},
+                    "signing_secret": {"type": "string", "description": "Optional HMAC-SHA256 secret"},
+                },
+                "required": ["target_url"],
+            },
+        },
+        "/api/v1/harness/audit-pr": {
+            "summary": "Deterministic Pre-PR Security & Anti-Regression Harness ($0.015)",
+            "description": "Scan git diffs and files before human review for leaked keys, dangerous shell/eval sinks, and prompt injections; outputs PASS/BLOCK verdict + Markdown review comment.",
+            "price": "0.015",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "diff": {"type": "string", "description": "Unified git diff text"},
+                    "files": {"type": "object", "description": "Optional {filename: content} map"},
                 },
             },
         },
@@ -2812,7 +2886,14 @@ function runTrial(url, body) {{
             want_trial = str(request.query_params.get("trial", "")).strip().lower() in ("1", "true", "yes")
             use_trial = False
             trial_remaining: Optional[int] = None
-            if not auth_header and want_trial:
+            genesis_key = request.headers.get("X-Genesis-Key")
+            key_credits_remaining: Optional[int] = None
+            if not auth_header and genesis_key:
+                kres = server_instance.credit_ledger.consume_credit(genesis_key, cost_credits=1)
+                if kres.get("ok"):
+                    use_trial = True
+                    key_credits_remaining = int(kres["credits_remaining"])
+            elif not auth_header and want_trial:
                 use_trial, trial_remaining = _consume_trial(request, endpoint)
 
             response_data = server_instance.handle_request(
@@ -2823,6 +2904,8 @@ function runTrial(url, body) {{
             )
             if use_trial and trial_remaining is not None and response_data.get("status") == 200:
                 response_data["trial_remaining_today"] = trial_remaining
+            if key_credits_remaining is not None and response_data.get("status") == 200:
+                response_data["credits_remaining"] = key_credits_remaining
             status_code = int(response_data.get("status", 200))
             headers: Dict[str, str] = {}
             if status_code == 402 and endpoint in server_instance.ENDPOINT_PRICING:
@@ -2881,6 +2964,47 @@ function runTrial(url, body) {{
 
     ping_alias = _make_paid_handler("/api/v1/x402/ping")
     app.add_api_route("/api/v1/x402/ping-ai", ping_alias, methods=["POST", "GET"], include_in_schema=False)
+
+    @app.post("/api/v1/billing/activate-key")
+    async def activate_prepaid_key(request: Request):
+        try:
+            body = await request.json()
+        except Exception:
+            body = {}
+        plan = str(body.get("plan", "token_guard_pro"))
+        tx_hash = str(body.get("tx_hash", "")).strip()
+        if not tx_hash:
+            return JSONResponse({"ok": False, "error": "tx_hash (Base 0x... or Nano 64-hex) required"}, status_code=400)
+        required_usd = server_instance.credit_ledger.PLAN_PRICING_USD.get(plan, 15.0)
+        if server_instance.verify_onchain:
+            if tx_hash.startswith("0x") and len(tx_hash) == 66:
+                v = server_instance.verify_base_usdc_payment(tx_hash, required_usd)
+            elif re.fullmatch(r"[0-9a-fA-F]{64}", tx_hash):
+                v = server_instance.verify_nano_xno_payment(tx_hash, required_usd)
+            else:
+                return JSONResponse({"ok": False, "error": "Invalid tx_hash format"}, status_code=400)
+            if not v.get("ok"):
+                return JSONResponse({"ok": False, "error": v.get("error", "Payment verification failed")}, status_code=402)
+        issued = server_instance.credit_ledger.issue_key_for_payment(plan=plan, tx_hash=tx_hash)
+        return JSONResponse(issued, status_code=200)
+
+    @app.post("/api/v1/webhooks/ingest/{endpoint_id}")
+    async def webhook_ingest(endpoint_id: str, request: Request):
+        try:
+            body = await request.json()
+        except Exception:
+            body = {}
+        res = server_instance.webhook_relay.ingest_and_deliver(endpoint_id, body if isinstance(body, dict) else {"raw": body})
+        return JSONResponse(res, status_code=200 if res.get("delivery_id") else 404)
+
+    @app.get("/api/v1/webhooks/dlq/{endpoint_id}")
+    def webhook_dlq(endpoint_id: str):
+        return server_instance.webhook_relay.list_dlq(endpoint_id)
+
+    @app.post("/api/v1/webhooks/replay/{delivery_id}")
+    def webhook_replay(delivery_id: str):
+        res = server_instance.webhook_relay.replay_delivery(delivery_id)
+        return JSONResponse(res, status_code=200 if res.get("delivery_id") else 404)
 
     def custom_openapi():
         if app.openapi_schema:
