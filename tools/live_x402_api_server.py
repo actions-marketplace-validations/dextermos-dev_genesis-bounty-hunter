@@ -2293,6 +2293,9 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
 <pre>{{"mcpServers":{{"genesis-x402":{{"command":"npx","args":["-y","genesis-x402-mcp"]}}}}}}</pre>
 <h2>Live Playground (No Wallet Required · 1–2 Free Calls/Day)</h2>
 <p style="display:flex;flex-wrap:wrap;gap:8px">
+  <button onclick="runTrial('/api/v1/guard/compress-and-protect?trial=1', {{content:'<html><body><div>Hello    world</div><script>bad()</script></body></html>', session_id:'demo'}})" style="background:#10b981;color:#0b1120;border:none;padding:9px 14px;border-radius:6px;font-weight:700;cursor:pointer">Try Token Guard (?trial=1)</button>
+  <button onclick="runTrial('/api/v1/harness/audit-pr?trial=1', {{diff:'+++ b/app.py\\n+print(42)\\n'}})" style="background:#eab308;color:#0b1120;border:none;padding:9px 14px;border-radius:6px;font-weight:700;cursor:pointer">Try Pre-PR Harness (?trial=1)</button>
+  <button onclick="runTrial('/api/v1/webhooks/register?trial=1', {{target_url:'https://example.org/webhook'}})" style="background:#6366f1;color:#ffffff;border:none;padding:9px 14px;border-radius:6px;font-weight:700;cursor:pointer">Try Webhook Relay (?trial=1)</button>
   <button onclick="runTrial('/api/v1/agent/skill-audit?trial=1', {{url:'https://github.com/dextermos-dev/genesis-bounty-hunter'}})" style="background:#f59e0b;color:#0b1120;border:none;padding:9px 14px;border-radius:6px;font-weight:700;cursor:pointer">Try Skill Audit (?trial=1)</button>
   <button onclick="runTrial('/api/v1/agent/safe-fetch?trial=1', {{url:'https://example.org'}})" style="background:#06b6d4;color:#0b1120;border:none;padding:9px 14px;border-radius:6px;font-weight:700;cursor:pointer">Try Safe Fetch (?trial=1)</button>
   <button onclick="runTrial('/api/v1/market/polymarket-edge?trial=1', {{max_markets:8}})" style="background:#ec4899;color:#ffffff;border:none;padding:9px 14px;border-radius:6px;font-weight:700;cursor:pointer">Try Polymarket Edge (?trial=1)</button>
@@ -2312,7 +2315,14 @@ function runTrial(url, body) {{
     .catch(e => {{ out.textContent = 'Error: ' + e; }});
 }}
 </script>
-<p>Settlement Wallet: <code>{server_instance.OFFICIAL_SETTLEMENT_WALLET}</code></p>
+<h2>Zero-KYC Prepaid Plans (Base USDC &amp; Nano XNO · No Stripe / No Account)</h2>
+<ul>
+  <li><strong>Token Guard Pro (<code>token_guard_pro</code> · $15 USDC/mo):</strong> 50,000 calls · Loop circuit-breaker + HTML/JSON token compression + injection firewall.</li>
+  <li><strong>Webhook Relay Pro (<code>webhook_relay_pro</code> · $10 USDC/mo):</strong> 50,000 calls · HMAC-signed delivery + 72h DLQ capture &amp; replay.</li>
+  <li><strong>Pre-PR Harness Pro (<code>pr_harness_pro</code> · $19 USDC/mo):</strong> 50,000 calls · Secret leak, shell sink &amp; prompt-injection PR gate.</li>
+</ul>
+<pre>curl -X POST https://genesis-x402-gateway.onrender.com/api/v1/billing/activate-key -H "Content-Type: application/json" -d '{{"plan":"token_guard_pro","tx_hash":"0xYOUR_BASE_OR_NANO_TX"}}'</pre>
+<p>Base USDC Settlement: <code>{server_instance.OFFICIAL_SETTLEMENT_WALLET}</code> · Nano (<code>nano:mainnet</code>): <code>{server_instance.OFFICIAL_NANO_WALLET}</code></p>
 </body></html>"""
             return HTMLResponse(content=page, status_code=200)
         return {

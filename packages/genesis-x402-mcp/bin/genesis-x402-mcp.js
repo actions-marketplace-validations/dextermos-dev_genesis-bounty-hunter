@@ -15,14 +15,23 @@ const readline = require("readline");
 const BASE_URL = (process.env.GENESIS_GATEWAY_URL || "https://genesis-x402-gateway.onrender.com").replace(/\/$/, "");
 const MCP_URL = process.env.GENESIS_MCP_URL || `${BASE_URL}/mcp`;
 const PAYMENT_HDR = process.env.GENESIS_X402_PAYMENT || "";
+const GENESIS_KEY = process.env.GENESIS_API_KEY || "";
 
 const args = process.argv.slice(2);
 
 async function runCliCommand(argv) {
   const cmd = (argv[0] || "").toLowerCase();
   const arg = argv.slice(1).join(" ").trim();
+  const fs = require("fs");
+  let prDiff = arg;
+  if (cmd === "audit-pr" && arg && fs.existsSync(arg)) {
+    prDiff = fs.readFileSync(arg, "utf8").slice(0, 50000);
+  }
   const routes = {
     audit: { path: "/api/v1/agent/skill-audit", body: { url: arg || "dextermos-dev/genesis-bounty-hunter" } },
+    "audit-pr": { path: "/api/v1/harness/audit-pr", body: { diff: prDiff || "+++ b/app.py\n+print(1)\n" } },
+    guard: { path: "/api/v1/guard/compress-and-protect", body: { content: arg || "<div>Hello   world</div>", session_id: "cli" } },
+    webhook: { path: "/api/v1/webhooks/register", body: { target_url: arg || "https://example.org/webhook" } },
     arb: { path: "/api/v1/market/polymarket-edge", body: { max_markets: 12, min_liquidity: 5000 } },
     token: { path: "/api/v1/market/token-verdict", body: { token: arg || "USDC" } },
     research: { path: "/api/v1/agent/deep-research", body: { query: arg || "x402 Base USDC", max_results: 3 } },
@@ -32,9 +41,12 @@ async function runCliCommand(argv) {
   if (cmd === "--help" || cmd === "-h" || !routes[cmd]) {
     console.log(
       [
-        "Genesis Sovereign x402 MCP & CLI (v3.1.0)",
+        "Genesis Sovereign x402 MCP & CLI (v3.2.0)",
         "Usage:",
         "  genesis-x402-mcp                      # Start stdio MCP bridge",
+        "  genesis-x402-mcp guard <html_or_json> # Compress tokens, cut loops & block injection",
+        "  genesis-x402-mcp audit-pr <diff_file> # Pre-PR secret & shell-sink security harness",
+        "  genesis-x402-mcp webhook <https_url>  # Register reliable HMAC webhook + DLQ proxy",
         "  genesis-x402-mcp audit <owner/repo>   # Deep SKILL.md & repo supply-chain audit",
         "  genesis-x402-mcp arb                  # Live Polymarket + Kalshi arbitrage edge",
         "  genesis-x402-mcp token <addr|symbol>  # GoPlus + DexScreener anti-rug verdict",
@@ -49,7 +61,9 @@ async function runCliCommand(argv) {
   const target = routes[cmd];
   const headers = { "Content-Type": "application/json" };
   let url = `${BASE_URL}${target.path}`;
-  if (PAYMENT_HDR) {
+  if (GENESIS_KEY) {
+    headers["X-Genesis-Key"] = GENESIS_KEY;
+  } else if (PAYMENT_HDR) {
     headers["PAYMENT-SIGNATURE"] = PAYMENT_HDR;
   } else {
     url += "?trial=1";

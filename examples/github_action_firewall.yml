@@ -1,30 +1,50 @@
 # Drop this into .github/workflows/agent-firewall.yml in any repository
-# Runs Genesis Sovereign x402 Firewall on every PR (free trial ?trial=1 or paid x402 PAYMENT-SIGNATURE)
-name: AI Agent Supply-Chain Firewall
+# Runs Genesis Pre-PR Security Harness & Supply-Chain Firewall on every PR
+# Supports X-Genesis-Key (prepaid Zero-KYC), x402 PAYMENT-SIGNATURE, or free ?trial=1
+name: Genesis Pre-PR Security Harness & Firewall
 
 on:
   pull_request:
   workflow_dispatch:
 
 jobs:
-  firewall-check:
+  pre-pr-harness:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Audit Repo / SKILL.md via Genesis x402
+      - name: Run Pre-PR Diff Harness & Skill Audit
         env:
+          GENESIS_KEY: ${{ secrets.GENESIS_API_KEY }}
           X402_SIG: ${{ secrets.GENESIS_X402_PAYMENT_SIGNATURE }}
         run: |
           HDR=()
           Q="?trial=1"
-          if [ -n "$X402_SIG" ]; then
+          if [ -n "$GENESIS_KEY" ]; then
+            HDR=(-H "X-Genesis-Key: $GENESIS_KEY")
+            Q=""
+          elif [ -n "$X402_SIG" ]; then
             HDR=(-H "PAYMENT-SIGNATURE: $X402_SIG")
             Q=""
           fi
+
+          git diff origin/${{ github.base_ref || 'main' }}...HEAD > pr.diff || true
+          python3 -c '
+import json
+diff_txt = open("pr.diff", errors="ignore").read()[:50000]
+open("pr_payload.json", "w").write(json.dumps({"diff": diff_txt}))
+'
           curl -sf "${HDR[@]}" -X POST \
-            "https://genesis-x402-gateway.onrender.com/api/v1/agent/skill-audit${Q}" \
+            "https://genesis-x402-gateway.onrender.com/api/v1/harness/audit-pr${Q}" \
             -H "Content-Type: application/json" \
-            -d "{\"url\":\"https://github.com/${{ github.repository }}\"}" | tee audit.json
-          python3 -c 'import json; d=json.load(open("audit.json")); v=d.get("data",{}).get("verdict"); print("Verdict:", v); assert v != "BLOCK", f"Blocked by Genesis Firewall: {d}"'
+            -d @pr_payload.json | tee harness.json
+
+          python3 -c '
+import json
+d = json.load(open("harness.json")).get("data", {})
+print(d.get("pr_comment_markdown", ""))
+assert d.get("verdict") != "BLOCK", f"Blocked by Genesis Pre-PR Harness: {d}"
+'
