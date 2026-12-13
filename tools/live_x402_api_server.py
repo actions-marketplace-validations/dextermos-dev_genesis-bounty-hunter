@@ -251,8 +251,19 @@ class LiveX402MicroServiceServer:
 
         agent = CryptoOpportunityHunterAgent()
         opps = agent.scan_defillama_early_protocols(limit=10)
-        clean = [o.model_dump() for o in opps if not o.uses_leverage]
-        return {"count": len(clean), "protocols": clean, "generated_at": int(time.time())}
+        clean = []
+        for idx, o in enumerate([o for o in opps if not o.uses_leverage], start=1):
+            row = o.model_dump()
+            row["alpha_rank"] = idx
+            row["zero_leverage_verified"] = True
+            clean.append(row)
+        networks = sorted({str(p.get("network") or "unknown") for p in clean})
+        return {
+            "count": len(clean),
+            "networks_covered": networks,
+            "protocols": clean,
+            "generated_at": int(time.time()),
+        }
 
     def _check_prompt_injection(self, text: str) -> Dict[str, Any]:
         if not text:
@@ -777,7 +788,46 @@ class LiveX402MicroServiceServer:
         except Exception:
             pass
 
-        verdict = "RISKY" if vulns else ("WARN" if has_install_scripts or meta_info.get("versions_count", 0) <= 1 else "TRUSTED")
+        def _edit_dist(a: str, b: str) -> int:
+            if abs(len(a) - len(b)) > 2:
+                return 3
+            dp = list(range(len(b) + 1))
+            for i, ca in enumerate(a, 1):
+                ndp = [i]
+                for j, cb in enumerate(b, 1):
+                    ndp.append(min(ndp[-1] + 1, dp[j] + 1, dp[j - 1] + (0 if ca == cb else 1)))
+                dp = ndp
+            return dp[-1]
+
+        popular_targets = (
+            "requests", "urllib3", "numpy", "pandas", "fastapi", "pydantic", "pytest",
+            "langchain", "openai", "anthropic", "web3", "lodash", "axios", "express",
+            "ethers", "viem", "react", "next", "chalk", "commander", "dotenv", "typescript",
+        )
+        low_name = name.lower().lstrip("@").split("/")[-1]
+        similar_popular = next(
+            (p for p in popular_targets if p != low_name and _edit_dist(low_name, p) <= 2),
+            None,
+        )
+        typosquat_suspect = similar_popular is not None
+
+        age_days: Optional[int] = None
+        created_at = meta_info.get("created_at")
+        if isinstance(created_at, str) and len(created_at) >= 10:
+            try:
+                from datetime import datetime, timezone
+
+                cdt = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+                age_days = max(0, (datetime.now(timezone.utc) - cdt).days)
+            except Exception:
+                pass
+
+        is_brand_new = age_days is not None and age_days < 14
+        verdict = (
+            "RISKY"
+            if (vulns or typosquat_suspect or (is_brand_new and has_install_scripts))
+            else ("WARN" if (has_install_scripts or is_brand_new or meta_info.get("versions_count", 0) <= 1) else "TRUSTED")
+        )
         return {
             "ok": True,
             "ecosystem": eco,
@@ -786,6 +836,9 @@ class LiveX402MicroServiceServer:
             "latest_version": latest_version,
             "license": license_name,
             "has_install_scripts": has_install_scripts,
+            "typosquat_suspect": typosquat_suspect,
+            "similar_popular_package": similar_popular,
+            "age_days": age_days,
             "osv_vuln_count": len(vulns),
             "osv_vuln_ids": vulns,
             "verdict": verdict,
@@ -2362,6 +2415,24 @@ function runTrial(url, body) {{
             elif status_code == 200 and "settlement_response" in response_data:
                 s_resp = response_data.pop("settlement_response")
                 headers["PAYMENT-RESPONSE"] = base64.b64encode(json.dumps(s_resp).encode()).decode()
+
+            want_compact = str(request.query_params.get("compact", "")).strip().lower() in ("1", "true", "yes")
+            if status_code == 200 and want_compact:
+                def _strip_empty(obj: Any) -> Any:
+                    if isinstance(obj, dict):
+                        cleaned = {k: _strip_empty(v) for k, v in obj.items() if v not in (None, "", [], {})}
+                        return {k: v for k, v in cleaned.items() if v not in (None, "", [], {})}
+                    if isinstance(obj, list):
+                        return [_strip_empty(v) for v in obj if v not in (None, "", [], {})]
+                    return obj
+
+                response_data["data"] = _strip_empty(response_data.get("data"))
+                rcpt = response_data.get("receipt") or {}
+                response_data["receipt"] = {
+                    "mode": rcpt.get("mode"),
+                    "cost_usdc": rcpt.get("cost_usdc"),
+                    "tx": rcpt.get("tx_proof"),
+                }
 
             return JSONResponse(content=response_data, status_code=status_code, headers=headers)
 

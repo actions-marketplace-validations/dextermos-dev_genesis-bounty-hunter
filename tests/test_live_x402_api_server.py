@@ -913,6 +913,52 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             p2 = client.get("/api/v1/market/polymarket-edge?trial=1")
             self.assertEqual(p2.status_code, 402)
 
+    def test_16_typosquat_detection_and_compact_mode(self):
+        from fastapi.testclient import TestClient
+
+        valid_tx = "0x" + "6" * 64
+
+        def fake_npm(url, timeout=8, headers=None):
+            m = MagicMock()
+            m.status_code = 200
+            m.json.return_value = {
+                "dist-tags": {"latest": "1.0.0"},
+                "versions": {"1.0.0": {"scripts": {}, "license": "MIT"}},
+                "time": {"created": "2026-12-10T00:00:00Z"},
+            }
+            return m
+
+        def fake_osv(url, json=None, timeout=8):
+            m = MagicMock()
+            m.json.return_value = {"vulns": []}
+            return m
+
+        with patch("tools.live_x402_api_server.requests.get", side_effect=fake_npm), patch(
+            "tools.live_x402_api_server.requests.post", side_effect=fake_osv
+        ):
+            typo_res = self.server.handle_request(
+                "/api/v1/agent/package-trust",
+                {"ecosystem": "npm", "name": "reqeusts"},
+                auth_payment_header=valid_tx,
+            )
+            self.assertEqual(typo_res["status"], 200)
+            self.assertTrue(typo_res["data"]["typosquat_suspect"])
+            self.assertEqual(typo_res["data"]["similar_popular_package"], "requests")
+            self.assertEqual(typo_res["data"]["verdict"], "RISKY")
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+        comp = client.post(
+            "/api/v1/x402/ping?compact=1",
+            json={"ping": "ok", "empty_field": ""},
+            headers={"X-Payment": valid_tx},
+        )
+        self.assertEqual(comp.status_code, 200)
+        body = comp.json()
+        self.assertIn("tx", body["receipt"])
+        self.assertNotIn("beneficiary", body["receipt"])
+        self.assertNotIn("empty_field", body["data"]["echo"])
+
 
 if __name__ == "__main__":
     unittest.main()
