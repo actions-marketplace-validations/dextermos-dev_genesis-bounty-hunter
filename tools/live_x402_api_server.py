@@ -1794,6 +1794,10 @@ class LiveX402MicroServiceServer:
                     settlement_response = verif.get("settlement_response")
                     if tx_hash.startswith("0x") and not self._is_tx_consumed(tx_hash):
                         self._mark_tx_consumed(tx_hash, endpoint, cost)
+                    elif payment_rail == "nano:mainnet" and re.fullmatch(r"[0-9a-fA-F]{64}", tx_hash):
+                        nkey = f"nano:{tx_hash.upper()}"
+                        if not self._is_tx_consumed(nkey):
+                            self._mark_tx_consumed(nkey, endpoint, cost)
                 else:
                     tx_hash = f"facilitator-dry:{hashlib.sha256(auth_payment_header.encode()).hexdigest()[:16]}"
 

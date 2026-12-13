@@ -1396,6 +1396,9 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
                 self.assertTrue(any("facilitator.pursekeeper.dev/verify" in u for u in called_urls))
                 self.assertTrue(any("facilitator.pursekeeper.dev/settle" in u for u in called_urls))
                 self.assertEqual(fac_res["receipt"]["network"], "Nano Mainnet (nano:mainnet)")
+                # Presenting the settled Nano block hash via X-Nano-Payment must be rejected (replay)
+                cross_replay = onchain_srv.handle_request("/api/v1/x402/ping", {"ping": "replay"}, auth_payment_header="D" * 64)
+                self.assertEqual(cross_replay["status"], 402)
 
 
 if __name__ == "__main__":
