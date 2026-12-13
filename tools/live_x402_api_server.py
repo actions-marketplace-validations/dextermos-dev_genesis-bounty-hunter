@@ -73,6 +73,8 @@ class LiveX402MicroServiceServer:
         "/api/v1/market/polymarket-edge": 0.015,
         "/api/v1/agent/extract-structured": 0.015,
         "/api/v1/agent/deep-research": 0.015,
+        "/api/v1/intel/threat-feed": 0.015,
+        "/api/v1/intel/arb-history": 0.015,
     }
 
     CACHE_TTL_SECONDS = 30
@@ -1138,6 +1140,75 @@ class LiveX402MicroServiceServer:
             "documents": documents,
         }
 
+    def _query_threat_intel_feed(self, target: str = "") -> Dict[str, Any]:
+        from tools.genesis_intel_indexer import load_intel_store, record_threat_observation, save_intel_store
+
+        store = load_intel_store()
+        ti = store.get("threat_intel") or {}
+        entries = ti.get("entries") or {}
+        tgt = str(target or "").strip()
+        looked_up: Optional[Dict[str, Any]] = None
+        if tgt:
+            if tgt in entries:
+                looked_up = entries[tgt]
+            elif tgt.startswith("npm:") or tgt.startswith("pypi:"):
+                eco, name = tgt.split(":", 1)
+                res = self._audit_package_trust({"ecosystem": eco, "name": name})
+                if res.get("ok"):
+                    score = 80 if res.get("verdict") == "RISKY" else (45 if res.get("verdict") == "WARN" else 5)
+                    looked_up = record_threat_observation(
+                        store,
+                        target_key=tgt,
+                        kind=f"{eco}_package",
+                        verdict=str(res.get("verdict") or "TRUSTED"),
+                        risk_score=score,
+                        findings=list(res.get("osv_vuln_ids") or []),
+                        extra={"latest_version": res.get("latest_version")},
+                    )
+                    save_intel_store(store)
+            else:
+                res = self._audit_agent_skill(tgt.replace("github:", ""))
+                if res.get("ok"):
+                    key = tgt if tgt.startswith(("github:", "http")) else f"github:{tgt}"
+                    looked_up = record_threat_observation(
+                        store,
+                        target_key=key,
+                        kind="github_skill",
+                        verdict=str(res.get("verdict") or "ALLOW"),
+                        risk_score=int(res.get("risk_score") or 0),
+                        findings=list(res.get("findings") or []),
+                        extra={"files_scanned": res.get("files_scanned") or []},
+                    )
+                    save_intel_store(store)
+        return {
+            "ok": True,
+            "store_updated_at": store.get("updated_at"),
+            "total_indexed_targets": len(entries),
+            "target_lookup": looked_up,
+            "flagged_blacklist": (ti.get("flagged_blacklist") or [])[:25],
+            "recent_targets": list(entries.keys())[:25],
+        }
+
+    def _query_arb_history(self, min_spread_bps: float = 0.0) -> Dict[str, Any]:
+        from tools.genesis_intel_indexer import load_intel_store
+
+        store = load_intel_store()
+        mi = store.get("market_intel") or {}
+        snaps = mi.get("spread_snapshots") or []
+        rec = list((mi.get("recurring_spreads") or {}).values())
+        min_bps = float(min_spread_bps or 0.0)
+        filtered_rec = [r for r in rec if float(r.get("max_spread_bps") or 0.0) >= min_bps]
+        filtered_rec.sort(key=lambda r: (float(r.get("max_spread_bps") or 0.0), int(r.get("observations") or 0)), reverse=True)
+        filtered_snaps = [s for s in snaps if float(s.get("yes_spread_bps") or 0.0) >= min_bps]
+        return {
+            "ok": True,
+            "store_updated_at": store.get("updated_at"),
+            "total_snapshots": len(snaps),
+            "recurring_pairs_count": len(filtered_rec),
+            "recurring_spreads": filtered_rec[:15],
+            "recent_snapshots": filtered_snaps[-20:],
+        }
+
     def _audit_agent_skill(self, target: str) -> Dict[str, Any]:
         """Audita un SKILL.md o repo GitHub antes de instalarlo en Claude/OpenClaw/Cursor."""
         raw_target = str(target or "").strip()
@@ -1702,6 +1773,12 @@ class LiveX402MicroServiceServer:
             max_r = min(5, max(1, int(payload.get("max_results", 3))))
             max_c = min(6000, max(500, int(payload.get("max_chars_per_doc", 2500))))
             result = self._get_cached(f"deepres:{q}:{max_r}:{max_c}", lambda: self._deep_research(q, max_r, max_c))
+        elif endpoint == "/api/v1/intel/threat-feed":
+            tgt = str(payload.get("target", "")).strip()
+            result = self._query_threat_intel_feed(tgt)
+        elif endpoint == "/api/v1/intel/arb-history":
+            min_bps = float(payload.get("min_spread_bps", 0.0))
+            result = self._query_arb_history(min_bps)
         elif endpoint == "/api/v1/shield/url":
             result = self.webacy_shield.evaluate_url_safety(payload.get("url", ""))
         elif endpoint == "/api/v1/shield/threat":
@@ -2015,6 +2092,28 @@ def create_fastapi_app(verify_onchain: bool = True):
                     "max_chars_per_doc": {"type": "integer", "description": "Max Markdown chars per doc (500-6000)", "default": 2500, "examples": [2500]},
                 },
                 "required": ["query"],
+            },
+        },
+        "/api/v1/intel/threat-feed": {
+            "summary": "Proprietary AI Agent Threat-Intel & Rug-Pull Diff Feed ($0.015)",
+            "description": "Query Genesis's persistent historical database of npm/PyPI/GitHub/SKILL.md audits, rug-pull version diffs, and flagged malicious agent tools.",
+            "price": "0.015",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "target": {"type": "string", "description": "Optional target (e.g. npm:express or github:owner/repo)", "examples": ["npm:express", "github:dextermos-dev/genesis-bounty-hunter"]},
+                },
+            },
+        },
+        "/api/v1/intel/arb-history": {
+            "summary": "Historical Polymarket + Kalshi Spread & Divergence Telemetry ($0.015)",
+            "description": "Query Genesis's time-series database of cross-venue Polymarket/Kalshi spreads, recurring arbitrage windows, and net executable edge.",
+            "price": "0.015",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "min_spread_bps": {"type": "number", "description": "Minimum spread in bps", "default": 0, "examples": [0, 100]},
+                },
             },
         },
     }

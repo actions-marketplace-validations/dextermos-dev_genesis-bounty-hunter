@@ -98,7 +98,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         wk = client.get("/.well-known/x402")
         self.assertEqual(wk.status_code, 200)
-        self.assertEqual(len(wk.json()["resources"]), 23)
+        self.assertEqual(len(wk.json()["resources"]), 25)
         wk_json = client.get("/.well-known/x402.json")
         self.assertEqual(wk_json.status_code, 200)
 
@@ -111,7 +111,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         ag = client.get("/.well-known/agent.json")
         self.assertEqual(ag.status_code, 200)
-        self.assertEqual(len(ag.json()["skills"]), 23)
+        self.assertEqual(len(ag.json()["skills"]), 25)
 
         g402 = client.get("/api/v1/market/funding-board")
         self.assertEqual(g402.status_code, 402)
@@ -166,7 +166,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         mcp_list = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         self.assertEqual(mcp_list.status_code, 200)
         tools = mcp_list.json()["result"]["tools"]
-        self.assertEqual(len(tools), 26)
+        self.assertEqual(len(tools), 28)
         self.assertTrue(all("annotations" in t and "readOnlyHint" in t["annotations"] for t in tools))
 
         mcp_call = client.post(
@@ -194,7 +194,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         mcp_discover = client.post("/mcp", json={"jsonrpc": "2.0", "id": 5, "method": "server/discover"})
         self.assertEqual(mcp_discover.status_code, 200)
-        self.assertEqual(len(mcp_discover.json()["result"]["tools"]), 26)
+        self.assertEqual(len(mcp_discover.json()["result"]["tools"]), 28)
         self.assertEqual(mcp_discover.json()["result"]["x402"]["network"], "eip155:8453")
 
         stats = client.get("/stats")
@@ -532,7 +532,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         ac_resp = client.get("/.well-known/agent-card.json")
         self.assertEqual(ac_resp.status_code, 200)
-        self.assertEqual(len(ac_resp.json()["skills"]), 23)
+        self.assertEqual(len(ac_resp.json()["skills"]), 25)
 
         opr_resp = client.get("/.well-known/oauth-protected-resource/mcp")
         self.assertEqual(opr_resp.status_code, 200)
@@ -1232,6 +1232,73 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             self.assertEqual(dr["data"]["clean_documents_count"], 1)
             self.assertEqual(dr["data"]["quarantined_count"], 1)
             self.assertEqual(dr["data"]["documents"][0]["url"], "https://example.org/clean")
+
+    def test_20_proprietary_intel_endpoints_and_indexer(self):
+        import tempfile
+        from pathlib import Path
+        from tools.genesis_intel_indexer import (
+            load_intel_store,
+            record_market_snapshot,
+            record_threat_observation,
+            save_intel_store,
+        )
+
+        valid_tx = "0x" + "a" * 64
+        with tempfile.TemporaryDirectory() as tmpdir:
+            store_file = Path(tmpdir) / "intel.json"
+            store = load_intel_store(store_file)
+
+            # Simulate clean -> malicious rug-pull diff
+            record_threat_observation(store, "github:org/my-skill", "github_skill", "ALLOW", 0, [])
+            entry = record_threat_observation(
+                store,
+                "github:org/my-skill",
+                "github_skill",
+                "BLOCK",
+                85,
+                [{"rule": "remote_shell_pipe", "file": "install.sh"}],
+            )
+            self.assertTrue(entry["rug_pull_diff"])
+            self.assertEqual(len(entry["history"]), 2)
+            self.assertEqual(store["threat_intel"]["flagged_blacklist"][0]["target"], "github:org/my-skill")
+
+            # Record cross-venue spread snapshot
+            added = record_market_snapshot(
+                store,
+                {
+                    "cross_venue_matches": [
+                        {
+                            "polymarket_slug": "btc-150k",
+                            "polymarket_question": "Will BTC hit 150k?",
+                            "kalshi_ticker": "BTC-150K",
+                            "yes_spread_bps": 450.0,
+                            "action_plan": {"buy_yes_on": "polymarket", "buy_no_on": "kalshi", "net_arb_bps": 220.0, "executable_arb": True},
+                        }
+                    ],
+                    "arb_candidates": [],
+                },
+            )
+            self.assertEqual(added, 1)
+            save_intel_store(store, store_file)
+
+            with patch("tools.genesis_intel_indexer.DEFAULT_STORE_PATH", store_file):
+                tf = self.server.handle_request(
+                    "/api/v1/intel/threat-feed",
+                    {"target": "github:org/my-skill"},
+                    auth_payment_header=valid_tx,
+                )
+                self.assertEqual(tf["status"], 200)
+                self.assertTrue(tf["data"]["target_lookup"]["rug_pull_diff"])
+                self.assertEqual(tf["data"]["total_indexed_targets"], 1)
+
+                ah = self.server.handle_request(
+                    "/api/v1/intel/arb-history",
+                    {"min_spread_bps": 100},
+                    auth_payment_header=valid_tx,
+                )
+                self.assertEqual(ah["status"], 200)
+                self.assertEqual(ah["data"]["total_snapshots"], 1)
+                self.assertEqual(ah["data"]["recurring_spreads"][0]["max_spread_bps"], 450.0)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,28 @@
+{
+  "name": "genesis-x402-elizaos",
+  "version": "1.0.0",
+  "description": "ElizaOS plugin for Genesis Sovereign x402 Gateway: Base L2 USDC pay-per-call Polymarket+Kalshi arbitrage, GoPlus anti-rug token verdicts, and AI supply-chain firewall.",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "keywords": [
+    "elizaos",
+    "x402",
+    "base",
+    "usdc",
+    "polymarket",
+    "kalshi",
+    "ai-agents",
+    "security"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dextermos-dev/genesis-bounty-hunter.git"
+  },
+  "homepage": "https://genesis-x402-gateway.onrender.com",
+  "license": "MIT",
+  "peerDependencies": {
+    "@x402/evm": "^2.0.0",
+    "@x402/fetch": "^2.0.0",
+    "viem": "^2.0.0"
+  }
+}

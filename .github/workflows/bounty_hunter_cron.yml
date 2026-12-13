@@ -36,4 +36,15 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           python -m unittest discover -s tests -p "test_*.py"
+          python tools/genesis_intel_indexer.py || echo "[!] Intel indexer finished with notice."
           python main.py || echo "[!] Main pipeline finished with non-critical notice."
+
+      - name: Commit & Push Updated Proprietary Intel Store
+        run: |
+          git config user.name "genesis-bounty-bot"
+          git config user.email "bot@genesis-x402-gateway.onrender.com"
+          if ! git diff --quiet data/genesis_intel_store.json; then
+            git add data/genesis_intel_store.json
+            git commit -m "chore(intel): hourly proprietary threat & market intel snapshot"
+            git push
+          fi
