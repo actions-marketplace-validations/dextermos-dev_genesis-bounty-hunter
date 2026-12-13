@@ -696,8 +696,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertTrue(res["data"]["tools"][0]["annotations"]["readOnlyHint"])
 
     def test_11_paidmcp_client_structured_content_and_payment_param(self):
-        from fastapi.testclient import TestClient
-
+        import json
         from fastapi.testclient import TestClient
 
         app = create_fastapi_app(verify_onchain=False)
@@ -720,6 +719,9 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(body_402["structuredContent"]["x402Version"], 2)
         self.assertEqual(body_402["structuredContent"]["extensions"]["bazaar"]["info"]["input"]["method"], "GET")
         self.assertEqual(body_402["_meta"]["x402/payment-required"]["accepts"][0]["network"], "eip155:8453")
+        err_payload = json.loads(body_402["content"][0]["text"])
+        self.assertEqual(err_payload["free_trial"]["mcp_call"]["name"], "free_try_endpoint")
+        self.assertEqual(err_payload["free_trial"]["mcp_call"]["arguments"]["endpoint"], "/api/v1/x402/ping")
 
         # 2. Retry via params._payment (paidmcp-client / flowcp convention)
         valid_tx = "0x" + "f" * 64
