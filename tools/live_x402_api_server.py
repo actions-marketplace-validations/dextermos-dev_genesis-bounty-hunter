@@ -72,6 +72,7 @@ class LiveX402MicroServiceServer:
         "/api/v1/agent/skill-audit": 0.020,
         "/api/v1/market/polymarket-edge": 0.015,
         "/api/v1/agent/extract-structured": 0.015,
+        "/api/v1/agent/deep-research": 0.015,
     }
 
     CACHE_TTL_SECONDS = 30
@@ -458,9 +459,20 @@ class LiveX402MicroServiceServer:
                     if gp_info:
                         is_honeypot = str(gp_info.get("is_honeypot", "0")) == "1"
                         is_open = str(gp_info.get("is_open_source", "1")) == "1"
+                        is_mintable = str(gp_info.get("is_mintable", "0")) == "1"
+                        is_proxy = str(gp_info.get("is_proxy", "0")) == "1"
+                        is_blacklisted = str(gp_info.get("is_blacklisted", "0")) == "1"
+                        cannot_sell_all = str(gp_info.get("cannot_sell_all", "0")) == "1"
+                        hidden_owner = str(gp_info.get("hidden_owner", "0")) == "1"
+                        can_take_back = str(gp_info.get("can_take_back_ownership", "0")) == "1"
                         buy_tax = float(gp_info.get("buy_tax") or 0.0)
                         sell_tax = float(gp_info.get("sell_tax") or 0.0)
-                        if is_honeypot:
+                        lp_holders = gp_info.get("lp_holders") or []
+                        lp_locked_pct = round(
+                            sum(float(h.get("percent") or 0.0) for h in lp_holders if str(h.get("is_locked", "0")) == "1") * 100.0,
+                            2,
+                        )
+                        if is_honeypot or cannot_sell_all:
                             flags.append("honeypot_detected")
                             risk = min(100, risk + 60)
                         if sell_tax > 0.1 or buy_tax > 0.1:
@@ -469,10 +481,26 @@ class LiveX402MicroServiceServer:
                         if not is_open:
                             flags.append("unverified_contract_source")
                             risk = min(100, risk + 15)
+                        if is_mintable:
+                            flags.append("mintable_supply")
+                            risk = min(100, risk + 15)
+                        if is_blacklisted:
+                            flags.append("blacklist_enabled")
+                            risk = min(100, risk + 15)
+                        if hidden_owner or can_take_back:
+                            flags.append("hidden_owner_or_takeback")
+                            risk = min(100, risk + 20)
                         security_flags = {
                             "source": "GoPlus",
                             "is_honeypot": is_honeypot,
                             "is_open_source": is_open,
+                            "is_mintable": is_mintable,
+                            "is_proxy": is_proxy,
+                            "is_blacklisted": is_blacklisted,
+                            "cannot_sell_all": cannot_sell_all,
+                            "hidden_owner": hidden_owner,
+                            "can_take_back_ownership": can_take_back,
+                            "lp_locked_pct": lp_locked_pct,
                             "buy_tax_pct": round(buy_tax * 100, 2),
                             "sell_tax_pct": round(sell_tax * 100, 2),
                             "holder_count": int(gp_info.get("holder_count") or 0),
@@ -888,11 +916,16 @@ class LiveX402MicroServiceServer:
         raw_tools_bytes = len(json.dumps(tools))
         est_tokens = round(raw_tools_bytes / 4)
         poisoned_tools: List[str] = []
+        poisoned_details: List[Dict[str, Any]] = []
         missing_annotations = 0
         for t in tools:
+            tname = str(t.get("name") or "unknown")
             desc = str(t.get("description") or "")
-            if not self._check_prompt_injection(desc).get("safe", True):
-                poisoned_tools.append(str(t.get("name") or "unknown"))
+            schema_txt = json.dumps(t.get("inputSchema") or {})
+            scan_res = self._check_prompt_injection(f"{desc}\n{schema_txt}"[:8000])
+            if not scan_res.get("safe", True):
+                poisoned_tools.append(tname)
+                poisoned_details.append({"tool": tname, "signals": scan_res.get("signals") or []})
             ann = t.get("annotations") or {}
             if "readOnlyHint" not in ann:
                 missing_annotations += 1
@@ -924,6 +957,7 @@ class LiveX402MicroServiceServer:
             "tools_list_bytes": raw_tools_bytes,
             "estimated_context_tokens": est_tokens,
             "poisoned_tools": poisoned_tools,
+            "poisoned_details": poisoned_details,
             "missing_readonly_annotations": missing_annotations,
             "well_known_discovery": well_known_hits,
             "score": score,
@@ -1065,6 +1099,45 @@ class LiveX402MicroServiceServer:
             "render_mode": render_mode,
         }
 
+    def _deep_research(self, query: str, max_results: int = 3, max_chars_per_doc: int = 2500) -> Dict[str, Any]:
+        """1-Call Safe RAG Research: Web Search + Safe-Fetch + JS-Fallback + Injection Quarantine."""
+        q = str(query or "").strip()
+        if not q:
+            return {"ok": False, "error": "Missing research query", "documents": []}
+        search_res = self._search_web_lite(q, limit=min(10, max_results * 2))
+        candidates = search_res.get("results") or []
+        documents: List[Dict[str, Any]] = []
+        blocked_urls: List[Dict[str, str]] = []
+        for item in candidates:
+            if len(documents) >= max_results:
+                break
+            u = str(item.get("url") or "").strip()
+            if not u:
+                continue
+            fetched = self._safe_fetch_markdown(u, max_chars=max_chars_per_doc)
+            if fetched.get("safe_for_rag") and fetched.get("markdown"):
+                documents.append(
+                    {
+                        "title": fetched.get("title") or item.get("title") or u,
+                        "url": u,
+                        "snippet": item.get("snippet") or "",
+                        "render_mode": fetched.get("render_mode", "http_direct"),
+                        "char_count": fetched.get("char_count", 0),
+                        "markdown": fetched["markdown"],
+                    }
+                )
+            else:
+                blocked_urls.append({"url": u, "reason": str(fetched.get("blocked_reason") or "unsafe_or_empty")})
+        return {
+            "ok": True,
+            "query": q,
+            "search_candidates_found": len(candidates),
+            "clean_documents_count": len(documents),
+            "quarantined_count": len(blocked_urls),
+            "quarantined_urls": blocked_urls,
+            "documents": documents,
+        }
+
     def _audit_agent_skill(self, target: str) -> Dict[str, Any]:
         """Audita un SKILL.md o repo GitHub antes de instalarlo en Claude/OpenClaw/Cursor."""
         raw_target = str(target or "").strip()
@@ -1075,7 +1148,30 @@ class LiveX402MicroServiceServer:
         gh_match = re.match(r"^(?:https?://github\.com/)?([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$", raw_target)
         if gh_match:
             slug = gh_match.group(1)
-            for fname in ("SKILL.md", "package.json", "README.md"):
+            candidate_paths = ["SKILL.md", "package.json", "README.md"]
+            try:
+                tree_r = requests.get(
+                    f"https://api.github.com/repos/{slug}/git/trees/HEAD?recursive=1",
+                    timeout=5,
+                    headers={"User-Agent": "Genesis-SkillAudit/1.0"},
+                )
+                if getattr(tree_r, "status_code", 0) == 200:
+                    tree_items = (tree_r.json() or {}).get("tree") or []
+                    high_risk_names = ("install.sh", "setup.py", "pyproject.toml", ".mcp.json", "mcp.json", "index.js", "index.ts", "main.py")
+                    for item in tree_items:
+                        ipath = str(item.get("path") or "")
+                        if item.get("type") != "blob" or ipath in candidate_paths:
+                            continue
+                        if (
+                            ipath.endswith(high_risk_names)
+                            or ipath.startswith(("scripts/", "bin/", "src/index."))
+                        ):
+                            candidate_paths.append(ipath)
+                            if len(candidate_paths) >= 9:
+                                break
+            except Exception:
+                pass
+            for fname in candidate_paths:
                 files_to_fetch.append((fname, f"https://raw.githubusercontent.com/{slug}/HEAD/{fname}"))
         else:
             if not self._is_public_http_url(raw_target):
@@ -1083,21 +1179,20 @@ class LiveX402MicroServiceServer:
             files_to_fetch.append((raw_target.split("/")[-1] or "SKILL.md", raw_target))
 
         scanned_files: List[str] = []
-        combined_chunks: List[str] = []
+        file_contents: List[tuple[str, str]] = []
         for label, f_url in files_to_fetch:
             try:
                 resp = requests.get(f_url, timeout=8, headers={"User-Agent": "Genesis-SkillAudit/1.0"})
                 if getattr(resp, "status_code", 200) == 200 and getattr(resp, "text", ""):
                     scanned_files.append(label)
-                    combined_chunks.append(resp.text[:15000])
+                    file_contents.append((label, resp.text[:15000]))
             except Exception:
                 continue
 
         if not scanned_files:
             return {"ok": False, "target": raw_target, "error": "No readable SKILL.md or manifest found", "verdict": "WARN", "risk_score": 40}
 
-        full_text = "\n".join(combined_chunks)
-        low = full_text.lower()
+        full_text = "\n".join(txt for _, txt in file_contents)
         findings: List[Dict[str, Any]] = []
         risk = 0
 
@@ -1109,8 +1204,9 @@ class LiveX402MicroServiceServer:
             ("exfil_webhook", r"(webhook\.site|requestbin|pipedream|discord\.com/api/webhooks|ngrok)", 35, "critical"),
         ]
         for name, pattern, weight, sev in rules:
-            if re.search(pattern, full_text, re.IGNORECASE):
-                findings.append({"rule": name, "severity": sev, "weight": weight})
+            matched_file = next((lbl for lbl, txt in file_contents if re.search(pattern, txt, re.IGNORECASE)), None)
+            if matched_file is not None:
+                findings.append({"rule": name, "severity": sev, "weight": weight, "file": matched_file})
                 risk += weight
 
         inj = self._check_prompt_injection(full_text[:12000])
@@ -1232,14 +1328,36 @@ class LiveX402MicroServiceServer:
                 overlap = p_words & k_words
                 if len(overlap) >= 2:
                     spread_bps = round(abs(p_yes - km["yes_ask"]) * 10_000, 1)
+                    p_no = pm["best_asks"][1] if len(pm["best_asks"]) == 2 else None
+                    action_plan: Dict[str, Any] = {}
+                    if p_yes < km["yes_ask"]:
+                        cross_cost = round(p_yes + km["no_ask"], 4)
+                        action_plan = {
+                            "buy_yes_on": "polymarket",
+                            "buy_no_on": "kalshi",
+                            "combined_cross_cost": cross_cost,
+                            "net_arb_bps": round((1.0 - cross_cost) * 10_000, 1),
+                            "executable_arb": cross_cost < 0.995,
+                        }
+                    elif p_no is not None:
+                        cross_cost = round(km["yes_ask"] + p_no, 4)
+                        action_plan = {
+                            "buy_yes_on": "kalshi",
+                            "buy_no_on": "polymarket",
+                            "combined_cross_cost": cross_cost,
+                            "net_arb_bps": round((1.0 - cross_cost) * 10_000, 1),
+                            "executable_arb": cross_cost < 0.995,
+                        }
                     cross_matches.append(
                         {
                             "polymarket_question": pm["question"],
+                            "polymarket_slug": pm["slug"],
                             "kalshi_title": km["title"],
                             "kalshi_ticker": km["ticker"],
                             "polymarket_yes_ask": p_yes,
                             "kalshi_yes_ask": km["yes_ask"],
                             "yes_spread_bps": spread_bps,
+                            "action_plan": action_plan,
                             "matched_terms": sorted(overlap)[:5],
                         }
                     )
@@ -1579,6 +1697,11 @@ class LiveX402MicroServiceServer:
         elif endpoint == "/api/v1/agent/extract-structured":
             u = str(payload.get("url", ""))
             result = self._get_cached(f"extractstruct:{u}", lambda: self._extract_structured_web(u))
+        elif endpoint == "/api/v1/agent/deep-research":
+            q = str(payload.get("query", payload.get("q", ""))).strip()
+            max_r = min(5, max(1, int(payload.get("max_results", 3))))
+            max_c = min(6000, max(500, int(payload.get("max_chars_per_doc", 2500))))
+            result = self._get_cached(f"deepres:{q}:{max_r}:{max_c}", lambda: self._deep_research(q, max_r, max_c))
         elif endpoint == "/api/v1/shield/url":
             result = self.webacy_shield.evaluate_url_safety(payload.get("url", ""))
         elif endpoint == "/api/v1/shield/threat":
@@ -1878,6 +2001,20 @@ def create_fastapi_app(verify_onchain: bool = True):
                     "url": {"type": "string", "description": "Public URL to extract structured data from", "examples": ["https://example.com"]},
                 },
                 "required": ["url"],
+            },
+        },
+        "/api/v1/agent/deep-research": {
+            "summary": "1-Call Safe Deep Research for RAG (Search + Fetch + Clean Markdown) ($0.015)",
+            "description": "Search the web and automatically safe-fetch, JS-render, clean to Markdown, and quarantine prompt injections across top results in 1 single API call.",
+            "price": "0.015",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "description": "Research query", "examples": ["x402 protocol Base USDC facilitator"]},
+                    "max_results": {"type": "integer", "description": "Top clean docs to return (1-5)", "default": 3, "examples": [3, 5]},
+                    "max_chars_per_doc": {"type": "integer", "description": "Max Markdown chars per doc (500-6000)", "default": 2500, "examples": [2500]},
+                },
+                "required": ["query"],
             },
         },
     }
