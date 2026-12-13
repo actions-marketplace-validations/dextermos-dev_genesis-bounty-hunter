@@ -3075,6 +3075,9 @@ function runTrial(url, body) {{
             ),
             routes=app.routes,
         )
+        schema["servers"] = [
+            {"url": "https://genesis-x402-gateway.onrender.com", "description": "Production"}
+        ]
         schema.setdefault("info", {})
         schema["info"]["contact"] = {
             "name": "Genesis Sovereign Gateway",
