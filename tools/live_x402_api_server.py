@@ -46,6 +46,8 @@ class LiveX402MicroServiceServer:
     """
 
     OFFICIAL_SETTLEMENT_WALLET = "0x8366bCe3a2D379De7656D7A67015789FaF999f20"
+    OFFICIAL_NANO_WALLET = "nano_3i7nondimxz8zbqn6kkoffoqydi61ektguf6sq8n7m7k77iznhn7y9mxxubg"
+    NANO_RPC_URL = os.getenv("NANO_RPC_URL", "https://app.natrium.io/api")
     BASE_USDC_CONTRACT = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
     TRANSFER_TOPIC0 = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 
@@ -150,6 +152,38 @@ class LiveX402MicroServiceServer:
                 raw = raw[len(prefix):].strip()
                 break
         return raw
+
+    def verify_nano_xno_payment(self, block_hash: str, min_usdc_amount: float) -> Dict[str, Any]:
+        """Verifica on-chain en Nano Mainnet el bloque send hacia OFFICIAL_NANO_WALLET."""
+        h = block_hash.strip().upper()
+        replay_key = f"nano:{h}"
+        if self._is_tx_consumed(replay_key):
+            return {"ok": False, "error": "Nano send block already consumed (replay rejected)"}
+
+        resp = requests.post(
+            self.NANO_RPC_URL,
+            json={"action": "block_info", "json_block": "true", "hash": h},
+            headers={"Content-Type": "application/json", "User-Agent": "GenesisNanoVerify/1.0"},
+            timeout=8,
+        )
+        resp.raise_for_status()
+        info = resp.json()
+        if info.get("error"):
+            return {"ok": False, "error": f"Nano RPC error: {info.get('error')}"}
+        if str(info.get("confirmed", "")).lower() != "true":
+            return {"ok": False, "error": "Nano send block not yet confirmed"}
+        if info.get("subtype") != "send":
+            return {"ok": False, "error": "Nano block subtype is not send"}
+        contents = info.get("contents") or {}
+        if contents.get("link_as_account") != self.OFFICIAL_NANO_WALLET:
+            return {"ok": False, "error": "Nano send block recipient does not match OFFICIAL_NANO_WALLET"}
+
+        xno_required = max(0.001, round(float(min_usdc_amount), 4))
+        raw_required = int(round(xno_required * (10**30)))
+        sent_raw = int(info.get("amount") or 0)
+        if sent_raw < raw_required:
+            return {"ok": False, "error": f"Insufficient Nano payment: sent {sent_raw} raw < {raw_required} raw"}
+        return {"ok": True, "tx_hash": replay_key, "amount_raw": sent_raw}
 
     def verify_base_usdc_payment(self, tx_hash: str, min_usdc_amount: float) -> Dict[str, Any]:
         """Verifica on-chain en Base L2 el recibo de transferencia USDC hacia OFFICIAL_SETTLEMENT_WALLET."""
@@ -1542,7 +1576,21 @@ class LiveX402MicroServiceServer:
                             },
                         },
                     },
-                }
+                },
+                {
+                    "scheme": "exact",
+                    "network": "nano:mainnet",
+                    "asset": "XNO",
+                    "payTo": self.OFFICIAL_NANO_WALLET,
+                    "amount": str(int(round(max(0.001, round(cost, 4)) * (10**30)))),
+                    "maxTimeoutSeconds": 300,
+                    "extra": {
+                        "currency": "XNO",
+                        "amountXno": str(max(0.001, round(cost, 4))),
+                        "facilitator": "https://facilitator.pursekeeper.dev",
+                        "header": "X-Nano-Payment",
+                    },
+                },
             ],
             "extensions": {
                 "bazaar": {
@@ -1682,6 +1730,15 @@ class LiveX402MicroServiceServer:
                     if not verif.get("ok"):
                         return {"status": 402, "error": verif.get("error", "Payment verification failed")}
                     self._mark_tx_consumed(tx_hash, endpoint, cost)
+            elif re.fullmatch(r"[0-9a-fA-F]{64}", tx_hash):
+                if self.verify_onchain:
+                    try:
+                        verif = self.verify_nano_xno_payment(tx_hash, cost)
+                    except Exception as exc:
+                        return {"status": 502, "error": f"Nano RPC verification failed: {exc}"}
+                    if not verif.get("ok"):
+                        return {"status": 402, "error": verif.get("error", "Nano payment verification failed")}
+                    self._mark_tx_consumed(f"nano:{tx_hash.upper()}", endpoint, cost)
             else:
                 payment_payload = self._decode_x402_payment_payload(auth_payment_header)
                 if not payment_payload:
@@ -2206,6 +2263,25 @@ function runTrial(url, body) {{
             "network": "eip155:8453",
             "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
             "payTo": server_instance.OFFICIAL_SETTLEMENT_WALLET,
+            "payments": [
+                {
+                    "protocol": "x402",
+                    "scheme": "exact",
+                    "network": "eip155:8453",
+                    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                    "currency": "USDC",
+                    "payTo": server_instance.OFFICIAL_SETTLEMENT_WALLET,
+                },
+                {
+                    "protocol": "x402",
+                    "scheme": "exact",
+                    "network": "nano:mainnet",
+                    "asset": "XNO",
+                    "currency": "XNO",
+                    "payTo": server_instance.OFFICIAL_NANO_WALLET,
+                    "facilitator": "https://facilitator.pursekeeper.dev",
+                },
+            ],
             "resources": [
                 {
                     "path": path,
@@ -2229,6 +2305,8 @@ function runTrial(url, body) {{
             "network": "Base L2 (Chain ID 8453)",
             "verify_onchain": server_instance.verify_onchain,
             "settlement_wallet": server_instance.OFFICIAL_SETTLEMENT_WALLET,
+            "nano_wallet": server_instance.OFFICIAL_NANO_WALLET,
+            "nano_rail": "open",
             "pricing": server_instance.ENDPOINT_PRICING,
             "total_paid_calls": server_instance.total_paid_calls,
             "revenue_collected_usd": server_instance.total_revenue_collected,
@@ -2719,6 +2797,7 @@ function runTrial(url, body) {{
             auth_header = (
                 request.headers.get("PAYMENT-SIGNATURE")
                 or request.headers.get("X-Payment")
+                or request.headers.get("X-Nano-Payment")
                 or request.headers.get("X-Payment-Proof")
                 or request.headers.get("Authorization")
             )

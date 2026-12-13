@@ -1300,6 +1300,51 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
                 self.assertEqual(ah["data"]["total_snapshots"], 1)
                 self.assertEqual(ah["data"]["recurring_spreads"][0]["max_spread_bps"], 450.0)
 
+    def test_21_dual_rail_nano_xno_payment_and_402_challenge(self):
+        from fastapi.testclient import TestClient
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+
+        # 402 response advertises both Base USDC (accepts[0]) and Nano XNO (accepts[1])
+        c = client.get("/api/v1/x402/ping")
+        self.assertEqual(c.status_code, 402)
+        accepts = c.json()["accepts"]
+        self.assertEqual(len(accepts), 2)
+        self.assertEqual(accepts[0]["network"], "eip155:8453")
+        self.assertEqual(accepts[1]["network"], "nano:mainnet")
+        self.assertEqual(accepts[1]["asset"], "XNO")
+        self.assertEqual(accepts[1]["payTo"], self.server.OFFICIAL_NANO_WALLET)
+
+        # /health reports nano_rail=open and /.well-known/x402 lists both rails
+        h = client.get("/health").json()
+        self.assertEqual(h["nano_rail"], "open")
+        wk = client.get("/.well-known/x402").json()
+        self.assertEqual(len(wk["payments"]), 2)
+
+        # On-chain Nano block verification + replay protection
+        nano_hash = "A" * 64
+        onchain_srv = LiveX402MicroServiceServer(verify_onchain=True, db_path=self.server.db_path)
+
+        def fake_nano_rpc(url, json=None, headers=None, timeout=8):
+            m = MagicMock()
+            m.raise_for_status.return_value = None
+            m.json.return_value = {
+                "confirmed": "true",
+                "subtype": "send",
+                "amount": str(int(0.002 * 10**30)),
+                "contents": {"link_as_account": onchain_srv.OFFICIAL_NANO_WALLET},
+            }
+            return m
+
+        with patch("tools.live_x402_api_server.requests.post", side_effect=fake_nano_rpc):
+            ok_res = onchain_srv.handle_request("/api/v1/x402/ping", {"ping": "nano"}, auth_payment_header=nano_hash)
+            self.assertEqual(ok_res["status"], 200)
+            self.assertTrue(ok_res["data"]["pong"])
+            # Replay rejected
+            replay_res = onchain_srv.handle_request("/api/v1/x402/ping", {"ping": "nano"}, auth_payment_header=nano_hash)
+            self.assertEqual(replay_res["status"], 402)
+
 
 if __name__ == "__main__":
     unittest.main()
