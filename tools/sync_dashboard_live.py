@@ -164,15 +164,9 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
     gateway_metrics["mcp_methods"] = dict(sorted(agg_mcp_methods.items(), key=lambda kv: kv[1], reverse=True)[:15])
     gateway_metrics["mcp_tool_calls"] = dict(sorted(agg_mcp_tools.items(), key=lambda kv: kv[1], reverse=True)[:15])
     gateway_metrics["mcp_errors"] = dict(sorted(agg_mcp_errors.items(), key=lambda kv: kv[1], reverse=True)[:15])
-    gateway_metrics["total_paid_calls"] = max(
-        gateway_metrics["total_paid_calls"],
-        sum(int(s.get("total_paid_calls", 0)) for s in sessions.values()),
-    )
+    gateway_metrics["total_paid_calls"] = sum(int(s.get("total_paid_calls", 0)) for s in sessions.values())
     gateway_metrics["revenue_collected_usd"] = round(
-        max(
-            gateway_metrics["revenue_collected_usd"],
-            sum(float(s.get("revenue_collected_usd", 0.0)) for s in sessions.values()),
-        ),
+        sum(float(s.get("revenue_collected_usd", 0.0)) for s in sessions.values()),
         6,
     )
     gateway_metrics["top_paths"] = dict(sorted(agg_paths.items(), key=lambda kv: kv[1], reverse=True)[:15])

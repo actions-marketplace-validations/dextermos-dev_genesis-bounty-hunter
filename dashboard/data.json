@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-13T08:02:08.136169+00:00",
+  "updated_at": "2026-12-14T08:45:07.189042+00:00",
   "summary": {
     "total_liquid_usd": 72.88,
     "base_l2_usdc": 48.658359,
@@ -7,7 +7,7 @@
     "cycle_pending_usd": 500.0,
     "historical_settled_usdc": 47.03,
     "zero_kyc_compliance": "100% Estricto",
-    "last_audit": "2026-12-13T08:02:08.136169+00:00",
+    "last_audit": "2026-12-14T08:45:07.189042+00:00",
     "active_pipeline_count": 0,
     "active_pipeline_usd": 0
   },
@@ -101,17 +101,17 @@
     "status": "ONLINE",
     "url": "https://genesis-x402-gateway.onrender.com",
     "stats_url": "https://genesis-x402-gateway.onrender.com/stats",
-    "total_paid_calls": 0,
-    "revenue_collected_usd": 0.0,
-    "total_requests": 8658,
-    "page_and_discovery_hits": 981,
-    "mcp_hits": 3784,
-    "x402_challenges_issued": 1993,
-    "trial_calls_total": 18,
+    "total_paid_calls": 2,
+    "revenue_collected_usd": 0.002,
+    "total_requests": 10860,
+    "page_and_discovery_hits": 1269,
+    "mcp_hits": 4452,
+    "x402_challenges_issued": 2510,
+    "trial_calls_total": 20,
     "trial_exhausted_402": 0,
     "trial_endpoints": {
+      "/api/v1/x402/ping": 6,
       "/api/v1/agent/package-trust": 4,
-      "/api/v1/x402/ping": 4,
       "/api/v1/agent/injection-check": 1,
       "/api/v1/agent/web-search": 1,
       "/api/v1/shield/url": 1,
@@ -124,15 +124,15 @@
       "/api/v1/agent/safe-fetch": 1
     },
     "mcp_methods": {
-      "initialize": 1130,
-      "notifications/initialized": 932,
-      "tools/list": 828,
-      "server/discover": 227,
-      "tools/call": 97,
+      "initialize": 1341,
+      "notifications/initialized": 1096,
+      "tools/list": 961,
+      "server/discover": 274,
+      "tools/call": 147,
       "resources/list": 11,
       "prompts/list": 11,
-      "bursia/no_existe": 10,
-      "notification": 7,
+      "bursia/no_existe": 11,
+      "notification": 8,
       "ping": 6,
       "mcp-index/does-not-exist": 3,
       "signal_lab/audit_probe_unknown_method": 1,
@@ -141,24 +141,24 @@
       "message/send": 1
     },
     "mcp_tool_calls": {
-      "api_v1_x402_ping": 23,
-      "free_gateway_catalog": 18,
+      "api_v1_x402_ping": 30,
+      "free_gateway_catalog": 23,
       "free_try_endpoint": 17,
-      "free_base_gas_pulse": 12,
-      "api_v1_market_early_protocols": 5,
+      "free_base_gas_pulse": 15,
+      "api_v1_market_early_protocols": 6,
+      "api_v1_agent_injection_check": 4,
+      "api_v1_agent_safe_fetch": 4,
       "api_v1_market_funding_board": 3,
       "__mcp_index_nonexistent__": 3,
-      "api_v1_agent_injection_check": 2,
+      "api_v1_agent_skill_audit": 3,
+      "api_v1_agent_domain_enrich": 3,
+      "api_v1_agent_web_extract": 2,
       "api_v1_market_polymarket_edge": 2,
-      "__verifymcp_auth_probe_2e0a3f2dfebb95f0__": 1,
-      "__verifymcp_auth_probe_3751c04c5a22d4e4__": 1,
-      "api_v1_agent_web_search": 1,
-      "api_v1_agent_web_extract": 1,
-      "api_v1_shield_url": 1,
-      "api_v1_shield_threat": 1
+      "ddd__no_such_tool": 2,
+      "api_v1_agent_deep_research": 2
     },
     "mcp_errors": {
-      "method_not_found:bursia/no_existe": 10,
+      "method_not_found:bursia/no_existe": 11,
       "method_not_found:mcp-index/does-not-exist": 3,
       "method_not_found:signal_lab/audit_probe_unknown_method": 1,
       "method_not_found:tasks/get": 1,
@@ -167,7 +167,7 @@
       "method_not_found:SendMessage": 1,
       "method_not_found:toolhand/no-such-method": 1
     },
-    "endpoints_count": 25,
+    "endpoints_count": 28,
     "pricing": {
       "/api/v1/x402/ping": 0.001,
       "/api/v1/agent/injection-check": 0.002,
@@ -193,24 +193,27 @@
       "/api/v1/agent/extract-structured": 0.015,
       "/api/v1/agent/deep-research": 0.015,
       "/api/v1/intel/threat-feed": 0.015,
-      "/api/v1/intel/arb-history": 0.015
+      "/api/v1/intel/arb-history": 0.015,
+      "/api/v1/guard/compress-and-protect": 0.005,
+      "/api/v1/webhooks/register": 0.005,
+      "/api/v1/harness/audit-pr": 0.015
     },
     "top_paths": {
-      "/mcp": 3784,
-      "/health": 997,
-      "/": 307,
-      "/api/v1/x402/ping": 223,
-      "/api/v1/audit/anchor": 206,
-      "/api/v1/agent/injection-check": 191,
-      "/api/v1/agent/web-search": 188,
-      "/api/v1/agent/web-extract": 186,
-      "/api/v1/market/signals-15m": 184,
-      "/api/v1/market/early-protocols": 177,
-      "/api/v1/market/funding-board": 176,
-      "/api/v1/market/token-verdict": 173,
-      "/api/v1/shield/url": 171,
-      "/api/v1/shield/threat": 162,
-      "/.well-known/glama.json": 132
+      "/mcp": 4452,
+      "/health": 1255,
+      "/": 387,
+      "/api/v1/x402/ping": 344,
+      "/api/v1/audit/anchor": 237,
+      "/api/v1/agent/web-search": 226,
+      "/api/v1/agent/web-extract": 225,
+      "/api/v1/agent/injection-check": 221,
+      "/api/v1/market/signals-15m": 220,
+      "/api/v1/market/funding-board": 212,
+      "/api/v1/market/token-verdict": 208,
+      "/api/v1/market/early-protocols": 207,
+      "/api/v1/shield/url": 194,
+      "/api/v1/shield/threat": 192,
+      "/openapi.json": 180
     },
     "recent_user_agents": [
       "alalanet-prober/1.0 (+https://alalanet.com/prober)",
@@ -243,7 +246,7 @@
     "awesome_remote_mcp_pr": "https://github.com/punkpeye/awesome-remote-mcp-servers/pull/7837",
     "awesome_x402_pr": "https://github.com/xpaysh/awesome-x402/pull/2578",
     "verify_onchain": true,
-    "current_started_at": "1797148271",
+    "current_started_at": "1797232585",
     "sessions": {
       "1796894326": {
         "total_requests": 69,
@@ -284,7 +287,8 @@
           "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
           "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
           "mcp4copilot-probe/0.1 (+https://mcp4copilot.dev/about/probe)"
-        ]
+        ],
+        "paid_endpoints": {}
       },
       "1796896129": {
         "total_requests": 27,
@@ -318,7 +322,8 @@
           "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
           "Go-http-client/2.0",
           "Go-http-client/1.1"
-        ]
+        ],
+        "paid_endpoints": {}
       },
       "1796896760": {
         "total_requests": 45,
@@ -361,7 +366,8 @@
           "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
           "Go-http-client/2.0",
           "Go-http-client/1.1"
-        ]
+        ],
+        "paid_endpoints": {}
       },
       "1796897730": {
         "total_requests": 129,
@@ -406,7 +412,8 @@
           "grid-station",
           "node",
           "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)"
-        ]
+        ],
+        "paid_endpoints": {}
       },
       "1796899500": {
         "total_requests": 423,
@@ -451,7 +458,8 @@
           "ai-sdk/0.0.0-test bun/1.4.2",
           "bxzxxr-archive/1.0.0 (+https://bxzxxr.ai/archive#crawler; list-only, never calls",
           "Mozilla/5.0 (compatible; ZeroBot/1.0; +https://zero.xyz/bot)"
-        ]
+        ],
+        "paid_endpoints": {}
       },
       "1796908803": {
         "total_requests": 90,
@@ -496,7 +504,8 @@
           "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
           "BOTERNITY-A2A-Index/1.0 (+https://boternity.com/agents)",
           "python-requests/2.34.2"
-        ]
+        ],
+        "paid_endpoints": {}
       },
       "1796910609": {
         "total_requests": 238,
@@ -552,7 +561,8 @@
           "contextdogbot/0.1 (+https://contextdog.com/bot)",
           "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KH",
           "ainet-probe/0.1 (+https://ainet.149.130.166.34.nip.io)"
-        ]
+        ],
+        "paid_endpoints": {}
       },
       "1796917359": {
         "total_requests": 1811,
@@ -633,7 +643,8 @@
           "alalanet-prober/1.0 (+https://alalanet.com/prober)",
           "unknown",
           "Glama/1.0 (+https://glama.ai/bot)"
-        ]
+        ],
+        "paid_endpoints": {}
       },
       "1796973568": {
         "total_requests": 4,
@@ -657,7 +668,8 @@
           "curl/8.7.1",
           "Go-http-client/2.0",
           "Go-http-client/1.1"
-        ]
+        ],
+        "paid_endpoints": {}
       },
       "1796974359": {
         "total_requests": 388,
@@ -716,7 +728,8 @@
           "agent-index/0.1 (read-only research crawler; low rate)",
           "contextdogbot/0.1 (+https://contextdog.com/bot)",
           "AgentValCon-collector/1.0 (+https://agentconcierge.biz/; contact@agentconcierge."
-        ]
+        ],
+        "paid_endpoints": {}
       },
       "1796988872": {
         "total_requests": 83,
@@ -773,7 +786,8 @@
           "mcp-auth-census/0.1 (research)",
           "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)"
-        ]
+        ],
+        "paid_endpoints": {}
       },
       "1796999015": {
         "total_requests": 21,
@@ -812,7 +826,8 @@
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)",
           "Go-http-client/2.0",
           "Go-http-client/1.1"
-        ]
+        ],
+        "paid_endpoints": {}
       },
       "1797008004": {
         "total_requests": 2277,
@@ -1320,54 +1335,397 @@
         ]
       },
       "1797148271": {
-        "total_requests": 30,
-        "page_and_discovery_hits": 8,
-        "mcp_hits": 9,
-        "x402_challenges_issued": 3,
+        "total_requests": 529,
+        "page_and_discovery_hits": 108,
+        "mcp_hits": 186,
+        "x402_challenges_issued": 111,
         "trial_calls_total": 0,
         "trial_exhausted_402": 0,
         "trial_endpoints": {},
         "paid_endpoints": {},
         "mcp_methods": {
-          "initialize": 3,
-          "tools/list": 3,
+          "initialize": 60,
+          "notifications/initialized": 40,
+          "tools/list": 34,
+          "tools/call": 17,
+          "server/discover": 12,
+          "notification": 1
+        },
+        "mcp_tool_calls": {
+          "free_gateway_catalog": 2,
+          "api_v1_x402_ping": 2,
+          "api_v1_agent_safe_fetch": 2,
+          "api_v1_market_early_protocols": 1,
+          "free_base_gas_pulse": 1,
+          "api_v1_audit_anchor": 1,
+          "api_v1_base_wallet_intel": 1,
+          "api_v1_github_repo_audit": 1,
+          "api_v1_agent_domain_enrich": 1,
+          "api_v1_base_tx_preflight": 1,
+          "api_v1_agent_package_trust": 1,
+          "api_v1_mcp_audit_server": 1,
+          "api_v1_agent_openapi_to_mcp": 1,
+          "api_v1_agent_skill_audit": 1
+        },
+        "mcp_errors": {},
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 186,
+          "/health": 84,
+          "/": 34,
+          "/favicon.ico": 22,
+          "/.well-known/x402": 19,
+          "/.well-known/glama.json": 16,
+          "/openapi.json": 15,
+          "/robots.txt": 9,
+          "/api/v1/agent/web-search": 8,
+          "/api/v1/x402/ping": 7,
+          "/api/v1/market/signals-15m": 7,
+          "/api/v1/agent/web-extract": 7,
+          "/api/v1/market/funding-board": 7,
+          "/api/v1/market/token-verdict": 7,
+          "/api/v1/shield/threat": 7
+        },
+        "recent_user_agents": [
+          "python-requests/2.34.2",
+          "wicketwarden-lockzone/0.4 (+https://qevrulan.com/llms.txt)",
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+          "WellknownBot/0.1 (+https://wellknown.network/bot; listing: https://wellknown.net",
+          "FinzData-Directory/1.0 (+https://finzdata.com/directory)",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "coda-agent-runtime",
+          "Mozilla/5.0+(compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)",
+          "reliability-bureau-spike/0.1",
+          "Deno/2.9.6",
+          "MCP-Auth-Posture-Scanner/2.0 (+https://agentscan.netsecurelab.org/; research)",
+          "agent-index/0.1 (read-only research crawler; low rate)",
+          "curl/8.7.1",
+          "protogrid-probe/0.1 (+https://protogrid.dev/probe)",
+          "histor/0.14.6 (+https://histor.modelmarket.dev/#crawler; read-only: discover + t"
+        ]
+      },
+      "1797158017": {
+        "total_requests": 17,
+        "page_and_discovery_hits": 4,
+        "mcp_hits": 5,
+        "x402_challenges_issued": 1,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 2,
           "notifications/initialized": 2,
-          "server/discover": 1
+          "tools/list": 1
         },
         "mcp_tool_calls": {},
         "mcp_errors": {},
         "total_paid_calls": 0,
         "revenue_collected_usd": 0.0,
         "top_paths": {
-          "/health": 9,
-          "/mcp": 9,
-          "/": 7,
+          "/health": 7,
+          "/mcp": 5,
+          "/": 2,
           "/.well-known/glama.json": 1,
-          "/robots.txt": 1,
-          "/api/v1/market/polymarket-edge": 1,
-          "/api/v1/agent/extract-structured": 1,
-          "/api/v1/market/early-protocols": 1
+          "/.well-known/agent-card.json": 1,
+          "/api/v1/agent/injection-check": 1
         },
         "recent_user_agents": [
-          "x402-observer/1.0 (uptime+trust monitor; +https://x402-trust.com/trust)",
-          "histor/0.14.5 (+https://histor.modelmarket.dev/#crawler; read-only: discover + t",
-          "BrickBlueBot/0.1 (+https://brick.blue/bot?h=genesis-x402-gateway.onrender.com; a",
-          "unknown",
-          "sr-malware-detection",
-          "lastseen-schema-probe/1.1 (+https://lastseen.dev/about/probe; introspection-only",
-          "Glama/1.0 (+https://glama.ai/bot)",
-          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
-          "python-httpx/0.28.1",
+          "python-requests/2.34.2",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "MCP-Auth-Posture-Scanner/2.0 (+https://agentscan.netsecurelab.org/; research)",
           "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+          "curl/8.7.1",
+          "Glama/1.0 (+https://glama.ai/bot)",
+          "Mozilla/5.0+(compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)",
+          "run.zero-MCP-Directory/0.1.0 (+https://run-zero.de/mcp-servers/about-checks)",
+          "Go-http-client/2.0",
+          "Go-http-client/1.1"
+        ]
+      },
+      "1797158806": {
+        "total_requests": 10,
+        "page_and_discovery_hits": 2,
+        "mcp_hits": 3,
+        "x402_challenges_issued": 1,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 1,
+          "notifications/initialized": 1,
+          "tools/list": 1
+        },
+        "mcp_tool_calls": {},
+        "mcp_errors": {},
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/health": 4,
+          "/mcp": 3,
+          "/": 2,
+          "/api/v1/agent/web-extract": 1
+        },
+        "recent_user_agents": [
+          "python-requests/2.34.2",
+          "curl/8.7.1",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "Mozilla/5.0+(compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)",
+          "toolsentinel-research-crawler/0.0.1",
+          "Go-http-client/2.0",
+          "Go-http-client/1.1"
+        ]
+      },
+      "1797159103": {
+        "total_requests": 348,
+        "page_and_discovery_hits": 42,
+        "mcp_hits": 129,
+        "x402_challenges_issued": 82,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 42,
+          "notifications/initialized": 34,
+          "tools/list": 28,
+          "server/discover": 10,
+          "tools/call": 6
+        },
+        "mcp_tool_calls": {
+          "free_gateway_catalog": 1,
+          "free_base_gas_pulse": 1,
+          "api_v1_agent_safe_fetch": 1,
+          "api_v1_agent_domain_enrich": 1,
+          "api_v1_agent_extract_structured": 1,
+          "api_v1_agent_injection_check": 1
+        },
+        "mcp_errors": {},
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 129,
+          "/health": 65,
+          "/api/v1/x402/ping": 25,
+          "/": 23,
+          "/robots.txt": 9,
+          "/api/v1/audit/anchor": 6,
+          "/api/v1/market/early-protocols": 6,
+          "/api/status": 6,
+          "/api/v1/agent/injection-check": 6,
+          "/api/v1/agent/web-extract": 6,
+          "/api/v1/agent/web-search": 6,
+          "/openapi.json": 6,
+          "/api/v1/market/funding-board": 5,
+          "/api/v1/market/signals-15m": 5,
+          "/api/v1/market/token-verdict": 5
+        },
+        "recent_user_agents": [
+          "BrickBlueBot/0.1 (+https://brick.blue/bot?h=genesis-x402-gateway.onrender.com; a",
+          "curl/8.7.1",
+          "python-requests/2.34.2",
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+          "touchstone-probe/0.1 (+https://touchstone.neilkpatel.com) quality-review-bot",
+          "unknown",
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)",
+          "histor/0.14.7 (+https://histor.modelmarket.dev/#crawler; read-only: discover + t",
+          "bxzxxr-archive/1.0.0 (+https://bxzxxr.ai/archive#crawler; list-only, never calls",
+          "ai-sdk/0.0.0-test bun/1.4.2",
+          "AgentParrot/1.0 (agent directory health check)",
+          "Mozilla/5.0+(compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)",
+          "node",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "curl/8.18.0"
+        ]
+      },
+      "1797184131": {
+        "total_requests": 1122,
+        "page_and_discovery_hits": 115,
+        "mcp_hits": 273,
+        "x402_challenges_issued": 290,
+        "trial_calls_total": 1,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {
+          "/api/v1/x402/ping": 1
+        },
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 82,
+          "notifications/initialized": 68,
+          "tools/list": 53,
+          "tools/call": 25,
+          "server/discover": 18,
+          "bursia/no_existe": 1
+        },
+        "mcp_tool_calls": {
+          "api_v1_x402_ping": 5,
+          "ddd__no_such_tool": 1,
+          "api_v1_harness_audit_pr": 1,
+          "api_v1_intel_arb_history": 1,
+          "api_v1_intel_threat_feed": 1,
+          "free_gateway_catalog": 1,
+          "api_v1_agent_deep_research": 1,
+          "api_v1_agent_domain_enrich": 1,
+          "api_v1_agent_extract_structured": 1,
+          "api_v1_agent_injection_check": 1,
+          "api_v1_agent_openapi_to_mcp": 1,
+          "api_v1_agent_package_trust": 1,
+          "api_v1_agent_safe_fetch": 1,
+          "api_v1_agent_skill_audit": 1,
+          "api_v1_agent_web_extract": 1
+        },
+        "mcp_errors": {
+          "method_not_found:bursia/no_existe": 1
+        },
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 273,
+          "/health": 101,
+          "/openapi.json": 73,
+          "/api/v1/x402/ping": 68,
+          "/api/v1/audit/anchor": 24,
+          "/api/v1/market/early-protocols": 24,
+          "/api/v1/agent/web-extract": 23,
+          "/api/v1/agent/web-search": 23,
+          "/api/v1/market/funding-board": 23,
+          "/api/v1/market/signals-15m": 23,
+          "/api/v1/market/token-verdict": 23,
+          "/api/v1/shield/threat": 23,
+          "/api/v1/shield/url": 23,
+          "/api/v1/agent/injection-check": 23,
+          "/": 19
+        },
+        "recent_user_agents": [
+          "python-requests/2.34.2",
+          "ainet-probe/0.1 (+https://ainet.149.130.166.34.nip.io)",
+          "unknown",
+          "agent2tool-verify/1.0",
+          "Mozilla/5.0+(compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)",
+          "Mozilla/5.0 (compatible; AgentCashDiscovery/1.0)",
+          "Mozilla/5.0 (compatible; x402scan/1.0; +https://x402.org)",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "alalanet-prober/1.0 (+https://alalanet.com/prober)",
+          "undici",
+          "x402-observer/1.0 (uptime+trust monitor; +https://x402-trust.com/trust)",
+          "histor/0.14.9 (+https://histor.modelmarket.dev/#crawler; read-only: discover + t",
+          "atpp-scan/1.0 (+https://trust.redthreadsec.com/technical)",
+          "node",
+          "curl/8.18.0"
+        ]
+      },
+      "1797200291": {
+        "total_requests": 20,
+        "page_and_discovery_hits": 4,
+        "mcp_hits": 5,
+        "x402_challenges_issued": 2,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 2,
+          "notifications/initialized": 2,
+          "tools/list": 1
+        },
+        "mcp_tool_calls": {},
+        "mcp_errors": {},
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/health": 6,
+          "/mcp": 5,
+          "/": 2,
+          "/favicon.ico": 2,
+          "/.well-known/glama.json": 1,
+          "/.well-known/x402.json": 1,
+          "/api/v1/x402/ping": 1,
+          "/mcp/.well-known/glama.json": 1,
+          "/api/v1/agent/web-extract": 1
+        },
+        "recent_user_agents": [
           "python-requests/2.34.2",
           "Python-urllib/3.14",
-          "curl/8.7.1",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (K",
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+          "ShipyardBot/0.1",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
           "Mozilla/5.0+(compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)",
-          "Go-http-client/2.0"
+          "x402-observer/1.0 (uptime+trust monitor; +https://x402-trust.com/trust)",
+          "Go-http-client/2.0",
+          "Go-http-client/1.1"
+        ]
+      },
+      "1797232585": {
+        "total_requests": 186,
+        "page_and_discovery_hits": 21,
+        "mcp_hits": 76,
+        "x402_challenges_issued": 33,
+        "trial_calls_total": 1,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {
+          "/api/v1/x402/ping": 1
+        },
+        "paid_endpoints": {
+          "/api/v1/x402/ping": 2
+        },
+        "mcp_methods": {
+          "initialize": 25,
+          "notifications/initialized": 19,
+          "tools/list": 18,
+          "server/discover": 8,
+          "tools/call": 2
+        },
+        "mcp_tool_calls": {
+          "free_gateway_catalog": 1,
+          "free_base_gas_pulse": 1
+        },
+        "mcp_errors": {},
+        "total_paid_calls": 2,
+        "revenue_collected_usd": 0.002,
+        "top_paths": {
+          "/mcp": 76,
+          "/api/v1/x402/ping": 20,
+          "/": 5,
+          "/.well-known/glama.json": 3,
+          "/.well-known/agent-card.json": 2,
+          "/llms.txt": 2,
+          "/api/v1/refund": 2,
+          "/v1/models": 1,
+          "/api/v1/agent/web-extract": 1,
+          "/v1/tasks/allagents-verify-nonexistent-task": 1,
+          "/api/v1/agent/web-search": 1,
+          "/api/v1/audit/anchor": 1,
+          "/api/v1/market/early-protocols": 1,
+          "/api/v1/market/funding-board": 1,
+          "/api/v1/market/signals-15m": 1
+        },
+        "recent_user_agents": [
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "histor/0.14.11 (+https://histor.modelmarket.dev/#crawler; read-only: discover + ",
+          "AgentValCon-collector/1.0 (+https://agentconcierge.biz/; contact@agentconcierge.",
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, lik",
+          "ainet-probe/0.1 (+https://ainet.149.130.166.34.nip.io)",
+          "node",
+          "Enerlio GmbH FACTANKER marc@enerlio.de",
+          "SealKeeperBot/1.0 (+https://sealkeeper.run/checks)",
+          "curl/8.20.0",
+          "Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0",
+          "unknown",
+          "mcp4copilot-probe/0.1 (+https://mcp4copilot.dev/about/probe)",
+          "BrickBlueBot/0.1 (+https://brick.blue/bot?h=genesis-x402-gateway.onrender.com; a",
+          "addrbook-probe/1 (+https://addrbook.com/probe)",
+          "Glama/1.0 (+https://glama.ai/bot)"
         ]
       }
     },
-    "paid_endpoints": {}
+    "paid_endpoints": {
+      "/api/v1/x402/ping": 2
+    }
   },
   "radar_opportunities": [
     {
@@ -1495,9 +1853,9 @@
     "track_1_x402_gateway": {
       "name": "Activo Pasivo M2M (Genesis x402 Gateway)",
       "status": "ONLINE",
-      "revenue_usd": 0.0,
-      "total_requests": 8658,
-      "mcp_hits": 3784
+      "revenue_usd": 0.002,
+      "total_requests": 10860,
+      "mcp_hits": 4452
     },
     "track_2_zero_kyc_radar": {
       "name": "Radar Bounties Zero-KYC + Escrow On-Chain",
