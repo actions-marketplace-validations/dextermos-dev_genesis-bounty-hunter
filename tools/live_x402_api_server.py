@@ -53,6 +53,10 @@ class LiveX402MicroServiceServer:
 
     OFFICIAL_SETTLEMENT_WALLET = "0x8366bCe3a2D379De7656D7A67015789FaF999f20"
     OFFICIAL_NANO_WALLET = "nano_3i7nondimxz8zbqn6kkoffoqydi61ektguf6sq8n7m7k77iznhn7y9mxxubg"
+    OFFICIAL_SOLANA_WALLET = "GLKpgANMTt8tJpTDVuzqi3ESuYivrgciKvwqSX5Hvb7K"
+    SOLANA_USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+    SOLANA_RPC_URL = os.getenv("SOLANA_RPC_URL", "https://api.mainnet-beta.solana.com")
+    SOLANA_NETWORK_ID = "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"
     NANO_RPC_URL = os.getenv("NANO_RPC_URL", "https://app.natrium.io/api")
     BASE_USDC_CONTRACT = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
     TRANSFER_TOPIC0 = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -206,6 +210,53 @@ class LiveX402MicroServiceServer:
         if sent_raw < raw_required:
             return {"ok": False, "error": f"Insufficient Nano payment: sent {sent_raw} raw < {raw_required} raw"}
         return {"ok": True, "tx_hash": replay_key, "amount_raw": sent_raw}
+
+    def verify_solana_usdc_payment(self, tx_sig: str, min_usdc_amount: float) -> Dict[str, Any]:
+        """Verifica on-chain en Solana Mainnet la transferencia SPL USDC hacia OFFICIAL_SOLANA_WALLET."""
+        sig = tx_sig.strip()
+        replay_key = f"solana:{sig}"
+        if self._is_tx_consumed(replay_key):
+            return {"ok": False, "error": "Solana transaction signature already consumed (replay rejected)"}
+
+        resp = requests.post(
+            self.SOLANA_RPC_URL,
+            json={
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "getTransaction",
+                "params": [sig, {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 0, "commitment": "confirmed"}],
+            },
+            headers={"Content-Type": "application/json"},
+            timeout=10,
+        )
+        resp.raise_for_status()
+        tx_res = (resp.json() or {}).get("result")
+        if not tx_res:
+            return {"ok": False, "error": "Solana transaction not found or not confirmed"}
+        meta = tx_res.get("meta") or {}
+        if meta.get("err") is not None:
+            return {"ok": False, "error": f"Solana transaction failed: {meta.get('err')}"}
+        block_time = int(tx_res.get("blockTime") or 0)
+        if block_time and block_time < int(time.time()) - 86400:
+            return {"ok": False, "error": "Solana transaction too old (>24h)"}
+
+        pre_map = {
+            (b.get("accountIndex"), b.get("mint")): int((b.get("uiTokenAmount") or {}).get("amount") or 0)
+            for b in (meta.get("preTokenBalances") or [])
+            if b.get("owner") == self.OFFICIAL_SOLANA_WALLET and b.get("mint") == self.SOLANA_USDC_MINT
+        }
+        received_units = 0
+        for b in (meta.get("postTokenBalances") or []):
+            if b.get("owner") == self.OFFICIAL_SOLANA_WALLET and b.get("mint") == self.SOLANA_USDC_MINT:
+                post_amt = int((b.get("uiTokenAmount") or {}).get("amount") or 0)
+                pre_amt = pre_map.get((b.get("accountIndex"), b.get("mint")), 0)
+                if post_amt > pre_amt:
+                    received_units += post_amt - pre_amt
+
+        required_units = int(round(min_usdc_amount * 1_000_000))
+        if received_units < required_units:
+            return {"ok": False, "error": f"Insufficient Solana USDC SPL transfer: got {received_units} < {required_units}"}
+        return {"ok": True, "tx_hash": replay_key, "amount_usdc": round(received_units / 1e6, 6)}
 
     def verify_base_usdc_payment(self, tx_hash: str, min_usdc_amount: float) -> Dict[str, Any]:
         """Verifica on-chain en Base L2 el recibo de transferencia USDC hacia OFFICIAL_SETTLEMENT_WALLET."""
@@ -1613,6 +1664,20 @@ class LiveX402MicroServiceServer:
                         "header": "X-Nano-Payment",
                     },
                 },
+                {
+                    "scheme": "exact",
+                    "network": self.SOLANA_NETWORK_ID,
+                    "asset": self.SOLANA_USDC_MINT,
+                    "payTo": self.OFFICIAL_SOLANA_WALLET,
+                    "amount": amount_units,
+                    "maxTimeoutSeconds": 300,
+                    "extra": {
+                        "currency": "USDC",
+                        "mint": self.SOLANA_USDC_MINT,
+                        "decimals": 6,
+                        "header": "X-Solana-Payment",
+                    },
+                },
             ],
             "extensions": {
                 "bazaar": {
@@ -1775,6 +1840,16 @@ class LiveX402MicroServiceServer:
                     if not verif.get("ok"):
                         return {"status": 402, "error": verif.get("error", "Nano payment verification failed")}
                     self._mark_tx_consumed(f"nano:{tx_hash.upper()}", endpoint, cost)
+            elif re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{80,96}", tx_hash):
+                payment_rail = self.SOLANA_NETWORK_ID
+                if self.verify_onchain:
+                    try:
+                        verif = self.verify_solana_usdc_payment(tx_hash, cost)
+                    except Exception as exc:
+                        return {"status": 502, "error": f"Solana RPC verification failed: {exc}"}
+                    if not verif.get("ok"):
+                        return {"status": 402, "error": verif.get("error", "Solana payment verification failed")}
+                    self._mark_tx_consumed(f"solana:{tx_hash}", endpoint, cost)
             else:
                 payment_payload = self._decode_x402_payment_payload(auth_payment_header)
                 if not payment_payload:
@@ -2949,6 +3024,7 @@ function runTrial(url, body) {{
                 request.headers.get("PAYMENT-SIGNATURE")
                 or request.headers.get("X-Payment")
                 or request.headers.get("X-Nano-Payment")
+                or request.headers.get("X-Solana-Payment")
                 or request.headers.get("X-Payment-Proof")
                 or request.headers.get("Authorization")
             )

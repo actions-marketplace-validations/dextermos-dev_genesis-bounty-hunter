@@ -1306,11 +1306,11 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         app = create_fastapi_app(verify_onchain=False)
         client = TestClient(app)
 
-        # 402 response advertises both Base USDC (accepts[0]) and Nano XNO (accepts[1])
+        # 402 response advertises Base USDC, Nano XNO, and Solana USDC SPL
         c = client.get("/api/v1/x402/ping")
         self.assertEqual(c.status_code, 402)
         accepts = c.json()["accepts"]
-        self.assertEqual(len(accepts), 2)
+        self.assertEqual(len(accepts), 3)
         self.assertEqual(accepts[0]["network"], "eip155:8453")
         self.assertEqual(accepts[1]["network"], "nano:mainnet")
         self.assertEqual(accepts[1]["asset"], "XNO")
@@ -1437,6 +1437,58 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(st["health_and_asset_hits"], 2)
         self.assertEqual(st["total_requests"], 2)  # only /v1/models and /models
         self.assertEqual(st["real_api_and_mcp_hits"], 0)
+
+    def test_24_solana_usdc_spl_challenge_and_verification(self):
+        import time as _time
+
+        onchain_srv = LiveX402MicroServiceServer(verify_onchain=True)
+        onchain_srv._init_replay_db = lambda: None
+        consumed = set()
+        onchain_srv._is_tx_consumed = lambda h: h in consumed
+        onchain_srv._mark_tx_consumed = lambda h, ep, amt: consumed.add(h)
+
+        # 1. Challenge must advertise Solana Mainnet USDC SPL
+        ch = onchain_srv.build_402_challenge("/api/v1/x402/ping", 0.001)
+        sol_accepts = [a for a in ch["accepts"] if a["network"] == onchain_srv.SOLANA_NETWORK_ID]
+        self.assertEqual(len(sol_accepts), 1)
+        self.assertEqual(sol_accepts[0]["payTo"], onchain_srv.OFFICIAL_SOLANA_WALLET)
+        self.assertEqual(sol_accepts[0]["asset"], onchain_srv.SOLANA_USDC_MINT)
+
+        # 2. Valid Solana tx signature (mocked Solana RPC) -> 200 OK & replay rejected
+        sol_sig = "5" * 88
+        fake_resp = MagicMock()
+        fake_resp.raise_for_status.return_value = None
+        fake_resp.json.return_value = {
+            "result": {
+                "blockTime": int(_time.time()) - 5,
+                "meta": {
+                    "err": None,
+                    "preTokenBalances": [
+                        {
+                            "accountIndex": 2,
+                            "mint": onchain_srv.SOLANA_USDC_MINT,
+                            "owner": onchain_srv.OFFICIAL_SOLANA_WALLET,
+                            "uiTokenAmount": {"amount": "100000"},
+                        }
+                    ],
+                    "postTokenBalances": [
+                        {
+                            "accountIndex": 2,
+                            "mint": onchain_srv.SOLANA_USDC_MINT,
+                            "owner": onchain_srv.OFFICIAL_SOLANA_WALLET,
+                            "uiTokenAmount": {"amount": "101000"},
+                        }
+                    ],
+                },
+            }
+        }
+        with patch("tools.live_x402_api_server.requests.post", return_value=fake_resp):
+            ok = onchain_srv.handle_request("/api/v1/x402/ping", {"ping": "sol"}, auth_payment_header=sol_sig)
+            self.assertEqual(ok["status"], 200, ok)
+            self.assertIn(f"solana:{sol_sig}", consumed)
+
+            replay = onchain_srv.handle_request("/api/v1/x402/ping", {"ping": "sol"}, auth_payment_header=sol_sig)
+            self.assertEqual(replay["status"], 402)
 
 
 if __name__ == "__main__":
