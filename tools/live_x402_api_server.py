@@ -2946,14 +2946,14 @@ function runTrial(url, body) {{
             trial_remaining: Optional[int] = None
             genesis_key = request.headers.get("X-Genesis-Key")
             key_credits_remaining: Optional[int] = None
-            origin_secret = os.getenv("X402LAYER_ORIGIN_KEY", "").strip()
+            origin_secrets = [s.strip() for s in os.getenv("X402LAYER_ORIGIN_KEY", "").split(",") if s.strip()]
             provided_origin_key = (
                 request.headers.get("x-api-key")
                 or request.headers.get("x-origin-key")
                 or request.headers.get("x-x402layer-key")
                 or ""
             ).strip()
-            if not auth_header and origin_secret and provided_origin_key and hmac.compare_digest(provided_origin_key, origin_secret):
+            if not auth_header and origin_secrets and provided_origin_key and any(hmac.compare_digest(provided_origin_key, s) for s in origin_secrets):
                 use_trial = True
             elif not auth_header and genesis_key:
                 kres = server_instance.credit_ledger.consume_credit(genesis_key, cost_credits=1)
