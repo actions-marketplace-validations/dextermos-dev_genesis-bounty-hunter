@@ -149,6 +149,26 @@ class TestRecurringSaasProducts(unittest.TestCase):
         )
         self.assertEqual(r9.status_code, 402)
 
+    def test_05_team_and_pro_packs_credits_and_checkout(self):
+        t5 = self.client.post(
+            "/api/v1/billing/activate-key",
+            json={"plan": "team_5k", "tx_hash": "0x" + "5" * 64},
+        )
+        self.assertEqual(t5.status_code, 200)
+        self.assertEqual(t5.json()["credits_remaining"], 5000)
+
+        p25 = self.client.post(
+            "/api/v1/billing/activate-key",
+            json={"plan": "pro_25k", "tx_hash": "0x" + "6" * 64},
+        )
+        self.assertEqual(p25.status_code, 200)
+        self.assertEqual(p25.json()["credits_remaining"], 25000)
+
+        home = self.client.get("/", headers={"Accept": "text/html"})
+        self.assertEqual(home.status_code, 200)
+        self.assertIn("Team 5K", home.text)
+        self.assertIn("activatePack()", home.text)
+
 
 if __name__ == "__main__":
     unittest.main()

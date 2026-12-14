@@ -19,6 +19,16 @@ class ZeroKycCreditLedger:
         "token_guard_pro": 15.0,
         "webhook_relay_pro": 10.0,
         "pr_harness_pro": 19.0,
+        "team_5k": 29.0,
+        "pro_25k": 99.0,
+    }
+
+    PLAN_CREDITS = {
+        "token_guard_pro": 50000,
+        "webhook_relay_pro": 10000,
+        "pr_harness_pro": 5000,
+        "team_5k": 5000,
+        "pro_25k": 25000,
     }
 
     def __init__(self, db_path: Optional[str] = None):
@@ -45,9 +55,10 @@ class ZeroKycCreditLedger:
         self,
         plan: str,
         tx_hash: str,
-        credits: int = 50000,
+        credits: Optional[int] = None,
     ) -> Dict[str, Any]:
         norm_plan = plan if plan in self.PLAN_PRICING_USD else "token_guard_pro"
+        resolved_credits = int(credits) if credits is not None else self.PLAN_CREDITS.get(norm_plan, 5000)
         norm_tx = tx_hash.strip().lower()
         with sqlite3.connect(self.db_path) as conn:
             existing = conn.execute(
@@ -65,14 +76,14 @@ class ZeroKycCreditLedger:
             api_key = f"gns_live_{secrets.token_hex(16)}"
             conn.execute(
                 "INSERT INTO saas_api_keys (api_key, plan, credits_remaining, created_at, tx_hash) VALUES (?, ?, ?, ?, ?)",
-                (api_key, norm_plan, int(credits), int(time.time()), norm_tx),
+                (api_key, norm_plan, resolved_credits, int(time.time()), norm_tx),
             )
             conn.commit()
         return {
             "ok": True,
             "api_key": api_key,
             "plan": norm_plan,
-            "credits_remaining": int(credits),
+            "credits_remaining": resolved_credits,
             "already_issued": False,
         }
 

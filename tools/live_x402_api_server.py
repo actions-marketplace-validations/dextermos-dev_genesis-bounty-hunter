@@ -2722,14 +2722,41 @@ function runTrial(url, body) {{
     .catch(e => {{ out.textContent = 'Error: ' + e; }});
 }}
 </script>
-<h2>Zero-KYC Prepaid Plans (Base USDC &amp; Nano XNO · No Stripe / No Account)</h2>
+<h2>Zero-KYC Team &amp; CI Packs (Base USDC, Solana USDC SPL &amp; Nano XNO · Instant Key)</h2>
 <ul>
-  <li><strong>Token Guard Pro (<code>token_guard_pro</code> · $15 USDC/mo):</strong> 50,000 calls · Loop circuit-breaker + HTML/JSON token compression + injection firewall.</li>
-  <li><strong>Webhook Relay Pro (<code>webhook_relay_pro</code> · $10 USDC/mo):</strong> 50,000 calls · HMAC-signed delivery + 72h DLQ capture &amp; replay.</li>
-  <li><strong>Pre-PR Harness Pro (<code>pr_harness_pro</code> · $19 USDC/mo):</strong> 50,000 calls · Secret leak, shell sink &amp; prompt-injection PR gate.</li>
+  <li><strong>Team 5K Pack (<code>team_5k</code> · $29 USDC):</strong> 5,000 calls across all 30 endpoints (Pre-PR Guard CI + Token Guard + Markets).</li>
+  <li><strong>Pro 25K Pack (<code>pro_25k</code> · $99 USDC):</strong> 25,000 calls for teams &amp; high-volume CI/CD pipelines.</li>
+  <li><strong>Single-Tool Packs:</strong> <code>token_guard_pro</code> ($15 USDC) · <code>pr_harness_pro</code> ($19 USDC) · <code>webhook_relay_pro</code> ($10 USDC).</li>
 </ul>
-<pre>curl -X POST https://genesis-x402-gateway.onrender.com/api/v1/billing/activate-key -H "Content-Type: application/json" -d '{{"plan":"token_guard_pro","tx_hash":"0xYOUR_BASE_OR_NANO_TX"}}'</pre>
-<p>Base USDC Settlement: <code>{server_instance.OFFICIAL_SETTLEMENT_WALLET}</code> · Nano (<code>nano:mainnet</code>): <code>{server_instance.OFFICIAL_NANO_WALLET}</code></p>
+<div style="background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:14px;margin:12px 0">
+  <strong>1-Click Instant Key Activation:</strong> Send USDC to Base <code>{server_instance.OFFICIAL_SETTLEMENT_WALLET}</code> or Solana <code>{server_instance.OFFICIAL_SOLANA_WALLET}</code>, paste your <code>tx_hash</code> below:
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+    <select id="plan_sel" style="background:#1e293b;color:#e2e8f0;border:1px solid #334155;padding:8px;border-radius:6px">
+      <option value="team_5k">Team 5K ($29 USDC · 5,000 calls)</option>
+      <option value="pro_25k">Pro 25K ($99 USDC · 25,000 calls)</option>
+      <option value="pr_harness_pro">Pre-PR Harness Pro ($19 USDC · 5,000 calls)</option>
+      <option value="token_guard_pro">Token Guard Pro ($15 USDC · 50,000 calls)</option>
+      <option value="webhook_relay_pro">Webhook Relay Pro ($10 USDC · 10,000 calls)</option>
+    </select>
+    <input id="tx_in" placeholder="Paste Base 0x... / Solana signature / Nano hash" style="flex:1;min-width:240px;background:#1e293b;color:#e2e8f0;border:1px solid #334155;padding:8px;border-radius:6px" />
+    <button onclick="activatePack()" style="background:#38bdf8;color:#0b1120;border:none;padding:8px 14px;border-radius:6px;font-weight:700;cursor:pointer">Activate X-Genesis-Key</button>
+  </div>
+  <pre id="key_out" style="margin-top:8px;min-height:24px"></pre>
+</div>
+<script>
+function activatePack() {{
+  var out = document.getElementById('key_out');
+  var plan = document.getElementById('plan_sel').value;
+  var tx = document.getElementById('tx_in').value.trim();
+  if (!tx) {{ out.textContent = 'Please paste your USDC/Nano transaction hash.'; return; }}
+  out.textContent = 'Verifying on-chain...';
+  fetch('/api/v1/billing/activate-key', {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify({{plan:plan, tx_hash:tx}})}})
+    .then(r => r.json()).then(d => {{ out.textContent = JSON.stringify(d, null, 2); }})
+    .catch(e => {{ out.textContent = 'Error: ' + e; }});
+}}
+</script>
+<pre>curl -X POST https://genesis-x402-gateway.onrender.com/api/v1/billing/activate-key -H "Content-Type: application/json" -d '{{"plan":"team_5k","tx_hash":"0xYOUR_BASE_OR_SOLANA_OR_NANO_TX"}}'</pre>
+<p>Base USDC: <code>{server_instance.OFFICIAL_SETTLEMENT_WALLET}</code> · Solana USDC: <code>{server_instance.OFFICIAL_SOLANA_WALLET}</code> · Nano: <code>{server_instance.OFFICIAL_NANO_WALLET}</code></p>
 </body></html>"""
             return HTMLResponse(content=page, status_code=200)
         return {
@@ -3445,6 +3472,8 @@ function runTrial(url, body) {{
                 v = server_instance.verify_base_usdc_payment(tx_hash, required_usd)
             elif re.fullmatch(r"[0-9a-fA-F]{64}", tx_hash):
                 v = server_instance.verify_nano_xno_payment(tx_hash, required_usd)
+            elif re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{80,96}", tx_hash):
+                v = server_instance.verify_solana_usdc_payment(tx_hash, required_usd)
             else:
                 return JSONResponse({"ok": False, "error": "Invalid tx_hash format"}, status_code=400)
             if not v.get("ok"):
