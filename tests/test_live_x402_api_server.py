@@ -98,7 +98,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         wk = client.get("/.well-known/x402")
         self.assertEqual(wk.status_code, 200)
-        self.assertEqual(len(wk.json()["resources"]), 28)
+        self.assertEqual(len(wk.json()["resources"]), 30)
         wk_json = client.get("/.well-known/x402.json")
         self.assertEqual(wk_json.status_code, 200)
 
@@ -111,7 +111,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         ag = client.get("/.well-known/agent.json")
         self.assertEqual(ag.status_code, 200)
-        self.assertEqual(len(ag.json()["skills"]), 28)
+        self.assertEqual(len(ag.json()["skills"]), 30)
 
         g402 = client.get("/api/v1/market/funding-board")
         self.assertEqual(g402.status_code, 402)
@@ -166,7 +166,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         mcp_list = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         self.assertEqual(mcp_list.status_code, 200)
         tools = mcp_list.json()["result"]["tools"]
-        self.assertEqual(len(tools), 31)
+        self.assertEqual(len(tools), 18)
         self.assertTrue(all("annotations" in t and "readOnlyHint" in t["annotations"] for t in tools))
 
         mcp_call = client.post(
@@ -194,7 +194,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         mcp_discover = client.post("/mcp", json={"jsonrpc": "2.0", "id": 5, "method": "server/discover"})
         self.assertEqual(mcp_discover.status_code, 200)
-        self.assertEqual(len(mcp_discover.json()["result"]["tools"]), 31)
+        self.assertEqual(len(mcp_discover.json()["result"]["tools"]), 18)
         self.assertEqual(mcp_discover.json()["result"]["x402"]["network"], "eip155:8453")
 
         stats = client.get("/stats")
@@ -532,7 +532,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         ac_resp = client.get("/.well-known/agent-card.json")
         self.assertEqual(ac_resp.status_code, 200)
-        self.assertEqual(len(ac_resp.json()["skills"]), 28)
+        self.assertEqual(len(ac_resp.json()["skills"]), 30)
 
         opr_resp = client.get("/.well-known/oauth-protected-resource/mcp")
         self.assertEqual(opr_resp.status_code, 200)
@@ -1508,6 +1508,50 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             self.assertFalse(res["data"]["can_receive_usdc"])
             self.assertEqual(res["data"]["verdict"], "BLOCK")
             self.assertGreaterEqual(res["data"]["usdc_compliance"]["checked_chains"], 5)
+
+    def test_26_batch_threat_dex_quote_domain_enrich_and_curated_mcp(self):
+        from fastapi.testclient import TestClient
+
+        fake_rpc = MagicMock()
+        fake_rpc.json.return_value = {"jsonrpc": "2.0", "id": 1, "result": "0x" + "0" * 64}
+        with patch("tools.live_x402_api_server.requests.post", return_value=fake_rpc):
+            b_res = self.server.handle_request(
+                "/api/v1/shield/batch-threat",
+                {"addresses": f"0x{'1'*40},0x{'2'*40}"},
+                allow_free_trial=True,
+            )
+            self.assertEqual(b_res["status"], 200)
+            self.assertEqual(b_res["data"]["checked"], 2)
+            self.assertTrue(b_res["data"]["all_can_receive_usdc"])
+
+        fake_ds = MagicMock()
+        fake_ds.raise_for_status.return_value = None
+        fake_ds.json.return_value = {
+            "pairs": [
+                {
+                    "chainId": "base",
+                    "dexId": "aerodrome",
+                    "pairAddress": "0xpair",
+                    "priceUsd": "2500.0",
+                    "liquidity": {"usd": 5000000},
+                }
+            ]
+        }
+        with patch("tools.live_x402_api_server.requests.get", return_value=fake_ds):
+            q_res = self.server.handle_request(
+                "/api/v1/market/dex-quote",
+                {"chain": "base", "sell_token": "USDC", "buy_token": "WETH", "amount": 5000},
+                allow_free_trial=True,
+            )
+            self.assertEqual(q_res["status"], 200)
+            self.assertEqual(q_res["data"]["estimated_out"], 2.0)
+            self.assertEqual(q_res["data"]["dex_id"], "aerodrome")
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+        tools = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}).json()["result"]["tools"]
+        self.assertLessEqual(len(tools), 19)
+        self.assertGreaterEqual(len(tools), 15)
 
 
 if __name__ == "__main__":

@@ -71,10 +71,39 @@ class LiveX402MicroServiceServer:
         "/api/v1/agent/skill-audit": "Supply-Chain Security Audit for SKILL.md, MCP repos & GitHub repositories: detects .env/SSH exfiltration, curl|bash & install hooks (GET ?url=... or POST JSON).",
         "/api/v1/market/token-verdict": "Live Token Anti-Rug Verdict: combines DexScreener liquidity/FDV with GoPlus honeypot, buy/sell tax & owner-mint flags (GET ?token=... or POST JSON).",
         "/api/v1/shield/threat": "Multichain Wallet Threat & Circle USDC Compliance Check: evaluates drainer/phishing risk plus on-chain USDC isBlacklisted across Base, Ethereum, Arbitrum, Optimism & Polygon (GET ?address=...&chain=base).",
+        "/api/v1/shield/batch-threat": "Batch Multichain Circle USDC Compliance & Threat Screener: screens up to 20 EVM addresses in 1 call for USDC isBlacklisted (5 chains) & drainer risk (GET ?addresses=0x...,0x... or POST JSON).",
+        "/api/v1/market/dex-quote": "Real-Time On-Chain DEX Swap Quote (Base & Solana): live liquidity, estimated output, price impact & pool routing via Jupiter / DexScreener (GET ?chain=base&sell_token=USDC&buy_token=ETH&amount=100).",
+        "/api/v1/agent/domain-enrich": "B2B Domain & Company Intelligence Enricher: DNS/MX email provider, SPF/DMARC security, tech-stack, social links & GitHub org discovery (GET ?domain=example.com).",
         "/api/v1/x402/ping": "Multi-rail x402 v2 smoke-test & echo endpoint (Base USDC, Solana USDC SPL & Nano XNO).",
     }
 
     ENDPOINT_QUERY_PARAMS: Dict[str, Dict[str, str]] = {
+        "/api/v1/shield/batch-threat": {
+            "summary": "Batch Multichain Circle USDC Compliance Screener ($0.01)",
+            "description": "Screen up to 20 EVM addresses in 1 call for Circle USDC isBlacklisted across Base, Ethereum, Arbitrum, Optimism & Polygon.",
+            "price": "0.010",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "addresses": {"type": "string", "description": "Comma-separated EVM addresses (up to 20) or JSON array"},
+                },
+                "required": ["addresses"],
+            },
+        },
+        "/api/v1/market/dex-quote": {
+            "summary": "Live On-Chain DEX Swap Quote for Base & Solana ($0.005)",
+            "description": "Get live DEX routing, estimated swap output, pool liquidity and price impact via Jupiter (Solana) and DexScreener (Base).",
+            "price": "0.005",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "chain": {"type": "string", "description": "base or solana", "default": "base"},
+                    "sell_token": {"type": "string", "description": "Token symbol or address", "default": "USDC"},
+                    "buy_token": {"type": "string", "description": "Target token symbol or address", "default": "WETH"},
+                    "amount": {"type": "number", "description": "Input amount", "default": 100},
+                },
+            },
+        },
         "/api/v1/harness/audit-pr": {"diff": "Unified git diff text to audit"},
         "/api/v1/guard/compress-and-protect": {"content": "HTML/JSON/text payload to compress & guard", "session_id": "Optional agent session ID"},
         "/api/v1/webhooks/register": {"target_url": "Public HTTPS webhook destination URL"},
@@ -84,6 +113,9 @@ class LiveX402MicroServiceServer:
         "/api/v1/agent/skill-audit": {"url": "GitHub owner/repo or SKILL.md URL"},
         "/api/v1/market/token-verdict": {"token": "Token symbol or 0x/Solana address"},
         "/api/v1/shield/threat": {"address": "EVM or Solana wallet address", "chain": "base|ethereum|solana"},
+        "/api/v1/shield/batch-threat": {"addresses": "Comma-separated EVM addresses (up to 20)", "chain": "base|ethereum"},
+        "/api/v1/market/dex-quote": {"chain": "base|solana", "sell_token": "Input token symbol or address", "buy_token": "Output token symbol or address", "amount": "Input amount"},
+        "/api/v1/agent/domain-enrich": {"domain": "Domain name (e.g. stripe.com)"},
     }
 
     ENDPOINT_PRICING = {
@@ -93,6 +125,8 @@ class LiveX402MicroServiceServer:
         "/api/v1/agent/web-extract": 0.003,
         "/api/v1/shield/url": 0.002,
         "/api/v1/shield/threat": 0.003,
+        "/api/v1/shield/batch-threat": 0.010,
+        "/api/v1/market/dex-quote": 0.005,
         "/api/v1/market/early-protocols": 0.005,
         "/api/v1/market/funding-board": 0.008,
         "/api/v1/market/signals-15m": 0.010,
@@ -835,6 +869,15 @@ class LiveX402MicroServiceServer:
                 h: (h in resp.headers)
                 for h in ["strict-transport-security", "content-security-policy", "x-frame-options"]
             }
+            social_links = sorted(
+                set(
+                    re.findall(
+                        r"https?://(?:github\.com|x\.com|twitter\.com|linkedin\.com)/[A-Za-z0-9_.\-/]{2,60}",
+                        resp.text[:60_000],
+                    )
+                )
+            )[:10]
+            emails_found = sorted(set(re.findall(r"[A-Za-z0-9._%+-]+@" + re.escape(clean), resp.text[:60_000])))[:5]
             http_info = {
                 "final_url": str(resp.url),
                 "status_code": resp.status_code,
@@ -842,10 +885,117 @@ class LiveX402MicroServiceServer:
                 "server": resp.headers.get("server", ""),
                 "tech_signals": tech,
                 "security_headers": sec_headers,
+                "social_links": social_links,
+                "emails": emails_found,
             }
         except Exception as exc:
             http_info = {"error": str(exc)}
-        return {"domain": clean, "resolved_ips": resolved_ips, "http": http_info}
+        mx_records: List[str] = []
+        email_security: Dict[str, Any] = {"spf": False, "dmarc": False, "provider": "unknown"}
+        try:
+            mx_r = requests.get(f"https://cloudflare-dns.com/dns-query?name={clean}&type=MX", headers={"Accept": "application/dns-json"}, timeout=3)
+            mx_ans = (mx_r.json() or {}).get("Answer") or []
+            mx_records = [str(a.get("data", "")) for a in mx_ans[:5]]
+            mx_joined = " ".join(mx_records).lower()
+            if "google" in mx_joined or "gmail" in mx_joined:
+                email_security["provider"] = "Google Workspace"
+            elif "outlook" in mx_joined or "protection.outlook" in mx_joined:
+                email_security["provider"] = "Microsoft 365"
+            elif "proton" in mx_joined:
+                email_security["provider"] = "Proton Mail"
+            txt_r = requests.get(f"https://cloudflare-dns.com/dns-query?name={clean}&type=TXT", headers={"Accept": "application/dns-json"}, timeout=3)
+            txt_joined = " ".join(str(a.get("data", "")) for a in ((txt_r.json() or {}).get("Answer") or [])).lower()
+            email_security["spf"] = "v=spf1" in txt_joined
+            dmarc_r = requests.get(f"https://cloudflare-dns.com/dns-query?name=_dmarc.{clean}&type=TXT", headers={"Accept": "application/dns-json"}, timeout=3)
+            dmarc_joined = " ".join(str(a.get("data", "")) for a in ((dmarc_r.json() or {}).get("Answer") or [])).lower()
+            email_security["dmarc"] = "v=dmarc1" in dmarc_joined
+        except Exception:
+            pass
+        return {
+            "domain": clean,
+            "resolved_ips": resolved_ips,
+            "mx_records": mx_records,
+            "email_security": email_security,
+            "http": http_info,
+        }
+
+    def _fetch_dex_quote(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        chain = str(payload.get("chain") or "base").strip().lower()
+        sell_tok = str(payload.get("sell_token") or "USDC").strip()
+        buy_tok = str(payload.get("buy_token") or ("SOL" if chain == "solana" else "WETH")).strip()
+        try:
+            amount_in = max(0.0001, float(payload.get("amount") or 100.0))
+        except Exception:
+            amount_in = 100.0
+
+        token_aliases = {
+            "base": {
+                "USDC": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "WETH": "0x4200000000000000000000000000000000000006",
+                "ETH": "0x4200000000000000000000000000000000000006",
+                "CBBTC": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+            },
+            "solana": {
+                "USDC": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+                "SOL": "So11111111111111111111111111111111111111112",
+                "WSOL": "So11111111111111111111111111111111111111112",
+            },
+        }
+        chain_map = token_aliases.get(chain, token_aliases["base"])
+        sell_addr = chain_map.get(sell_tok.upper(), sell_tok)
+        buy_addr = chain_map.get(buy_tok.upper(), buy_tok)
+
+        if chain == "solana":
+            try:
+                raw_in = int(round(amount_in * 1_000_000))
+                jr = requests.get(
+                    "https://lite-api.jup.ag/swap/v1/quote",
+                    params={"inputMint": sell_addr, "outputMint": buy_addr, "amount": str(raw_in), "slippageBps": "50"},
+                    timeout=6,
+                )
+                if jr.status_code == 200:
+                    jq = jr.json()
+                    out_amt = int(jq.get("outAmount") or 0)
+                    return {
+                        "chain": "solana",
+                        "sell_token": sell_tok,
+                        "buy_token": buy_tok,
+                        "amount_in": amount_in,
+                        "raw_out": out_amt,
+                        "price_impact_pct": float(jq.get("priceImpactPct") or 0.0),
+                        "route_steps": len(jq.get("routePlan") or []),
+                        "source": "jupiter_v1_live",
+                    }
+            except Exception:
+                pass
+
+        ds = requests.get(f"https://api.dexscreener.com/latest/dex/tokens/{buy_addr}", timeout=6)
+        ds.raise_for_status()
+        pairs = [
+            p for p in ((ds.json() or {}).get("pairs") or [])
+            if str(p.get("chainId", "")).lower() == chain
+        ]
+        if not pairs:
+            pairs = (ds.json() or {}).get("pairs") or []
+        pairs.sort(key=lambda p: float((p.get("liquidity") or {}).get("usd") or 0.0), reverse=True)
+        if not pairs:
+            return {"chain": chain, "sell_token": sell_tok, "buy_token": buy_tok, "error": "No liquid DEX pool found"}
+        best = pairs[0]
+        price_usd = float(best.get("priceUsd") or 0.0)
+        liq_usd = float((best.get("liquidity") or {}).get("usd") or 0.0)
+        est_out = round(amount_in / price_usd, 6) if (sell_tok.upper() == "USDC" and price_usd > 0) else None
+        return {
+            "chain": chain,
+            "sell_token": sell_tok,
+            "buy_token": buy_tok,
+            "amount_in": amount_in,
+            "estimated_out": est_out,
+            "buy_token_price_usd": price_usd,
+            "liquidity_usd": liq_usd,
+            "dex_id": best.get("dexId"),
+            "pair_address": best.get("pairAddress"),
+            "source": "dexscreener_live",
+        }
 
     def _preflight_base_tx(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         to_addr = str(payload.get("to") or "").strip()
@@ -2066,6 +2216,32 @@ class LiveX402MicroServiceServer:
                     result["risk_score"] = max(int(result.get("risk_score", 0)), 95)
                 else:
                     result["can_receive_usdc"] = True
+        elif endpoint == "/api/v1/shield/batch-threat":
+            raw_addrs = payload.get("addresses") or payload.get("wallets") or ""
+            if isinstance(raw_addrs, str):
+                addr_list = [a.strip() for a in raw_addrs.split(",") if a.strip()]
+            elif isinstance(raw_addrs, list):
+                addr_list = [str(a).strip() for a in raw_addrs if str(a).strip()]
+            else:
+                addr_list = []
+            valid_addrs = [a for a in addr_list if re.fullmatch(r"0x[a-fA-F0-9]{40}", a)][:20]
+            if not valid_addrs:
+                return {"status": 400, "error": "Provide 1-20 valid EVM addresses in 'addresses'"}
+            items = []
+            flagged = 0
+            for a in valid_addrs:
+                comp = self._check_usdc_blacklist_multichain(a)
+                if not comp["can_receive_usdc"]:
+                    flagged += 1
+                items.append({"address": a, "can_receive_usdc": comp["can_receive_usdc"], "blacklisted_chains": comp["blacklisted_chains"], "checked_chains": comp["checked_chains"]})
+            result = {
+                "checked": len(items),
+                "flagged_count": flagged,
+                "all_can_receive_usdc": flagged == 0,
+                "results": items,
+            }
+        elif endpoint == "/api/v1/market/dex-quote":
+            result = self._fetch_dex_quote(payload)
         else:
             result = {"status": "SUCCESS"}
 
@@ -2438,6 +2614,32 @@ def create_fastapi_app(verify_onchain: bool = True):
                     "signing_secret": {"type": "string", "description": "Optional HMAC-SHA256 secret"},
                 },
                 "required": ["target_url"],
+            },
+        },
+        "/api/v1/shield/batch-threat": {
+            "summary": "Batch Multichain Circle USDC Compliance Screener ($0.01)",
+            "description": "Screen up to 20 EVM addresses in 1 call for Circle USDC isBlacklisted across Base, Ethereum, Arbitrum, Optimism & Polygon.",
+            "price": "0.010",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "addresses": {"type": "string", "description": "Comma-separated EVM addresses (up to 20) or JSON array"},
+                },
+                "required": ["addresses"],
+            },
+        },
+        "/api/v1/market/dex-quote": {
+            "summary": "Live On-Chain DEX Swap Quote for Base & Solana ($0.005)",
+            "description": "Get live DEX routing, estimated swap output, pool liquidity and price impact via Jupiter (Solana) and DexScreener (Base).",
+            "price": "0.005",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "chain": {"type": "string", "description": "base or solana", "default": "base"},
+                    "sell_token": {"type": "string", "description": "Token symbol or address", "default": "USDC"},
+                    "buy_token": {"type": "string", "description": "Target token symbol or address", "default": "WETH"},
+                    "amount": {"type": "number", "description": "Input amount", "default": 100},
+                },
             },
         },
         "/api/v1/harness/audit-pr": {
@@ -2857,10 +3059,27 @@ function runTrial(url, body) {{
                 },
             },
         ]
+        curated_mcp_endpoints = {
+            "/api/v1/harness/audit-pr",
+            "/api/v1/guard/compress-and-protect",
+            "/api/v1/shield/batch-threat",
+            "/api/v1/shield/threat",
+            "/api/v1/market/dex-quote",
+            "/api/v1/market/polymarket-edge",
+            "/api/v1/market/token-verdict",
+            "/api/v1/agent/domain-enrich",
+            "/api/v1/agent/deep-research",
+            "/api/v1/agent/safe-fetch",
+            "/api/v1/agent/skill-audit",
+            "/api/v1/agent/package-trust",
+            "/api/v1/agent/extract-structured",
+            "/api/v1/base/tx-preflight",
+            "/api/v1/x402/ping",
+        }
         paid_tools = [
             {
                 "name": ep.strip("/").replace("/", "_").replace("-", "_"),
-                "description": f"${meta['price']} USDC (Base): {meta['description']}",
+                "description": f"${meta['price']} USDC (Base/Solana/Nano): {meta['description']}",
                 "inputSchema": meta["schema"],
                 "annotations": {
                     "title": meta["summary"],
@@ -2878,6 +3097,7 @@ function runTrial(url, body) {{
                 },
             }
             for ep, meta in endpoint_specs.items()
+            if ep in curated_mcp_endpoints
         ]
         return free_tools + paid_tools
 
