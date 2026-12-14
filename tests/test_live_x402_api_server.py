@@ -1417,6 +1417,27 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             self.assertEqual(good.status_code, 200)
             self.assertTrue(good.json()["data"]["pong"])
 
+    def test_23_models_discovery_and_clean_stats(self):
+        from fastapi.testclient import TestClient
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+
+        for ep in ("/v1/models", "/models"):
+            r = client.get(ep)
+            self.assertEqual(r.status_code, 200)
+            body = r.json()
+            self.assertEqual(body["object"], "list")
+            self.assertGreaterEqual(len(body["data"]), 28)
+
+        # /health and /favicon.ico must NOT inflate total_requests or real_api_and_mcp_hits
+        client.get("/health")
+        client.get("/favicon.ico")
+        st = client.get("/stats").json()
+        self.assertEqual(st["health_and_asset_hits"], 2)
+        self.assertEqual(st["total_requests"], 2)  # only /v1/models and /models
+        self.assertEqual(st["real_api_and_mcp_hits"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

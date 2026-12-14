@@ -2606,6 +2606,25 @@ function runTrial(url, body) {{
             ],
         }
 
+    @app.get("/v1/models")
+    @app.get("/models")
+    def list_openai_models():
+        return {
+            "object": "list",
+            "data": [
+                {
+                    "id": ep.strip("/").replace("/", "_").replace("-", "_"),
+                    "object": "model",
+                    "created": 1797000000,
+                    "owned_by": "genesis-x402",
+                    "endpoint": ep,
+                    "price_usd": float(meta["price"]),
+                    "description": meta["summary"],
+                }
+                for ep, meta in endpoint_specs.items()
+            ],
+        }
+
     @app.get("/api/v1/discover")
     def discover_tools(intent: str = "", max_price_usd: Optional[float] = None, limit: int = 10):
         q = (intent or "").strip().lower()
@@ -3171,11 +3190,15 @@ function runTrial(url, body) {{
     traffic_stats: Dict[str, Any] = {
         "started_at": int(time.time()),
         "total_requests": 0,
+        "real_api_and_mcp_hits": 0,
         "page_and_discovery_hits": 0,
         "mcp_hits": 0,
         "x402_challenges_issued": 0,
         "crawler_hits": 0,
+        "browser_hits": 0,
         "direct_or_agent_hits": 0,
+        "health_and_asset_hits": 0,
+        "not_found_hits": 0,
         "trial_calls_total": 0,
         "trial_exhausted_402": 0,
         "trial_endpoints": {},
@@ -3217,26 +3240,61 @@ function runTrial(url, body) {{
     async def track_traffic_middleware(request: Request, call_next):
         response = await call_next(request)
         path = request.url.path
-        if path != "/stats":
-            traffic_stats["total_requests"] += 1
-            if path in ("/", "/llms.txt", "/openapi.json") or path.startswith("/.well-known/"):
-                traffic_stats["page_and_discovery_hits"] += 1
-            if path == "/mcp":
-                traffic_stats["mcp_hits"] += 1
-            if response.status_code == 402:
-                traffic_stats["x402_challenges_issued"] += 1
-            pc = traffic_stats["path_counts"]
-            if len(pc) < 50 or path in pc:
-                pc[path] = pc.get(path, 0) + 1
-            ua = (request.headers.get("user-agent") or "unknown").strip()[:80]
-            ua_l = ua.lower()
-            is_crawler = any(m in ua_l for m in ("bot", "probe", "prober", "crawler", "spider", "observer", "harvester", "archive", "census", "glama", "402registry", "sealkeeper", "lumiere"))
-            if is_crawler:
-                traffic_stats["crawler_hits"] += 1
-            else:
-                traffic_stats["direct_or_agent_hits"] += 1
-            if ua and ua not in traffic_stats["recent_user_agents"]:
-                traffic_stats["recent_user_agents"] = ([ua] + traffic_stats["recent_user_agents"])[:15]
+        if path in ("/stats",):
+            return response
+        if path in ("/health", "/favicon.ico", "/robots.txt"):
+            traffic_stats["health_and_asset_hits"] += 1
+            return response
+
+        traffic_stats["total_requests"] += 1
+        if path == "/mcp" or path.startswith("/api/v1/"):
+            traffic_stats["real_api_and_mcp_hits"] += 1
+        if path in ("/", "/llms.txt", "/openapi.json", "/v1/models", "/models") or path.startswith("/.well-known/"):
+            traffic_stats["page_and_discovery_hits"] += 1
+        if path == "/mcp":
+            traffic_stats["mcp_hits"] += 1
+        if response.status_code == 402:
+            traffic_stats["x402_challenges_issued"] += 1
+        elif response.status_code == 404:
+            traffic_stats["not_found_hits"] += 1
+        pc = traffic_stats["path_counts"]
+        if len(pc) < 50 or path in pc:
+            pc[path] = pc.get(path, 0) + 1
+        ua = (request.headers.get("user-agent") or "unknown").strip()[:80]
+        ua_l = ua.lower()
+        is_crawler = any(
+            m in ua_l
+            for m in (
+                "bot",
+                "probe",
+                "prober",
+                "crawler",
+                "spider",
+                "observer",
+                "harvester",
+                "archive",
+                "census",
+                "glama",
+                "402registry",
+                "sealkeeper",
+                "lumiere",
+                "oracle",
+                "histor",
+                "uptime",
+                "monitor",
+            )
+        )
+        is_browser = (not is_crawler) and (
+            "mozilla/" in ua_l and any(b in ua_l for b in ("chrome/", "safari/", "firefox/", "edg/"))
+        )
+        if is_crawler:
+            traffic_stats["crawler_hits"] += 1
+        elif is_browser:
+            traffic_stats["browser_hits"] += 1
+        else:
+            traffic_stats["direct_or_agent_hits"] += 1
+        if ua and ua not in traffic_stats["recent_user_agents"]:
+            traffic_stats["recent_user_agents"] = ([ua] + traffic_stats["recent_user_agents"])[:15]
         return response
 
     @app.get("/stats", include_in_schema=False)
@@ -3247,11 +3305,15 @@ function runTrial(url, body) {{
             "status": "ONLINE",
             "started_at": traffic_stats["started_at"],
             "total_requests": traffic_stats["total_requests"],
+            "real_api_and_mcp_hits": traffic_stats["real_api_and_mcp_hits"],
             "page_and_discovery_hits": traffic_stats["page_and_discovery_hits"],
             "mcp_hits": traffic_stats["mcp_hits"],
             "x402_challenges_issued": traffic_stats["x402_challenges_issued"],
             "crawler_hits": traffic_stats["crawler_hits"],
+            "browser_hits": traffic_stats["browser_hits"],
             "direct_or_agent_hits": traffic_stats["direct_or_agent_hits"],
+            "health_and_asset_hits": traffic_stats["health_and_asset_hits"],
+            "not_found_hits": traffic_stats["not_found_hits"],
             "trial_calls_total": traffic_stats["trial_calls_total"],
             "trial_exhausted_402": traffic_stats["trial_exhausted_402"],
             "trial_endpoints": top_trials,
