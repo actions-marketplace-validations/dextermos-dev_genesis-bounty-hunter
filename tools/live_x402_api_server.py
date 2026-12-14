@@ -61,6 +61,31 @@ class LiveX402MicroServiceServer:
     BASE_USDC_CONTRACT = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
     TRANSFER_TOPIC0 = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 
+    ENDPOINT_DESCRIPTIONS: Dict[str, str] = {
+        "/api/v1/harness/audit-pr": "Deterministic Pre-PR Security & Prompt-Injection Harness: scans git diffs for leaked secrets, shell=True sinks, unsafe deserialization & AI prompt injection (GET ?diff=... or POST JSON).",
+        "/api/v1/guard/compress-and-protect": "Agent Token Compressor, Loop Breaker & Prompt-Injection Guard: strips HTML/JSON noise 40-70%, halts repetitive tool loops & blocks prompt injection (GET ?content=... or POST JSON).",
+        "/api/v1/webhooks/register": "Zero-KYC HMAC Webhook Relay & 72h Dead-Letter Queue: register target_url with automatic retries, HMAC-SHA256 signing & DLQ replay (GET ?target_url=... or POST JSON).",
+        "/api/v1/market/polymarket-edge": "Live Polymarket + Kalshi Cross-Venue Arbitrage & Action Plan: computes combined YES/NO ask edge, spreads & executable sizing.",
+        "/api/v1/agent/deep-research": "1-Call Safe RAG Deep Research: searches live web, fetches pages via SSRF/phishing firewall, strips prompt injections & returns clean Markdown (GET ?query=... or POST JSON).",
+        "/api/v1/agent/safe-fetch": "1-Call RAG Firewall: SSRF guard + phishing check + clean Markdown + prompt-injection quarantine (GET ?url=... or POST JSON).",
+        "/api/v1/agent/skill-audit": "Supply-Chain Security Audit for SKILL.md, MCP repos & GitHub repositories: detects .env/SSH exfiltration, curl|bash & install hooks (GET ?url=... or POST JSON).",
+        "/api/v1/market/token-verdict": "Live Token Anti-Rug Verdict: combines DexScreener liquidity/FDV with GoPlus honeypot, buy/sell tax & owner-mint flags (GET ?token=... or POST JSON).",
+        "/api/v1/shield/threat": "Multichain Wallet Threat & Circle USDC Compliance Check: evaluates drainer/phishing risk plus on-chain USDC isBlacklisted across Base, Ethereum, Arbitrum, Optimism & Polygon (GET ?address=...&chain=base).",
+        "/api/v1/x402/ping": "Multi-rail x402 v2 smoke-test & echo endpoint (Base USDC, Solana USDC SPL & Nano XNO).",
+    }
+
+    ENDPOINT_QUERY_PARAMS: Dict[str, Dict[str, str]] = {
+        "/api/v1/harness/audit-pr": {"diff": "Unified git diff text to audit"},
+        "/api/v1/guard/compress-and-protect": {"content": "HTML/JSON/text payload to compress & guard", "session_id": "Optional agent session ID"},
+        "/api/v1/webhooks/register": {"target_url": "Public HTTPS webhook destination URL"},
+        "/api/v1/market/polymarket-edge": {"max_markets": "Max markets to scan (default 15)", "min_liquidity": "Minimum liquidity USD"},
+        "/api/v1/agent/deep-research": {"query": "Research query", "max_results": "Max pages (1-5)"},
+        "/api/v1/agent/safe-fetch": {"url": "Public HTTP/HTTPS URL to fetch safely"},
+        "/api/v1/agent/skill-audit": {"url": "GitHub owner/repo or SKILL.md URL"},
+        "/api/v1/market/token-verdict": {"token": "Token symbol or 0x/Solana address"},
+        "/api/v1/shield/threat": {"address": "EVM or Solana wallet address", "chain": "base|ethereum|solana"},
+    }
+
     ENDPOINT_PRICING = {
         "/api/v1/x402/ping": 0.001,
         "/api/v1/agent/injection-check": 0.002,
@@ -257,6 +282,46 @@ class LiveX402MicroServiceServer:
         if received_units < required_units:
             return {"ok": False, "error": f"Insufficient Solana USDC SPL transfer: got {received_units} < {required_units}"}
         return {"ok": True, "tx_hash": replay_key, "amount_usdc": round(received_units / 1e6, 6)}
+
+    def _check_usdc_blacklist_multichain(self, address: str) -> Dict[str, Any]:
+        """Check Circle USDC isBlacklisted(address) across Base, Ethereum, Arbitrum, Optimism & Polygon."""
+        from concurrent.futures import ThreadPoolExecutor
+
+        chains = {
+            "base": ("https://mainnet.base.org", "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"),
+            "ethereum": ("https://ethereum-rpc.publicnode.com", "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"),
+            "arbitrum": ("https://arb1.arbitrum.io/rpc", "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"),
+            "optimism": ("https://mainnet.optimism.io", "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85"),
+            "polygon": ("https://polygon-bor-rpc.publicnode.com", "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359"),
+        }
+        call_data = "0xfe575a87" + address[2:].lower().rjust(64, "0")
+
+        def _probe(item):
+            cname, (rpc_url, contract) = item
+            try:
+                r = requests.post(
+                    rpc_url,
+                    json={"jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [{"to": contract, "data": call_data}, "latest"]},
+                    timeout=2.5,
+                )
+                res_hex = (r.json() or {}).get("result")
+                if isinstance(res_hex, str) and res_hex.startswith("0x"):
+                    return cname, bool(int(res_hex, 16) != 0)
+            except Exception:
+                pass
+            return cname, None
+
+        per_chain: Dict[str, Optional[bool]] = {}
+        with ThreadPoolExecutor(max_workers=5) as ex:
+            for cname, flagged in ex.map(_probe, chains.items()):
+                per_chain[cname] = flagged
+        blacklisted = [c for c, v in per_chain.items() if v is True]
+        return {
+            "checked_chains": sum(1 for v in per_chain.values() if v is not None),
+            "blacklisted_chains": blacklisted,
+            "per_chain": per_chain,
+            "can_receive_usdc": len(blacklisted) == 0,
+        }
 
     def verify_base_usdc_payment(self, tx_hash: str, min_usdc_amount: float) -> Dict[str, Any]:
         """Verifica on-chain en Base L2 el recibo de transferencia USDC hacia OFFICIAL_SETTLEMENT_WALLET."""
@@ -1618,12 +1683,19 @@ class LiveX402MicroServiceServer:
     def build_402_challenge(self, endpoint: str, cost: float, base_url: str = "https://genesis-x402-gateway.onrender.com") -> Dict[str, Any]:
         amount_units = str(int(round(cost * 1_000_000)))
         resource_url = f"{base_url.rstrip('/')}{endpoint}"
+        rich_desc = self.ENDPOINT_DESCRIPTIONS.get(endpoint, f"Genesis Sovereign x402 endpoint {endpoint}")
+        qparams = self.ENDPOINT_QUERY_PARAMS.get(endpoint, {})
+        input_schema: Dict[str, Any] = {"type": "http", "method": "GET", "discoverable": True}
+        if qparams:
+            input_schema["queryParams"] = {
+                k: {"type": "string", "description": v} for k, v in qparams.items()
+            }
         return {
             "x402Version": 2,
             "error": "Payment Required",
             "resource": {
                 "url": resource_url,
-                "description": f"Genesis Sovereign x402 endpoint {endpoint}",
+                "description": rich_desc,
                 "mimeType": "application/json",
             },
             "accepts": [
@@ -1639,7 +1711,7 @@ class LiveX402MicroServiceServer:
                         "version": "2",
                     },
                     "outputSchema": {
-                        "input": {"type": "http", "method": "GET", "discoverable": True},
+                        "input": input_schema,
                         "output": {
                             "type": "object",
                             "properties": {
@@ -1981,9 +2053,19 @@ class LiveX402MicroServiceServer:
         elif endpoint == "/api/v1/shield/url":
             result = self.webacy_shield.evaluate_url_safety(payload.get("url", ""))
         elif endpoint == "/api/v1/shield/threat":
+            addr = str(payload.get("address", "")).strip()
             result = self.webacy_shield.evaluate_address_threat(
-                payload.get("address", ""), chain=payload.get("chain", "base")
+                addr, chain=payload.get("chain", "base")
             )
+            if isinstance(result, dict) and re.fullmatch(r"0x[a-fA-F0-9]{40}", addr):
+                usdc_comp = self._check_usdc_blacklist_multichain(addr)
+                result["usdc_compliance"] = usdc_comp
+                if usdc_comp.get("blacklisted_chains"):
+                    result["can_receive_usdc"] = False
+                    result["verdict"] = "BLOCK"
+                    result["risk_score"] = max(int(result.get("risk_score", 0)), 95)
+                else:
+                    result["can_receive_usdc"] = True
         else:
             result = {"status": "SUCCESS"}
 

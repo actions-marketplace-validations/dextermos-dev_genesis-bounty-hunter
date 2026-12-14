@@ -1490,6 +1490,25 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             replay = onchain_srv.handle_request("/api/v1/x402/ping", {"ping": "sol"}, auth_payment_header=sol_sig)
             self.assertEqual(replay["status"], 402)
 
+    def test_25_rich_402_descriptions_and_usdc_blacklist_multichain(self):
+        ch = self.server.build_402_challenge("/api/v1/harness/audit-pr", 0.015)
+        self.assertIn("Prompt-Injection Harness", ch["resource"]["description"])
+        self.assertIn("queryParams", ch["accepts"][0]["outputSchema"]["input"])
+        self.assertIn("diff", ch["accepts"][0]["outputSchema"]["input"]["queryParams"])
+
+        fake_rpc = MagicMock()
+        fake_rpc.json.return_value = {"jsonrpc": "2.0", "id": 1, "result": "0x" + "0" * 63 + "1"}
+        with patch("tools.live_x402_api_server.requests.post", return_value=fake_rpc):
+            res = self.server.handle_request(
+                "/api/v1/shield/threat",
+                {"address": "0x1111111111111111111111111111111111111111", "chain": "base"},
+                allow_free_trial=True,
+            )
+            self.assertEqual(res["status"], 200)
+            self.assertFalse(res["data"]["can_receive_usdc"])
+            self.assertEqual(res["data"]["verdict"], "BLOCK")
+            self.assertGreaterEqual(res["data"]["usdc_compliance"]["checked_chains"], 5)
+
 
 if __name__ == "__main__":
     unittest.main()
