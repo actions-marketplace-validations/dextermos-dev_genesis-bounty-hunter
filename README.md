@@ -24,17 +24,35 @@ The repository houses production-grade smart contracts, MEV mitigation systems, 
 
 ---
 
-## 🌐 Live RFC-x402 v2 Data & Security Gateway (Base L2 USDC)
+## ⚡ 1-Command Setup (MCP + GitHub PR Guard · 8 Free Runs/Day)
 
-No account, no API key — AI agents and scripts pay per request in **USDC on Base (`eip155:8453`)** via `PAYMENT-SIGNATURE` (EIP-3009) or direct Base `tx_hash`.
+```bash
+# 1. Add Pre-PR Security & Prompt-Injection Guard to your repo's GitHub Actions
+npx -y genesis-x402-mcp init-ci
+
+# 2. Add Token Guard, PR Harness & Market/Security MCP tools to Claude Code / Cursor (.mcp.json)
+npx -y genesis-x402-mcp init-mcp
+```
+
+Or drop the reusable GitHub Action directly into `.github/workflows/pr-guard.yml`:
+```yaml
+- uses: dextermos-dev/genesis-bounty-hunter@main
+```
+
+---
+
+## 🌐 Live RFC-x402 v2 Data & Security Gateway (Base L2 USDC + Nano XNO)
+
+No account, no KYC — AI agents and CI pipelines get **8 free calls/day** (`?trial=1`) on `audit-pr` & `guard`, or pay per request in **USDC on Base (`eip155:8453`)** / **Nano (`nano:mainnet`)** / `X-Genesis-Key`.
 
 - **Live Endpoint:** `https://genesis-x402-gateway.onrender.com`
 - **Glama MCP Server:** [dextermos-dev/genesis-bounty-hunter on Glama](https://glama.ai/mcp/servers/dextermos-dev/genesis-bounty-hunter) (browse tools, check quality score, and test via [MCP Inspector](https://glama.ai/mcp/inspector))
 - **Glama Remote Connector:** [Genesis Sovereign x402 Gateway Connector](https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway)
 
 [![dextermos-dev/genesis-bounty-hunter MCP server](https://glama.ai/mcp/servers/dextermos-dev/genesis-bounty-hunter/badges/score.svg)](https://glama.ai/mcp/servers/dextermos-dev/genesis-bounty-hunter)
-- **x402scan Catalog (32 resources):** [x402scan Server Page](https://www.x402scan.com/server/05a866f0-b4b8-40ac-b769-7edc7debaa1c)
-- **npm Package:** [`genesis-x402-mcp`](https://www.npmjs.com/package/genesis-x402-mcp) (`v3.0.2`)
+- **x402scan Catalog:** [x402scan Server Page](https://www.x402scan.com/server/05a866f0-b4b8-40ac-b769-7edc7debaa1c)
+- **x402layer Listings:** [Token Guard](https://api.x402layer.cc/e/genesis-agent-token-guard) · [Pre-PR Harness](https://api.x402layer.cc/e/genesis-pre-pr-harness) · [Polymarket+Kalshi Edge](https://api.x402layer.cc/e/genesis-polymarket-kalshi-edge)
+- **npm Package:** [`genesis-x402-mcp`](https://www.npmjs.com/package/genesis-x402-mcp) (`v3.3.0`) · [`genesis-x402-elizaos`](https://www.npmjs.com/package/genesis-x402-elizaos)
 - **Official MCP Registry:** `io.github.dextermos-dev/genesis-x402-gateway`
 - **Merchant Checkout:** [tryponcho.com](https://tryponcho.com/m/genesis-x402-gateway.onrender.com)
 - **Agent Discovery:** [`/openapi.json`](https://genesis-x402-gateway.onrender.com/openapi.json) · [`/llms.txt`](https://genesis-x402-gateway.onrender.com/llms.txt) · [`/.well-known/agent.json`](https://genesis-x402-gateway.onrender.com/.well-known/agent.json) · [`/api/v1/discover`](https://genesis-x402-gateway.onrender.com/api/v1/discover) · `POST /mcp`
@@ -45,11 +63,18 @@ No account, no API key — AI agents and scripts pay per request in **USDC on Ba
 ### Free MCP Tools & Trial (`$0`, no wallet required)
 - `free_gateway_catalog` — Full endpoint catalog & USDC pricing
 - `free_base_gas_pulse` — Live Base L2 gas price in gwei & health pulse
-- `free_try_endpoint` / `?trial=1` — **3 free calls/day per IP** on any paid endpoint
+- `free_try_endpoint` / `?trial=1` — **8 free calls/day** on `audit-pr` & `compress-and-protect` (`1-2/day` on other endpoints)
 
-### Paid Endpoints (20 Tools · USDC on Base L2)
+### Paid Endpoints (28 Tools · Base USDC + Nano XNO + `X-Genesis-Key`)
 | Endpoint | Price (USDC) | Capability |
 | :--- | :--- | :--- |
+| `POST /api/v1/guard/compress-and-protect` | `$0.005` | **Token Guard & Loop Breaker:** strips HTML/noise 40-70%, halts loops, blocks injection |
+| `POST /api/v1/harness/audit-pr` | `$0.015` | **Pre-PR Security Harness:** scans diffs for leaked secrets, shell sinks & injection |
+| `POST /api/v1/webhooks/register` | `$0.005` | **Webhook Relay & DLQ:** HMAC-signed webhook proxy with dead-letter queue |
+| `GET/POST /api/v1/market/polymarket-edge` | `$0.015` | Live Polymarket + Kalshi cross-venue arbitrage & `action_plan` |
+| `POST /api/v1/agent/deep-research` | `$0.015` | 1-call safe RAG search + clean Markdown + injection quarantine |
+| `GET/POST /api/v1/intel/threat-feed` | `$0.015` | Proprietary threat-intel & rug-pull feed |
+| `GET/POST /api/v1/intel/arb-history` | `$0.015` | Historical Polymarket/Kalshi spread feed |
 | `GET/POST /api/v1/agent/skill-audit` | `$0.020` | Supply-chain audit for `SKILL.md` & GitHub repos (`.env`/SSH, `curl\|bash`, hooks) |
 | `GET/POST /api/v1/agent/safe-fetch` | `$0.005` | 1-call RAG Firewall: SSRF guard + phishing check + clean Markdown + injection quarantine |
 | `GET/POST /api/v1/base/tx-preflight` | `$0.005` | Base L2 transaction preflight & unlimited ERC-20 approval detector |

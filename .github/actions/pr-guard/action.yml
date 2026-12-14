@@ -1,5 +1,8 @@
 name: 'Genesis Pre-PR Harness Guard'
 description: 'Audits PR diffs against 8 deterministic security & prompt-injection checks via Genesis Sovereign x402 API (8 free trial runs/day or X-Genesis-Key).'
+branding:
+  icon: 'shield'
+  color: 'purple'
 inputs:
   genesis_api_key:
     description: 'Optional X-Genesis-Key for unlimited/paid runs (omit to use 8 free trial runs/day)'
