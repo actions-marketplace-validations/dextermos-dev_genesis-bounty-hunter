@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14T08:45:07.189042+00:00",
+  "updated_at": "2026-12-14T15:36:06.569575+00:00",
   "summary": {
     "total_liquid_usd": 72.88,
     "base_l2_usdc": 48.658359,
@@ -7,7 +7,7 @@
     "cycle_pending_usd": 500.0,
     "historical_settled_usdc": 47.03,
     "zero_kyc_compliance": "100% Estricto",
-    "last_audit": "2026-12-14T08:45:07.189042+00:00",
+    "last_audit": "2026-12-14T15:36:06.569575+00:00",
     "active_pipeline_count": 0,
     "active_pipeline_usd": 0
   },
@@ -103,15 +103,16 @@
     "stats_url": "https://genesis-x402-gateway.onrender.com/stats",
     "total_paid_calls": 2,
     "revenue_collected_usd": 0.002,
-    "total_requests": 10860,
-    "page_and_discovery_hits": 1269,
-    "mcp_hits": 4452,
-    "x402_challenges_issued": 2510,
-    "trial_calls_total": 20,
+    "total_requests": 11138,
+    "page_and_discovery_hits": 1287,
+    "mcp_hits": 4592,
+    "x402_challenges_issued": 2627,
+    "trial_calls_total": 21,
     "trial_exhausted_402": 0,
     "trial_endpoints": {
       "/api/v1/x402/ping": 6,
       "/api/v1/agent/package-trust": 4,
+      "/api/v1/agent/skill-audit": 2,
       "/api/v1/agent/injection-check": 1,
       "/api/v1/agent/web-search": 1,
       "/api/v1/shield/url": 1,
@@ -120,15 +121,14 @@
       "/api/v1/base/wallet-intel": 1,
       "/api/v1/agent/domain-enrich": 1,
       "/api/v1/market/early-protocols": 1,
-      "/api/v1/agent/skill-audit": 1,
       "/api/v1/agent/safe-fetch": 1
     },
     "mcp_methods": {
-      "initialize": 1341,
-      "notifications/initialized": 1096,
-      "tools/list": 961,
-      "server/discover": 274,
-      "tools/call": 147,
+      "initialize": 1389,
+      "notifications/initialized": 1133,
+      "tools/list": 991,
+      "server/discover": 286,
+      "tools/call": 152,
       "resources/list": 11,
       "prompts/list": 11,
       "bursia/no_existe": 11,
@@ -141,11 +141,11 @@
       "message/send": 1
     },
     "mcp_tool_calls": {
-      "api_v1_x402_ping": 30,
-      "free_gateway_catalog": 23,
+      "api_v1_x402_ping": 31,
+      "free_gateway_catalog": 24,
       "free_try_endpoint": 17,
-      "free_base_gas_pulse": 15,
-      "api_v1_market_early_protocols": 6,
+      "free_base_gas_pulse": 16,
+      "api_v1_market_early_protocols": 7,
       "api_v1_agent_injection_check": 4,
       "api_v1_agent_safe_fetch": 4,
       "api_v1_market_funding_board": 3,
@@ -199,20 +199,20 @@
       "/api/v1/harness/audit-pr": 0.015
     },
     "top_paths": {
-      "/mcp": 4452,
+      "/mcp": 4592,
       "/health": 1255,
-      "/": 387,
-      "/api/v1/x402/ping": 344,
+      "/": 389,
+      "/api/v1/x402/ping": 371,
       "/api/v1/audit/anchor": 237,
+      "/api/v1/agent/web-extract": 226,
       "/api/v1/agent/web-search": 226,
-      "/api/v1/agent/web-extract": 225,
-      "/api/v1/agent/injection-check": 221,
-      "/api/v1/market/signals-15m": 220,
-      "/api/v1/market/funding-board": 212,
-      "/api/v1/market/token-verdict": 208,
-      "/api/v1/market/early-protocols": 207,
-      "/api/v1/shield/url": 194,
-      "/api/v1/shield/threat": 192,
+      "/api/v1/agent/injection-check": 222,
+      "/api/v1/market/signals-15m": 221,
+      "/api/v1/market/funding-board": 213,
+      "/api/v1/market/token-verdict": 209,
+      "/api/v1/market/early-protocols": 208,
+      "/api/v1/shield/url": 195,
+      "/api/v1/shield/threat": 194,
       "/openapi.json": 180
     },
     "recent_user_agents": [
@@ -246,7 +246,7 @@
     "awesome_remote_mcp_pr": "https://github.com/punkpeye/awesome-remote-mcp-servers/pull/7837",
     "awesome_x402_pr": "https://github.com/xpaysh/awesome-x402/pull/2578",
     "verify_onchain": true,
-    "current_started_at": "1797232585",
+    "current_started_at": "1797261865",
     "sessions": {
       "1796894326": {
         "total_requests": 69,
@@ -1721,6 +1721,89 @@
           "addrbook-probe/1 (+https://addrbook.com/probe)",
           "Glama/1.0 (+https://glama.ai/bot)"
         ]
+      },
+      "1797242372": {
+        "total_requests": 260,
+        "page_and_discovery_hits": 16,
+        "mcp_hits": 136,
+        "x402_challenges_issued": 105,
+        "trial_calls_total": 1,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {
+          "/api/v1/agent/skill-audit": 1
+        },
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 47,
+          "notifications/initialized": 36,
+          "tools/list": 29,
+          "server/discover": 11,
+          "tools/call": 5
+        },
+        "mcp_tool_calls": {
+          "api_v1_market_early_protocols": 1,
+          "free_base_gas_pulse": 1,
+          "free_gateway_catalog": 1,
+          "api_v1_x402_ping": 1
+        },
+        "mcp_errors": {},
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 136,
+          "/api/v1/x402/ping": 25,
+          "/api/v1/harness/audit-pr": 8,
+          "/api/v1/guard/compress-and-protect": 7,
+          "/api/v1/market/polymarket-edge": 7
+        },
+        "recent_user_agents": [
+          "SingularityLayer-HealthCheck/1.0 (+https://studio.x402layer.cc)",
+          "Glama/1.0 (+https://glama.ai/bot)",
+          "coda-agent-runtime"
+        ]
+      },
+      "1797261865": {
+        "total_requests": 18,
+        "page_and_discovery_hits": 2,
+        "mcp_hits": 4,
+        "x402_challenges_issued": 12,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "server/discover": 1,
+          "initialize": 1,
+          "notifications/initialized": 1,
+          "tools/list": 1
+        },
+        "mcp_tool_calls": {},
+        "mcp_errors": {},
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 4,
+          "/": 2,
+          "/api/v1/x402/ping": 2,
+          "/api/v1/shield/threat": 2,
+          "/api/v1/market/early-protocols": 1,
+          "/api/v1/market/funding-board": 1,
+          "/api/v1/market/signals-15m": 1,
+          "/api/v1/market/token-verdict": 1,
+          "/api/v1/shield/url": 1,
+          "/api/v1/agent/deep-research": 1,
+          "/api/v1/agent/injection-check": 1,
+          "/api/v1/agent/web-extract": 1
+        },
+        "recent_user_agents": [
+          "addrbook-probe/1 (+https://addrbook.com/probe)",
+          "python-httpx/0.28.1",
+          "node",
+          "AgentValCon-collector/1.0 (+https://agentconcierge.biz/; contact@agentconcierge.",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "Go-http-client/2.0",
+          "Go-http-client/1.1"
+        ]
       }
     },
     "paid_endpoints": {
@@ -1854,8 +1937,8 @@
       "name": "Activo Pasivo M2M (Genesis x402 Gateway)",
       "status": "ONLINE",
       "revenue_usd": 0.002,
-      "total_requests": 10860,
-      "mcp_hits": 4452
+      "total_requests": 11138,
+      "mcp_hits": 4592
     },
     "track_2_zero_kyc_radar": {
       "name": "Radar Bounties Zero-KYC + Escrow On-Chain",
