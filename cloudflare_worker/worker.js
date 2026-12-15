@@ -1,0 +1,103 @@
+const ORIGIN = "https://genesis-x402-gateway.onrender.com";
+const EDGE_TTL_SECONDS = 300;
+
+const PAYMENT_HEADERS = [
+  "payment-signature",
+  "x-payment",
+  "authorization",
+  "x-genesis-key",
+  "x-nano-payment",
+];
+
+function isBypassRequest(request, url) {
+  if (request.method !== "GET" && request.method !== "HEAD") return true;
+  if (url.searchParams.has("trial") || url.searchParams.has("key")) return true;
+  if (url.pathname === "/stats" || url.pathname.startsWith("/checkout")) return true;
+  for (const h of PAYMENT_HEADERS) {
+    if (request.headers.has(h)) return true;
+  }
+  return false;
+}
+
+function isEdgeCacheablePath(pathname) {
+  return (
+    pathname === "/" ||
+    pathname === "/health" ||
+    pathname === "/api/status" ||
+    pathname === "/llms.txt" ||
+    pathname === "/favicon.ico" ||
+    pathname.startsWith("/.well-known/") ||
+    pathname.startsWith("/api/v1/")
+  );
+}
+
+function buildRewrittenHeaders(origHeaders, targetOrigin, originalStatus) {
+  const h = new Headers(origHeaders);
+  h.delete("cache-control");
+  h.set("X-Genesis-Edge", "cloudflare-worker");
+  h.set("Access-Control-Expose-Headers", "PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-Payment-Required");
+  if (originalStatus === 402) {
+    h.set("Cache-Control", "no-store");
+  }
+  return h;
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const targetUrl = new URL(url.pathname + url.search, ORIGIN);
+
+    if (isBypassRequest(request, url) || !isEdgeCacheablePath(url.pathname)) {
+      const upstreamReq = new Request(targetUrl.toString(), {
+        method: request.method,
+        headers: request.headers,
+        body: request.method === "GET" || request.method === "HEAD" ? undefined : request.body,
+        redirect: "manual",
+      });
+      return fetch(upstreamReq);
+    }
+
+    const cache = caches.default;
+    const cacheKey = new Request(
+      `${ORIGIN}/__edge_cache_v1__${url.pathname}`,
+      { method: "GET" }
+    );
+
+    const cached = await cache.match(cacheKey);
+    if (cached) {
+      const origStatus = Number(cached.headers.get("X-Orig-Status") || "200");
+      const outHeaders = buildRewrittenHeaders(cached.headers, url.origin, origStatus);
+      outHeaders.delete("X-Orig-Status");
+      outHeaders.set("X-Edge-Cache", "HIT");
+      return new Response(cached.body, {
+        status: origStatus,
+        headers: outHeaders,
+      });
+    }
+
+    const upstreamResp = await fetch(targetUrl.toString(), {
+      method: request.method,
+      headers: request.headers,
+      redirect: "manual",
+    });
+
+    const bodyBuf = await upstreamResp.arrayBuffer();
+    if (upstreamResp.status === 200 || upstreamResp.status === 402) {
+      const storeHeaders = new Headers(upstreamResp.headers);
+      storeHeaders.set("X-Orig-Status", String(upstreamResp.status));
+      storeHeaders.set("Cache-Control", `public, max-age=${EDGE_TTL_SECONDS}`);
+      const toCache = new Response(bodyBuf, {
+        status: 200,
+        headers: storeHeaders,
+      });
+      ctx.waitUntil(cache.put(cacheKey, toCache));
+    }
+
+    const outHeaders = buildRewrittenHeaders(upstreamResp.headers, url.origin, upstreamResp.status);
+    outHeaders.set("X-Edge-Cache", "MISS");
+    return new Response(bodyBuf, {
+      status: upstreamResp.status,
+      headers: outHeaders,
+    });
+  },
+};
