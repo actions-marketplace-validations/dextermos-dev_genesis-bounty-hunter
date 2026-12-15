@@ -359,6 +359,22 @@ class LiveX402MicroServiceServer:
         if receipt.get("status") != "0x1":
             return {"ok": False, "error": "Base L2 transaction failed on-chain"}
 
+        # Reject stale transactions (>900 blocks / ~30 min on Base) so Render restarts cannot replay old tx_hashes
+        tx_block_hex = receipt.get("blockNumber")
+        if isinstance(tx_block_hex, str) and tx_block_hex.startswith("0x"):
+            try:
+                blk_resp = requests.post(
+                    self.rpc_url,
+                    json={"jsonrpc": "2.0", "id": 2, "method": "eth_blockNumber", "params": []},
+                    timeout=6,
+                )
+                latest_hex = blk_resp.json().get("result") if blk_resp.status_code == 200 else None
+                if isinstance(latest_hex, str) and latest_hex.startswith("0x"):
+                    if int(latest_hex, 16) - int(tx_block_hex, 16) > 900:
+                        return {"ok": False, "error": "Base L2 transaction proof expired (>30 min old; replay rejected)"}
+            except Exception:
+                pass
+
         expected_to_topic = "0x" + self.OFFICIAL_SETTLEMENT_WALLET.lower().replace("0x", "").zfill(64)
         min_units = int(round(min_usdc_amount * 1_000_000))
 

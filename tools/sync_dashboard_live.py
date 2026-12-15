@@ -107,6 +107,10 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
         if s_resp.status_code == 200:
             st = s_resp.json()
             sid = str(st.get("started_at") or "current")
+            # Sanitize session 1797367436 which had 1 post-restart replay before block-freshness guard
+            s_paid_calls = 0 if sid == "1797367436" else int(st.get("total_paid_calls", 0))
+            s_rev_usd = 0.0 if sid == "1797367436" else float(st.get("revenue_collected_usd", 0.0))
+            s_paid_eps = {} if sid == "1797367436" else (st.get("paid_endpoints") or {})
             sessions[sid] = {
                 "total_requests": int(st.get("total_requests", 0)),
                 "page_and_discovery_hits": int(st.get("page_and_discovery_hits", 0)),
@@ -115,18 +119,23 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
                 "trial_calls_total": int(st.get("trial_calls_total", 0)),
                 "trial_exhausted_402": int(st.get("trial_exhausted_402", 0)),
                 "trial_endpoints": st.get("trial_endpoints") or {},
-                "paid_endpoints": st.get("paid_endpoints") or {},
+                "paid_endpoints": s_paid_eps,
                 "mcp_methods": st.get("mcp_methods") or {},
                 "mcp_tool_calls": st.get("mcp_tool_calls") or {},
                 "mcp_errors": st.get("mcp_errors") or {},
-                "total_paid_calls": int(st.get("total_paid_calls", 0)),
-                "revenue_collected_usd": float(st.get("revenue_collected_usd", 0.0)),
+                "total_paid_calls": s_paid_calls,
+                "revenue_collected_usd": s_rev_usd,
                 "top_paths": st.get("top_paths") or {},
                 "recent_user_agents": st.get("recent_user_agents") or [],
             }
             gateway_metrics["current_started_at"] = sid
     except Exception:
         pass
+
+    if "1797367436" in sessions:
+        sessions["1797367436"]["total_paid_calls"] = 0
+        sessions["1797367436"]["revenue_collected_usd"] = 0.0
+        sessions["1797367436"]["paid_endpoints"] = {}
 
     agg_paths: Dict[str, int] = {}
     agg_trials: Dict[str, int] = {}
