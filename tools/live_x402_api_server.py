@@ -96,6 +96,7 @@ class LiveX402MicroServiceServer:
         "/api/v1/base/tx-preflight": {"to": "Target EVM contract address (0x...)", "data": "Hex calldata (0x...)"},
         "/api/v1/base/wallet-age": {"address": "Base L2 wallet address (0x...)"},
         "/api/v1/market/defi-yield": {"chain": "base|solana|ethereum", "token": "Underlying token symbol (e.g. USDC, ETH)"},
+        "/api/v1/x402/ping": {"ping": "Optional ping message (default ok)"},
     }
 
     ENDPOINT_PRICING = {
@@ -3660,6 +3661,7 @@ function activatePack() {{
         "direct_or_agent_hits": 0,
         "health_and_asset_hits": 0,
         "not_found_hits": 0,
+        "not_found_paths": {},
         "trial_calls_total": 0,
         "trial_exhausted_402": 0,
         "trial_endpoints": {},
@@ -3718,6 +3720,9 @@ function activatePack() {{
             traffic_stats["x402_challenges_issued"] += 1
         elif response.status_code == 404:
             traffic_stats["not_found_hits"] += 1
+            nfp = traffic_stats["not_found_paths"]
+            if len(nfp) < 30 or path in nfp:
+                nfp[path] = nfp.get(path, 0) + 1
         pc = traffic_stats["path_counts"]
         if len(pc) < 50 or path in pc:
             pc[path] = pc.get(path, 0) + 1
@@ -3775,6 +3780,7 @@ function activatePack() {{
             "direct_or_agent_hits": traffic_stats["direct_or_agent_hits"],
             "health_and_asset_hits": traffic_stats["health_and_asset_hits"],
             "not_found_hits": traffic_stats["not_found_hits"],
+            "not_found_paths": dict(sorted(traffic_stats["not_found_paths"].items(), key=lambda kv: kv[1], reverse=True)[:15]),
             "trial_calls_total": traffic_stats["trial_calls_total"],
             "trial_exhausted_402": traffic_stats["trial_exhausted_402"],
             "trial_endpoints": top_trials,
