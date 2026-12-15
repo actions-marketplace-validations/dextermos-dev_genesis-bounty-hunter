@@ -74,36 +74,13 @@ class LiveX402MicroServiceServer:
         "/api/v1/shield/batch-threat": "Batch Multichain Circle USDC Compliance & Threat Screener: screens up to 20 EVM addresses in 1 call for USDC isBlacklisted (5 chains) & drainer risk (GET ?addresses=0x...,0x... or POST JSON).",
         "/api/v1/market/dex-quote": "Real-Time On-Chain DEX Swap Quote (Base & Solana): live liquidity, estimated output, price impact & pool routing via Jupiter / DexScreener (GET ?chain=base&sell_token=USDC&buy_token=ETH&amount=100).",
         "/api/v1/agent/domain-enrich": "B2B Domain & Company Intelligence Enricher: DNS/MX email provider, SPF/DMARC security, tech-stack, social links & GitHub org discovery (GET ?domain=example.com).",
+        "/api/v1/base/tx-preflight": "Base L2 Transaction Preflight & Approval Guard: inspects calldata for unlimited ERC-20 approvals, Permit2 signatures & drainer selectors (GET ?to=0x...&data=0x...).",
+        "/api/v1/base/wallet-age": "Base L2 Wallet Age & Anti-Sybil Activity Scorer: checks nonce, ETH/USDC balance, contract status & activity tier (GET ?address=0x...).",
+        "/api/v1/market/defi-yield": "Live DeFi Yield & Pool Finder (Base & Solana): ranks highest-APY/TVL DefiLlama pools by token & chain (GET ?chain=base&token=USDC).",
         "/api/v1/x402/ping": "Multi-rail x402 v2 smoke-test & echo endpoint (Base USDC, Solana USDC SPL & Nano XNO).",
     }
 
     ENDPOINT_QUERY_PARAMS: Dict[str, Dict[str, str]] = {
-        "/api/v1/shield/batch-threat": {
-            "summary": "Batch Multichain Circle USDC Compliance Screener ($0.01)",
-            "description": "Screen up to 20 EVM addresses in 1 call for Circle USDC isBlacklisted across Base, Ethereum, Arbitrum, Optimism & Polygon.",
-            "price": "0.010",
-            "schema": {
-                "type": "object",
-                "properties": {
-                    "addresses": {"type": "string", "description": "Comma-separated EVM addresses (up to 20) or JSON array"},
-                },
-                "required": ["addresses"],
-            },
-        },
-        "/api/v1/market/dex-quote": {
-            "summary": "Live On-Chain DEX Swap Quote for Base & Solana ($0.005)",
-            "description": "Get live DEX routing, estimated swap output, pool liquidity and price impact via Jupiter (Solana) and DexScreener (Base).",
-            "price": "0.005",
-            "schema": {
-                "type": "object",
-                "properties": {
-                    "chain": {"type": "string", "description": "base or solana", "default": "base"},
-                    "sell_token": {"type": "string", "description": "Token symbol or address", "default": "USDC"},
-                    "buy_token": {"type": "string", "description": "Target token symbol or address", "default": "WETH"},
-                    "amount": {"type": "number", "description": "Input amount", "default": 100},
-                },
-            },
-        },
         "/api/v1/harness/audit-pr": {"diff": "Unified git diff text to audit"},
         "/api/v1/guard/compress-and-protect": {"content": "HTML/JSON/text payload to compress & guard", "session_id": "Optional agent session ID"},
         "/api/v1/webhooks/register": {"target_url": "Public HTTPS webhook destination URL"},
@@ -116,6 +93,9 @@ class LiveX402MicroServiceServer:
         "/api/v1/shield/batch-threat": {"addresses": "Comma-separated EVM addresses (up to 20)", "chain": "base|ethereum"},
         "/api/v1/market/dex-quote": {"chain": "base|solana", "sell_token": "Input token symbol or address", "buy_token": "Output token symbol or address", "amount": "Input amount"},
         "/api/v1/agent/domain-enrich": {"domain": "Domain name (e.g. stripe.com)"},
+        "/api/v1/base/tx-preflight": {"to": "Target EVM contract address (0x...)", "data": "Hex calldata (0x...)"},
+        "/api/v1/base/wallet-age": {"address": "Base L2 wallet address (0x...)"},
+        "/api/v1/market/defi-yield": {"chain": "base|solana|ethereum", "token": "Underlying token symbol (e.g. USDC, ETH)"},
     }
 
     ENDPOINT_PRICING = {
@@ -127,6 +107,8 @@ class LiveX402MicroServiceServer:
         "/api/v1/shield/threat": 0.003,
         "/api/v1/shield/batch-threat": 0.010,
         "/api/v1/market/dex-quote": 0.005,
+        "/api/v1/base/wallet-age": 0.003,
+        "/api/v1/market/defi-yield": 0.004,
         "/api/v1/market/early-protocols": 0.005,
         "/api/v1/market/funding-board": 0.008,
         "/api/v1/market/signals-15m": 0.010,
@@ -1905,7 +1887,12 @@ class LiveX402MicroServiceServer:
                 "bazaar": {
                     "discoverable": True,
                     "info": {
-                        "input": {"type": "http", "method": "GET", "methods": ["GET", "POST"]},
+                        "input": {
+                            "type": "http",
+                            "method": "GET",
+                            "methods": ["GET", "POST"],
+                            **({"queryParams": input_schema["queryParams"]} if "queryParams" in input_schema else {}),
+                        },
                         "output": {
                             "type": "json",
                             "example": {"status": 200, "data": {}, "receipt": {"network": "Base L2 (8453)"}},
@@ -2242,6 +2229,51 @@ class LiveX402MicroServiceServer:
             }
         elif endpoint == "/api/v1/market/dex-quote":
             result = self._fetch_dex_quote(payload)
+        elif endpoint == "/api/v1/base/wallet-age":
+            addr = str(payload.get("address", payload.get("wallet", ""))).strip()
+            if not re.fullmatch(r"0x[a-fA-F0-9]{40}", addr):
+                return {"status": 400, "error": "Valid EVM 'address' (0x...) required"}
+            wi = self._get_cached(f"base_wallet:{addr.lower()}", lambda: self._fetch_base_wallet_intel(addr))
+            tx_cnt = int(wi.get("tx_count") or 0)
+            eth_bal = float(wi.get("eth_balance") or 0.0)
+            usdc_bal = float(wi.get("usdc_balance") or 0.0)
+            tier = "veteran" if tx_cnt >= 50 else ("active" if tx_cnt >= 5 else ("fresh" if tx_cnt >= 1 else "unused"))
+            result = {
+                "address": addr,
+                "network": "Base L2 (8453)",
+                "tx_count": tx_cnt,
+                "eth_balance": eth_bal,
+                "usdc_balance": usdc_bal,
+                "is_contract": bool(wi.get("is_contract", False)),
+                "activity_tier": tier,
+                "sybil_risk": "HIGH" if tx_cnt == 0 and eth_bal == 0 and usdc_bal == 0 else ("LOW" if tx_cnt >= 5 else "MEDIUM"),
+            }
+        elif endpoint == "/api/v1/market/defi-yield":
+            chain_f = str(payload.get("chain") or "base").strip().lower()
+            tok_f = str(payload.get("token") or "").strip().upper()
+            def _fetch_yields():
+                r = requests.get("https://yields.llama.fi/pools", timeout=8)
+                r.raise_for_status()
+                pools = (r.json() or {}).get("data") or []
+                matched = [
+                    {
+                        "pool_id": p.get("pool"),
+                        "project": p.get("project"),
+                        "chain": p.get("chain"),
+                        "symbol": p.get("symbol"),
+                        "tvl_usd": round(float(p.get("tvlUsd") or 0.0), 2),
+                        "apy_pct": round(float(p.get("apy") or 0.0), 3),
+                        "apy_base_pct": round(float(p.get("apyBase") or 0.0), 3),
+                        "apy_reward_pct": round(float(p.get("apyReward") or 0.0), 3),
+                    }
+                    for p in pools
+                    if str(p.get("chain") or "").lower() == chain_f
+                    and float(p.get("tvlUsd") or 0.0) >= 50_000
+                    and (not tok_f or tok_f in str(p.get("symbol") or "").upper())
+                ]
+                matched.sort(key=lambda x: x["apy_pct"], reverse=True)
+                return {"chain": chain_f, "token": tok_f or "ALL", "pools_count": len(matched[:15]), "top_pools": matched[:15]}
+            result = self._get_cached(f"yields:{chain_f}:{tok_f}", _fetch_yields)
         else:
             result = {"status": "SUCCESS"}
 
@@ -2639,6 +2671,28 @@ def create_fastapi_app(verify_onchain: bool = True):
                     "sell_token": {"type": "string", "description": "Token symbol or address", "default": "USDC"},
                     "buy_token": {"type": "string", "description": "Target token symbol or address", "default": "WETH"},
                     "amount": {"type": "number", "description": "Input amount", "default": 100},
+                },
+            },
+        },
+        "/api/v1/base/wallet-age": {
+            "summary": "Base L2 Wallet Age & Anti-Sybil Scorer ($0.003)",
+            "description": "Check Base L2 wallet nonce, ETH/USDC balance, contract flag and anti-sybil activity tier.",
+            "price": "0.003",
+            "schema": {
+                "type": "object",
+                "properties": {"address": {"type": "string", "description": "Base L2 wallet address (0x...)"}},
+                "required": ["address"],
+            },
+        },
+        "/api/v1/market/defi-yield": {
+            "summary": "Live DeFi Yield Pools Finder ($0.004)",
+            "description": "Rank top DefiLlama yield pools by APY and TVL for Base, Solana or Ethereum.",
+            "price": "0.004",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "chain": {"type": "string", "description": "base, solana, or ethereum", "default": "base"},
+                    "token": {"type": "string", "description": "Optional token symbol filter (e.g. USDC)"},
                 },
             },
         },

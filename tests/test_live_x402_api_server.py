@@ -98,7 +98,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         wk = client.get("/.well-known/x402")
         self.assertEqual(wk.status_code, 200)
-        self.assertEqual(len(wk.json()["resources"]), 30)
+        self.assertEqual(len(wk.json()["resources"]), 32)
         wk_json = client.get("/.well-known/x402.json")
         self.assertEqual(wk_json.status_code, 200)
 
@@ -111,7 +111,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         ag = client.get("/.well-known/agent.json")
         self.assertEqual(ag.status_code, 200)
-        self.assertEqual(len(ag.json()["skills"]), 30)
+        self.assertEqual(len(ag.json()["skills"]), 32)
 
         g402 = client.get("/api/v1/market/funding-board")
         self.assertEqual(g402.status_code, 402)
@@ -532,7 +532,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         ac_resp = client.get("/.well-known/agent-card.json")
         self.assertEqual(ac_resp.status_code, 200)
-        self.assertEqual(len(ac_resp.json()["skills"]), 30)
+        self.assertEqual(len(ac_resp.json()["skills"]), 32)
 
         opr_resp = client.get("/.well-known/oauth-protected-resource/mcp")
         self.assertEqual(opr_resp.status_code, 200)
@@ -1552,6 +1552,37 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         tools = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}).json()["result"]["tools"]
         self.assertLessEqual(len(tools), 19)
         self.assertGreaterEqual(len(tools), 15)
+
+    def test_27_wallet_age_defi_yield_and_bazaar_query_params(self):
+        ch = self.server.build_402_challenge("/api/v1/shield/threat", 0.003)
+        self.assertIn("queryParams", ch["extensions"]["bazaar"]["info"]["input"])
+        self.assertIn("address", ch["extensions"]["bazaar"]["info"]["input"]["queryParams"])
+
+        fake_rpc = MagicMock()
+        fake_rpc.raise_for_status.return_value = None
+        fake_rpc.json.side_effect = [
+            {"result": hex(10**18)},
+            {"result": hex(25_000_000)},
+            {"result": hex(12)},
+            {"result": "0x"},
+        ]
+        with patch("tools.live_x402_api_server.requests.post", return_value=fake_rpc):
+            wa = self.server.handle_request("/api/v1/base/wallet-age", {"address": "0x" + "9" * 40}, allow_free_trial=True)
+            self.assertEqual(wa["status"], 200)
+            self.assertEqual(wa["data"]["activity_tier"], "active")
+            self.assertEqual(wa["data"]["sybil_risk"], "LOW")
+
+        fake_llama = MagicMock()
+        fake_llama.raise_for_status.return_value = None
+        fake_llama.json.return_value = {
+            "data": [
+                {"pool": "p1", "project": "aave-v3", "chain": "Base", "symbol": "USDC", "tvlUsd": 5000000, "apy": 6.5, "apyBase": 5.0, "apyReward": 1.5}
+            ]
+        }
+        with patch("tools.live_x402_api_server.requests.get", return_value=fake_llama):
+            dy = self.server.handle_request("/api/v1/market/defi-yield", {"chain": "base", "token": "USDC"}, allow_free_trial=True)
+            self.assertEqual(dy["status"], 200)
+            self.assertEqual(dy["data"]["top_pools"][0]["project"], "aave-v3")
 
 
 if __name__ == "__main__":
