@@ -97,6 +97,11 @@ class LiveX402MicroServiceServer:
         "/api/v1/base/wallet-age": {"address": "Base L2 wallet address (0x...)"},
         "/api/v1/market/defi-yield": {"chain": "base|solana|ethereum", "token": "Underlying token symbol (e.g. USDC, ETH)"},
         "/api/v1/x402/ping": {"ping": "Optional ping message (default ok)"},
+        "/api/v1/shield/url": {"url": "Public URL to check for Web3 phishing or drainer patterns"},
+        "/api/v1/agent/injection-check": {"text": "Untrusted text/HTML/prompt to scan for injection or secret exfiltration"},
+        "/api/v1/agent/web-extract": {"url": "Public HTTP/HTTPS URL to extract clean text from", "max_chars": "Max characters to return (500-20000, default 8000)"},
+        "/api/v1/market/early-protocols": {"limit": "Optional max number of early protocols to return"},
+        "/api/v1/agent/web-search": {"query": "Web & developer intelligence search query", "limit": "Max search results (1-15, default 8)"},
     }
 
     ENDPOINT_PRICING = {
@@ -2871,6 +2876,7 @@ function activatePack() {{
         }
 
     @app.get("/health")
+    @app.get("/api/status")
     def health():
         return {
             "status": "ONLINE",
@@ -3578,7 +3584,7 @@ function activatePack() {{
             "Free discovery endpoints (/, /health, /.well-known/x402, /.well-known/agent.json, /llms.txt, /mcp, /favicon.ico) require no payment. "
             "All /api/v1/* endpoints accept Base L2 USDC payments via RFC-x402 v2 (PAYMENT-SIGNATURE EIP-3009 or Base tx_hash)."
         )
-        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/skill.md", "/api/v1/discover", "/llms.txt", "/mcp", "/health", "/favicon.ico"}
+        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/skill.md", "/api/v1/discover", "/llms.txt", "/mcp", "/health", "/api/status", "/favicon.ico"}
         for route_path, path_item in schema.get("paths", {}).items():
             if route_path in free_paths:
                 for op in path_item.values():
@@ -3705,7 +3711,7 @@ function activatePack() {{
         path = request.url.path
         if path in ("/stats",):
             return response
-        if path in ("/health", "/favicon.ico", "/robots.txt"):
+        if path in ("/health", "/api/status", "/favicon.ico", "/robots.txt"):
             traffic_stats["health_and_asset_hits"] += 1
             return response
 
