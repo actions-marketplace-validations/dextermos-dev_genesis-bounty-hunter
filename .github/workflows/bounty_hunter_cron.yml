@@ -40,14 +40,15 @@ jobs:
           python -m unittest discover -s tests -p "test_*.py"
           python tools/genesis_intel_indexer.py || echo "[!] Intel indexer finished with notice."
           python tools/realtime_bounty_sniper.py || echo "[!] Realtime sniper finished with notice."
+          python tools/continuous_conversion_optimizer.py || echo "[!] Conversion optimizer finished with notice."
           python main.py || echo "[!] Main pipeline finished with non-critical notice."
 
       - name: Commit & Push Updated Proprietary Intel Store
         run: |
           git config user.name "genesis-bounty-bot"
           git config user.email "bot@genesis-x402-gateway.onrender.com"
-          if ! git diff --quiet data/genesis_intel_store.json data/sniper_alerts.json; then
-            git add data/genesis_intel_store.json data/sniper_alerts.json
-            git commit -m "chore(intel): hourly proprietary threat, market & sniper snapshot"
+          if ! git diff --quiet data/genesis_intel_store.json data/sniper_alerts.json data/optimization_cycle_report.json; then
+            git add data/genesis_intel_store.json data/sniper_alerts.json data/optimization_cycle_report.json
+            git commit -m "chore(intel): hourly proprietary threat, sniper & conversion snapshot"
             git push
           fi
