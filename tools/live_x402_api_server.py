@@ -3674,7 +3674,8 @@ function activatePack() {{
             routes=app.routes,
         )
         schema["servers"] = [
-            {"url": "https://genesis-x402-gateway.onrender.com", "description": "Production"}
+            {"url": "https://genesis-x402-edge.dextermos-485.workers.dev", "description": "Production Edge (Cloudflare Workers)"},
+            {"url": "https://genesis-x402-gateway.onrender.com", "description": "Direct Origin (Render)"},
         ]
         schema.setdefault("info", {})
         schema["info"]["contact"] = {
