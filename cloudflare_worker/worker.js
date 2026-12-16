@@ -30,10 +30,27 @@ function isEdgeCacheablePath(pathname) {
     pathname === "/health" ||
     pathname === "/api/status" ||
     pathname === "/llms.txt" ||
+    pathname === "/openapi.json" ||
     pathname === "/favicon.ico" ||
     pathname.startsWith("/.well-known/") ||
     pathname.startsWith("/api/v1/")
   );
+}
+
+function rewriteOriginInBody(buf, headers, targetOrigin) {
+  const ct = (headers.get("content-type") || "").toLowerCase();
+  if (
+    ct.includes("application/json") ||
+    ct.includes("text/plain") ||
+    ct.includes("text/markdown") ||
+    ct.includes("text/html")
+  ) {
+    const text = new TextDecoder().decode(buf);
+    if (text.includes(ORIGIN)) {
+      return new TextEncoder().encode(text.split(ORIGIN).join(targetOrigin));
+    }
+  }
+  return buf;
 }
 
 function buildRewrittenHeaders(origHeaders, targetOrigin, originalStatus) {
@@ -66,7 +83,7 @@ export default {
     const isJsonAccept = (request.headers.get("accept") || "").toLowerCase().includes("application/json");
     const cacheVariant = url.pathname === "/" && isJsonAccept ? "__json__" : "";
     const cacheKey = new Request(
-      `${ORIGIN}/__edge_cache_v1__${cacheVariant}${url.pathname}`,
+      `${ORIGIN}/__edge_cache_v2__${cacheVariant}${url.pathname}`,
       { method: "GET" }
     );
 
@@ -88,9 +105,11 @@ export default {
       redirect: "manual",
     });
 
-    const bodyBuf = await upstreamResp.arrayBuffer();
+    const rawBuf = await upstreamResp.arrayBuffer();
+    const bodyBuf = rewriteOriginInBody(rawBuf, upstreamResp.headers, url.origin);
     if (upstreamResp.status === 200 || upstreamResp.status === 402) {
       const storeHeaders = new Headers(upstreamResp.headers);
+      storeHeaders.delete("content-length");
       storeHeaders.set("X-Orig-Status", String(upstreamResp.status));
       storeHeaders.set("Cache-Control", `public, max-age=${EDGE_TTL_SECONDS}`);
       const toCache = new Response(bodyBuf, {
@@ -101,6 +120,7 @@ export default {
     }
 
     const outHeaders = buildRewrittenHeaders(upstreamResp.headers, url.origin, upstreamResp.status);
+    outHeaders.delete("content-length");
     outHeaders.set("X-Edge-Cache", "MISS");
     return new Response(bodyBuf, {
       status: upstreamResp.status,

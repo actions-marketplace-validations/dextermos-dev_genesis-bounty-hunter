@@ -3044,7 +3044,7 @@ function activatePack() {{
             "settlement_wallet": server_instance.OFFICIAL_SETTLEMENT_WALLET,
             "paid_endpoints_count": len(endpoint_specs),
             "free_mcp_tools_count": 3,
-            "free_trial_limit_per_day": 3,
+            "free_trial_limit_per_day": 1,
             "min_price_usdc": min(server_instance.ENDPOINT_PRICING.values()),
             "max_price_usdc": max(server_instance.ENDPOINT_PRICING.values()),
         }
@@ -3427,7 +3427,7 @@ function activatePack() {{
                         "network": "eip155:8453",
                         "currency": "USDC",
                         "payTo": server_instance.OFFICIAL_SETTLEMENT_WALLET,
-                        "freeTrialCallsPerDay": 3,
+                        "freeTrialCallsPerDay": 1,
                     },
                 },
             }
@@ -3871,11 +3871,14 @@ function activatePack() {{
         ip = fwd or (request.client.host if request.client else "unknown")
         cost = float(server_instance.ENDPOINT_PRICING.get(endpoint, 0.0))
         if endpoint in ("/api/v1/guard/compress-and-protect", "/api/v1/harness/audit-pr"):
-            daily_limit = 8
+            daily_limit = 2
             tier_tag = "saas_wedge"
+        elif cost >= 0.015:
+            daily_limit = 0
+            tier_tag = "premium"
         else:
-            daily_limit = 1 if cost >= 0.015 else 2
-            tier_tag = "premium" if cost >= 0.015 else "standard"
+            daily_limit = 1
+            tier_tag = "standard"
         day_key = f"{datetime.now(timezone.utc).strftime('%Y-%m-%d')}:{ip}:{tier_tag}"
         used = trial_quota.get(day_key, 0)
         if used >= daily_limit:
