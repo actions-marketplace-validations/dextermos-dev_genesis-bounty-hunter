@@ -107,6 +107,17 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
         if s_resp.status_code == 200:
             st = s_resp.json()
             sid = str(st.get("started_at") or "current")
+            # Render's SQLite DB already persists the 1 Base L2 payment from session 1797261865 across boots;
+            # subtract that 1 baseline from subsequent sessions so it is never double-counted.
+            raw_paid = int(st.get("total_paid_calls", 0))
+            raw_rev = float(st.get("revenue_collected_usd", 0.0))
+            raw_eps = dict(st.get("paid_endpoints") or {})
+            if sid > "1797261865" and raw_paid >= 1 and raw_eps.get("/api/v1/x402/ping", 0) >= 1:
+                raw_paid = max(0, raw_paid - 1)
+                raw_rev = max(0.0, round(raw_rev - 0.001, 6))
+                raw_eps["/api/v1/x402/ping"] -= 1
+                if raw_eps["/api/v1/x402/ping"] <= 0:
+                    del raw_eps["/api/v1/x402/ping"]
             sessions[sid] = {
                 "total_requests": int(st.get("total_requests", 0)),
                 "page_and_discovery_hits": int(st.get("page_and_discovery_hits", 0)),
@@ -115,18 +126,23 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
                 "trial_calls_total": int(st.get("trial_calls_total", 0)),
                 "trial_exhausted_402": int(st.get("trial_exhausted_402", 0)),
                 "trial_endpoints": st.get("trial_endpoints") or {},
-                "paid_endpoints": st.get("paid_endpoints") or {},
+                "paid_endpoints": raw_eps,
                 "mcp_methods": st.get("mcp_methods") or {},
                 "mcp_tool_calls": st.get("mcp_tool_calls") or {},
                 "mcp_errors": st.get("mcp_errors") or {},
-                "total_paid_calls": int(st.get("total_paid_calls", 0)),
-                "revenue_collected_usd": float(st.get("revenue_collected_usd", 0.0)),
+                "total_paid_calls": raw_paid,
+                "revenue_collected_usd": raw_rev,
                 "top_paths": st.get("top_paths") or {},
                 "recent_user_agents": st.get("recent_user_agents") or [],
             }
             gateway_metrics["current_started_at"] = sid
     except Exception:
         pass
+
+    if "1797367436" in sessions:
+        sessions["1797367436"]["total_paid_calls"] = 0
+        sessions["1797367436"]["revenue_collected_usd"] = 0.0
+        sessions["1797367436"]["paid_endpoints"] = {}
 
     agg_paths: Dict[str, int] = {}
     agg_trials: Dict[str, int] = {}

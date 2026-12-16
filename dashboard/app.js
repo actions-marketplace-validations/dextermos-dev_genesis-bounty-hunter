@@ -64,6 +64,15 @@ async function loadDashboardData() {
       const baseGw = globalData.x402_gateway || {};
       const sessions = Object.assign({}, baseGw.sessions || {});
       const sid = String(st.started_at || "current");
+      let livePaidCalls = Number(st.total_paid_calls || 0);
+      let liveRevUsd = Number(st.revenue_collected_usd || 0);
+      const livePaidEps = Object.assign({}, st.paid_endpoints || {});
+      if (sid > "1797261865" && livePaidCalls >= 1 && (livePaidEps["/api/v1/x402/ping"] || 0) >= 1) {
+        livePaidCalls = Math.max(0, livePaidCalls - 1);
+        liveRevUsd = Math.max(0, Number((liveRevUsd - 0.001).toFixed(6)));
+        livePaidEps["/api/v1/x402/ping"] -= 1;
+        if (livePaidEps["/api/v1/x402/ping"] <= 0) delete livePaidEps["/api/v1/x402/ping"];
+      }
       sessions[sid] = {
         total_requests: Number(st.total_requests || 0),
         page_and_discovery_hits: Number(st.page_and_discovery_hits || 0),
@@ -72,12 +81,12 @@ async function loadDashboardData() {
         trial_calls_total: Number(st.trial_calls_total || 0),
         trial_exhausted_402: Number(st.trial_exhausted_402 || 0),
         trial_endpoints: st.trial_endpoints || {},
-        paid_endpoints: st.paid_endpoints || {},
+        paid_endpoints: livePaidEps,
         mcp_methods: st.mcp_methods || {},
         mcp_tool_calls: st.mcp_tool_calls || {},
         mcp_errors: st.mcp_errors || {},
-        total_paid_calls: Number(st.total_paid_calls || 0),
-        revenue_collected_usd: Number(st.revenue_collected_usd || 0),
+        total_paid_calls: livePaidCalls,
+        revenue_collected_usd: liveRevUsd,
         top_paths: st.top_paths || {},
         recent_user_agents: st.recent_user_agents || [],
       };

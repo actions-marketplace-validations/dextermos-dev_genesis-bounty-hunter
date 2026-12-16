@@ -16,7 +16,9 @@ class InstantBotHarvester:
     """
 
     OFFICIAL_SETTLEMENT_WALLET = "0x8366bCe3a2D379De7656D7A67015789FaF999f20"
-    SUPPORTED_BOTS = ["algora-bot", "bountycaster", "polar-sh", "opire", "frantic-board"]
+    OFFICIAL_RUSTCHAIN_WALLET = "RTCa755dee49954efed9eb88b77b9dcb8cef161f85f"
+    OFFICIAL_SOLANA_WALLET = "GLKpgANMTt8tJpTDVuzqi3ESuYivrgciKvwqSX5Hvb7K"
+    SUPPORTED_BOTS = ["algora-bot", "bountycaster", "polar-sh", "opire", "frantic-board", "scottcjn", "autojanitor"]
 
     def __init__(self):
         self.active_targets: List[Dict[str, Any]] = []
@@ -51,16 +53,31 @@ class InstantBotHarvester:
         }
         return result
 
-    def prepare_instant_claim_comment(self, bot_type: str, pr_url: str) -> str:
+    def prepare_instant_claim_comment(self, bot_type: str, pr_url: str, issue_number: Optional[int] = None) -> str:
         """
         Generates the formal claim message required by the specific bot to release USDC on-chain.
+        Enforces strict native wallet inclusion for Rustchain (RTC...) and Solana.
         """
-        if bot_type == "algora-bot":
+        if bot_type in ("scottcjn", "autojanitor", "rustchain"):
+            issue_ref = f" #{issue_number}" if issue_number else ""
+            return (
+                f"/claim{issue_ref}\n"
+                f"Wallet: {self.OFFICIAL_RUSTCHAIN_WALLET}\n"
+                f"Base L2 Settlement: {self.OFFICIAL_SETTLEMENT_WALLET}\n"
+                f"PR: {pr_url}"
+            )
+        elif bot_type == "algora-bot":
             return f"/claim\n\nSolution delivered in PR: {pr_url}\nSettlement Wallet: {self.OFFICIAL_SETTLEMENT_WALLET}"
         elif bot_type == "bountycaster":
             return f"@bountycaster claim\nDeliverable: {pr_url}\nWallet: {self.OFFICIAL_SETTLEMENT_WALLET}"
         elif bot_type == "polar-sh":
             return f"Resolves issue via {pr_url}. Settlement address: {self.OFFICIAL_SETTLEMENT_WALLET}"
+        elif bot_type == "solana":
+            return (
+                f"Submission delivered in PR: {pr_url}\n"
+                f"Solana Settlement Wallet: {self.OFFICIAL_SOLANA_WALLET}\n"
+                f"Base L2 Settlement: {self.OFFICIAL_SETTLEMENT_WALLET}"
+            )
         else:
             return f"Claiming reward for PR {pr_url}. Settlement address: {self.OFFICIAL_SETTLEMENT_WALLET}"
 

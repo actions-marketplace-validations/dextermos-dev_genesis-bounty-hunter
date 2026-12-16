@@ -96,6 +96,12 @@ class LiveX402MicroServiceServer:
         "/api/v1/base/tx-preflight": {"to": "Target EVM contract address (0x...)", "data": "Hex calldata (0x...)"},
         "/api/v1/base/wallet-age": {"address": "Base L2 wallet address (0x...)"},
         "/api/v1/market/defi-yield": {"chain": "base|solana|ethereum", "token": "Underlying token symbol (e.g. USDC, ETH)"},
+        "/api/v1/x402/ping": {"ping": "Optional ping message (default ok)"},
+        "/api/v1/shield/url": {"url": "Public URL to check for Web3 phishing or drainer patterns"},
+        "/api/v1/agent/injection-check": {"text": "Untrusted text/HTML/prompt to scan for injection or secret exfiltration"},
+        "/api/v1/agent/web-extract": {"url": "Public HTTP/HTTPS URL to extract clean text from", "max_chars": "Max characters to return (500-20000, default 8000)"},
+        "/api/v1/market/early-protocols": {"limit": "Optional max number of early protocols to return"},
+        "/api/v1/agent/web-search": {"query": "Web & developer intelligence search query", "limit": "Max search results (1-15, default 8)"},
     }
 
     ENDPOINT_PRICING = {
@@ -352,6 +358,22 @@ class LiveX402MicroServiceServer:
             return {"ok": False, "error": "Transaction receipt not found on Base L2"}
         if receipt.get("status") != "0x1":
             return {"ok": False, "error": "Base L2 transaction failed on-chain"}
+
+        # Reject stale transactions (>900 blocks / ~30 min on Base) so Render restarts cannot replay old tx_hashes
+        tx_block_hex = receipt.get("blockNumber")
+        if isinstance(tx_block_hex, str) and tx_block_hex.startswith("0x"):
+            try:
+                blk_resp = requests.post(
+                    self.rpc_url,
+                    json={"jsonrpc": "2.0", "id": 2, "method": "eth_blockNumber", "params": []},
+                    timeout=6,
+                )
+                latest_hex = blk_resp.json().get("result") if blk_resp.status_code == 200 else None
+                if isinstance(latest_hex, str) and latest_hex.startswith("0x"):
+                    if int(latest_hex, 16) - int(tx_block_hex, 16) > 900:
+                        return {"ok": False, "error": "Base L2 transaction proof expired (>30 min old; replay rejected)"}
+            except Exception:
+                pass
 
         expected_to_topic = "0x" + self.OFFICIAL_SETTLEMENT_WALLET.lower().replace("0x", "").zfill(64)
         min_units = int(round(min_usdc_amount * 1_000_000))
@@ -2870,6 +2892,7 @@ function activatePack() {{
         }
 
     @app.get("/health")
+    @app.get("/api/status")
     def health():
         return {
             "status": "ONLINE",
@@ -2897,6 +2920,8 @@ function activatePack() {{
             "> Pay-per-request M2M crypto market intelligence and Web3 security API settled in USDC on Base L2 (eip155:8453) via RFC-x402 v2.",
             "",
             "## Authentication / Payment",
+            "- Low-Latency Global Edge Endpoint (~130 ms, recommended for bots): https://genesis-x402-edge.dextermos-485.workers.dev",
+            "- Direct Origin Endpoint: https://genesis-x402-gateway.onrender.com",
             f"- Settlement Wallet (Base L2 USDC): {server_instance.OFFICIAL_SETTLEMENT_WALLET}",
             "- Supports standard x402 v2 `PAYMENT-SIGNATURE` (EIP-3009 via facilitator), MCP `_meta['x402/payment']`, and direct Base L2 `tx_hash` in `X-Payment` / `Authorization`.",
             "- Try via AgentCash: `npx agentcash fetch https://genesis-x402-gateway.onrender.com/api/v1/x402/ping --method POST -p x402`",
@@ -3063,6 +3088,89 @@ function activatePack() {{
                 }
                 for ep, meta in endpoint_specs.items()
             ],
+        }
+
+    @app.get("/.well-known/ai-plugin.json")
+    def ai_plugin_manifest():
+        return {
+            "schema_version": "v1",
+            "name_for_human": "Genesis Sovereign x402 Gateway",
+            "name_for_model": "genesis_x402_gateway",
+            "description_for_human": "Pay-per-request Web3 security, anti-drainer, and crypto market intelligence via RFC-x402 v2.",
+            "description_for_model": "32 pay-per-request Web3 security, prompt-injection, DeFi/Polymarket, and web-search/extract tools settled in Base USDC, Solana USDC SPL, or Nano XNO.",
+            "auth": {"type": "none"},
+            "api": {"type": "openapi", "url": "https://genesis-x402-gateway.onrender.com/openapi.json"},
+            "logo_url": "https://genesis-x402-gateway.onrender.com/favicon.ico",
+            "contact_email": "ops@genesis-x402.dev",
+            "legal_info_url": "https://github.com/dextermos-dev/genesis-bounty-hunter",
+        }
+
+    @app.get("/.well-known/security.txt")
+    @app.get("/security.txt")
+    def security_txt():
+        body = (
+            "Contact: https://github.com/dextermos-dev/genesis-bounty-hunter/issues\n"
+            "Canonical: https://genesis-x402-gateway.onrender.com/.well-known/security.txt\n"
+            "Preferred-Languages: en, es\n"
+            "Policy: https://github.com/dextermos-dev/genesis-bounty-hunter\n"
+        )
+        return Response(content=body, media_type="text/plain")
+
+    @app.post("/v1/chat/completions")
+    async def openai_chat_completions(request: Request):
+        try:
+            body = await request.json()
+        except Exception:
+            body = {}
+        messages = body.get("messages") or []
+        user_text = ""
+        if isinstance(messages, list):
+            for m in reversed(messages):
+                if isinstance(m, dict) and m.get("role") == "user":
+                    user_text = str(m.get("content") or "").strip()
+                    break
+        if not user_text:
+            user_text = str(body.get("prompt") or "Base L2 x402 ecosystem")
+        headers = request.headers
+        auth_h = (
+            headers.get("PAYMENT-SIGNATURE")
+            or headers.get("X-Payment")
+            or headers.get("X-Payment-Proof")
+            or headers.get("X-Solana-Payment")
+            or headers.get("X-Nano-Payment")
+            or headers.get("Authorization")
+            or ""
+        )
+        is_trial = request.query_params.get("trial") in ("1", "true", "yes")
+        client_ip = (headers.get("x-forwarded-for") or "").split(",")[0].strip() or (request.client.host if request.client else "unknown")
+        origin_key = headers.get("x-genesis-key") or headers.get("x-api-key") or headers.get("x-origin-key") or headers.get("x-x402layer-key") or ""
+        res = server_instance.handle_request(
+            "/api/v1/agent/web-search",
+            {"query": user_text[:300], "limit": 5},
+            auth_payment_header=auth_h,
+            trial_mode=is_trial,
+            client_ip=client_ip,
+            origin_key=origin_key,
+        )
+        status = int(res.get("status", 200))
+        if status == 402:
+            challenge = server_instance.build_402_challenge("/api/v1/agent/web-search", server_instance.ENDPOINT_PRICING["/api/v1/agent/web-search"])
+            return JSONResponse(status_code=402, content=res, headers=challenge["headers"])
+        if status >= 400:
+            return JSONResponse(status_code=status, content=res)
+        return {
+            "id": f"chatcmpl-genesis-{int(time.time())}",
+            "object": "chat.completion",
+            "created": int(time.time()),
+            "model": str(body.get("model") or "api_v1_agent_web_search"),
+            "choices": [
+                {
+                    "index": 0,
+                    "message": {"role": "assistant", "content": json.dumps(res.get("data", res), ensure_ascii=False)},
+                    "finish_reason": "stop",
+                }
+            ],
+            "usage": {"prompt_tokens": len(user_text.split()), "completion_tokens": 64, "total_tokens": len(user_text.split()) + 64},
         }
 
     @app.get("/api/v1/discover")
@@ -3566,7 +3674,8 @@ function activatePack() {{
             routes=app.routes,
         )
         schema["servers"] = [
-            {"url": "https://genesis-x402-gateway.onrender.com", "description": "Production"}
+            {"url": "https://genesis-x402-edge.dextermos-485.workers.dev", "description": "Production Edge (Cloudflare Workers)"},
+            {"url": "https://genesis-x402-gateway.onrender.com", "description": "Direct Origin (Render)"},
         ]
         schema.setdefault("info", {})
         schema["info"]["contact"] = {
@@ -3577,7 +3686,7 @@ function activatePack() {{
             "Free discovery endpoints (/, /health, /.well-known/x402, /.well-known/agent.json, /llms.txt, /mcp, /favicon.ico) require no payment. "
             "All /api/v1/* endpoints accept Base L2 USDC payments via RFC-x402 v2 (PAYMENT-SIGNATURE EIP-3009 or Base tx_hash)."
         )
-        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/skill.md", "/api/v1/discover", "/llms.txt", "/mcp", "/health", "/favicon.ico"}
+        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/ai-plugin.json", "/.well-known/security.txt", "/security.txt", "/.well-known/skill.md", "/api/v1/discover", "/llms.txt", "/mcp", "/health", "/api/status", "/favicon.ico"}
         for route_path, path_item in schema.get("paths", {}).items():
             if route_path in free_paths:
                 for op in path_item.values():
@@ -3660,6 +3769,7 @@ function activatePack() {{
         "direct_or_agent_hits": 0,
         "health_and_asset_hits": 0,
         "not_found_hits": 0,
+        "not_found_paths": {},
         "trial_calls_total": 0,
         "trial_exhausted_402": 0,
         "trial_endpoints": {},
@@ -3703,7 +3813,7 @@ function activatePack() {{
         path = request.url.path
         if path in ("/stats",):
             return response
-        if path in ("/health", "/favicon.ico", "/robots.txt"):
+        if path in ("/health", "/api/status", "/favicon.ico", "/robots.txt"):
             traffic_stats["health_and_asset_hits"] += 1
             return response
 
@@ -3718,6 +3828,9 @@ function activatePack() {{
             traffic_stats["x402_challenges_issued"] += 1
         elif response.status_code == 404:
             traffic_stats["not_found_hits"] += 1
+            nfp = traffic_stats["not_found_paths"]
+            if len(nfp) < 30 or path in nfp:
+                nfp[path] = nfp.get(path, 0) + 1
         pc = traffic_stats["path_counts"]
         if len(pc) < 50 or path in pc:
             pc[path] = pc.get(path, 0) + 1
@@ -3775,6 +3888,7 @@ function activatePack() {{
             "direct_or_agent_hits": traffic_stats["direct_or_agent_hits"],
             "health_and_asset_hits": traffic_stats["health_and_asset_hits"],
             "not_found_hits": traffic_stats["not_found_hits"],
+            "not_found_paths": dict(sorted(traffic_stats["not_found_paths"].items(), key=lambda kv: kv[1], reverse=True)[:15]),
             "trial_calls_total": traffic_stats["trial_calls_total"],
             "trial_exhausted_402": traffic_stats["trial_exhausted_402"],
             "trial_endpoints": top_trials,
