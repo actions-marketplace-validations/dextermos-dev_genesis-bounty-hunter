@@ -4,14 +4,19 @@ const EDGE_TTL_SECONDS = 300;
 const PAYMENT_HEADERS = [
   "payment-signature",
   "x-payment",
+  "x-payment-proof",
   "authorization",
   "x-genesis-key",
   "x-nano-payment",
+  "x-solana-payment",
+  "x-api-key",
+  "x-origin-key",
+  "x-x402layer-key",
 ];
 
 function isBypassRequest(request, url) {
   if (request.method !== "GET" && request.method !== "HEAD") return true;
-  if (url.searchParams.has("trial") || url.searchParams.has("key")) return true;
+  if (url.search && url.search.length > 0) return true;
   if (url.pathname === "/stats" || url.pathname.startsWith("/checkout")) return true;
   for (const h of PAYMENT_HEADERS) {
     if (request.headers.has(h)) return true;

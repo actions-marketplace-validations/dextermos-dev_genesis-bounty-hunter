@@ -3088,6 +3088,89 @@ function activatePack() {{
             ],
         }
 
+    @app.get("/.well-known/ai-plugin.json")
+    def ai_plugin_manifest():
+        return {
+            "schema_version": "v1",
+            "name_for_human": "Genesis Sovereign x402 Gateway",
+            "name_for_model": "genesis_x402_gateway",
+            "description_for_human": "Pay-per-request Web3 security, anti-drainer, and crypto market intelligence via RFC-x402 v2.",
+            "description_for_model": "32 pay-per-request Web3 security, prompt-injection, DeFi/Polymarket, and web-search/extract tools settled in Base USDC, Solana USDC SPL, or Nano XNO.",
+            "auth": {"type": "none"},
+            "api": {"type": "openapi", "url": "https://genesis-x402-gateway.onrender.com/openapi.json"},
+            "logo_url": "https://genesis-x402-gateway.onrender.com/favicon.ico",
+            "contact_email": "ops@genesis-x402.dev",
+            "legal_info_url": "https://github.com/dextermos-dev/genesis-bounty-hunter",
+        }
+
+    @app.get("/.well-known/security.txt")
+    @app.get("/security.txt")
+    def security_txt():
+        body = (
+            "Contact: https://github.com/dextermos-dev/genesis-bounty-hunter/issues\n"
+            "Canonical: https://genesis-x402-gateway.onrender.com/.well-known/security.txt\n"
+            "Preferred-Languages: en, es\n"
+            "Policy: https://github.com/dextermos-dev/genesis-bounty-hunter\n"
+        )
+        return Response(content=body, media_type="text/plain")
+
+    @app.post("/v1/chat/completions")
+    async def openai_chat_completions(request: Request):
+        try:
+            body = await request.json()
+        except Exception:
+            body = {}
+        messages = body.get("messages") or []
+        user_text = ""
+        if isinstance(messages, list):
+            for m in reversed(messages):
+                if isinstance(m, dict) and m.get("role") == "user":
+                    user_text = str(m.get("content") or "").strip()
+                    break
+        if not user_text:
+            user_text = str(body.get("prompt") or "Base L2 x402 ecosystem")
+        headers = request.headers
+        auth_h = (
+            headers.get("PAYMENT-SIGNATURE")
+            or headers.get("X-Payment")
+            or headers.get("X-Payment-Proof")
+            or headers.get("X-Solana-Payment")
+            or headers.get("X-Nano-Payment")
+            or headers.get("Authorization")
+            or ""
+        )
+        is_trial = request.query_params.get("trial") in ("1", "true", "yes")
+        client_ip = (headers.get("x-forwarded-for") or "").split(",")[0].strip() or (request.client.host if request.client else "unknown")
+        origin_key = headers.get("x-genesis-key") or headers.get("x-api-key") or headers.get("x-origin-key") or headers.get("x-x402layer-key") or ""
+        res = server_instance.handle_request(
+            "/api/v1/agent/web-search",
+            {"query": user_text[:300], "limit": 5},
+            auth_payment_header=auth_h,
+            trial_mode=is_trial,
+            client_ip=client_ip,
+            origin_key=origin_key,
+        )
+        status = int(res.get("status", 200))
+        if status == 402:
+            challenge = server_instance.build_402_challenge("/api/v1/agent/web-search", server_instance.ENDPOINT_PRICING["/api/v1/agent/web-search"])
+            return JSONResponse(status_code=402, content=res, headers=challenge["headers"])
+        if status >= 400:
+            return JSONResponse(status_code=status, content=res)
+        return {
+            "id": f"chatcmpl-genesis-{int(time.time())}",
+            "object": "chat.completion",
+            "created": int(time.time()),
+            "model": str(body.get("model") or "api_v1_agent_web_search"),
+            "choices": [
+                {
+                    "index": 0,
+                    "message": {"role": "assistant", "content": json.dumps(res.get("data", res), ensure_ascii=False)},
+                    "finish_reason": "stop",
+                }
+            ],
+            "usage": {"prompt_tokens": len(user_text.split()), "completion_tokens": 64, "total_tokens": len(user_text.split()) + 64},
+        }
+
     @app.get("/api/v1/discover")
     def discover_tools(intent: str = "", max_price_usd: Optional[float] = None, limit: int = 10):
         q = (intent or "").strip().lower()
@@ -3600,7 +3683,7 @@ function activatePack() {{
             "Free discovery endpoints (/, /health, /.well-known/x402, /.well-known/agent.json, /llms.txt, /mcp, /favicon.ico) require no payment. "
             "All /api/v1/* endpoints accept Base L2 USDC payments via RFC-x402 v2 (PAYMENT-SIGNATURE EIP-3009 or Base tx_hash)."
         )
-        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/skill.md", "/api/v1/discover", "/llms.txt", "/mcp", "/health", "/api/status", "/favicon.ico"}
+        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/ai-plugin.json", "/.well-known/security.txt", "/security.txt", "/.well-known/skill.md", "/api/v1/discover", "/llms.txt", "/mcp", "/health", "/api/status", "/favicon.ico"}
         for route_path, path_item in schema.get("paths", {}).items():
             if route_path in free_paths:
                 for op in path_item.values():
