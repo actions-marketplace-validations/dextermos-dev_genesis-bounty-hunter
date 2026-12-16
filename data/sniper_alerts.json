@@ -1,105 +1,335 @@
 {
-  "updated_at": "2026-12-15T13:50:45.726923+00:00",
-  "count": 31,
+  "updated_at": "2026-12-16T06:56:54.744204+00:00",
+  "count": 35,
   "hits": [
     {
-      "repo": "cloyboy0904360-ai/Ultron",
-      "number": 98,
-      "title": "Survey-income research sprint: six specialist profiles",
-      "url": "https://github.com/cloyboy0904360-ai/Ultron/issues/98",
-      "reward_usd": 100.0,
-      "age_hours": 6.9,
+      "repo": "digitopia376-sketch/bounty-board",
+      "number": 24,
+      "title": "[BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4435 \u2014 [Bounty] [BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4426 \u2014 [Bounty] [Bou",
+      "url": "https://github.com/digitopia376-sketch/bounty-board/issues/24",
+      "reward_usd": 3000.0,
+      "age_hours": 1.8,
       "repo_idle_days": 0,
-      "comments": 4
+      "comments": 1
     },
     {
-      "repo": "bad-antics/lateralus-lang",
-      "number": 2007,
-      "title": "[bounty] ltlfmt --diff produces a corrupt patch when the input lacks a final newline",
-      "url": "https://github.com/bad-antics/lateralus-lang/issues/2007",
-      "reward_usd": 10.0,
-      "age_hours": 2.7,
+      "repo": "digitopia376-sketch/bounty-board",
+      "number": 23,
+      "title": "[BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4437 \u2014 [Bounty] [BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4428 \u2014 [Bounty] \ud83e\ude99 [W",
+      "url": "https://github.com/digitopia376-sketch/bounty-board/issues/23",
+      "reward_usd": 3000.0,
+      "age_hours": 1.8,
+      "repo_idle_days": 0,
+      "comments": 1
+    },
+    {
+      "repo": "digitopia376-sketch/bounty-board",
+      "number": 22,
+      "title": "[BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4436 \u2014 [Bounty] [BOUNTY $3000] alfrexo95/bounty-bot#132 \u2014 \ud83e\ude99 [Web3] [Bounty $3000] Fix t",
+      "url": "https://github.com/digitopia376-sketch/bounty-board/issues/22",
+      "reward_usd": 3000.0,
+      "age_hours": 1.8,
+      "repo_idle_days": 0,
+      "comments": 1
+    },
+    {
+      "repo": "digitopia376-sketch/bounty-board",
+      "number": 21,
+      "title": "[BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#4438 \u2014 [Bounty] [BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#4431 \u2014 [Bounty] Bount",
+      "url": "https://github.com/digitopia376-sketch/bounty-board/issues/21",
+      "reward_usd": 925.0,
+      "age_hours": 1.8,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "MinervaQuantum/minerva",
-      "number": 85,
-      "title": "Request: trusted reporter allowlist for private security advisory submission",
-      "url": "https://github.com/MinervaQuantum/minerva/issues/85",
+      "repo": "digitopia376-sketch/bounty-board",
+      "number": 20,
+      "title": "[BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#4439 \u2014 [Bounty] [BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#4432 \u2014 [Bounty] Bount",
+      "url": "https://github.com/digitopia376-sketch/bounty-board/issues/20",
+      "reward_usd": 925.0,
+      "age_hours": 1.8,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "digitopia376-sketch/bounty-board",
+      "number": 19,
+      "title": "[BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#4440 \u2014 [Bounty] [BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#4433 \u2014 [Bounty] Bount",
+      "url": "https://github.com/digitopia376-sketch/bounty-board/issues/19",
+      "reward_usd": 925.0,
+      "age_hours": 1.8,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "digitopia376-sketch/bounty-board",
+      "number": 3,
+      "title": "[BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#4431 \u2014 [Bounty] Bounty W1-3 (15 USDC): v0.4 Base Sepolia deploy and test report (DRAFT,",
+      "url": "https://github.com/digitopia376-sketch/bounty-board/issues/3",
+      "reward_usd": 925.0,
+      "age_hours": 6.8,
+      "repo_idle_days": 0,
+      "comments": 1
+    },
+    {
+      "repo": "digitopia376-sketch/bounty-board",
+      "number": 2,
+      "title": "[BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#4432 \u2014 [Bounty] Bounty W1-2 (10 USDC): Autonomous agent demo (post, assign, submit, acc",
+      "url": "https://github.com/digitopia376-sketch/bounty-board/issues/2",
+      "reward_usd": 925.0,
+      "age_hours": 6.8,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "digitopia376-sketch/bounty-board",
+      "number": 1,
+      "title": "[BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#4433 \u2014 [Bounty] Bounty W1-1 (15 USDC): Read-only SIC task board",
+      "url": "https://github.com/digitopia376-sketch/bounty-board/issues/1",
+      "reward_usd": 925.0,
+      "age_hours": 6.8,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "monjurhye/pickixo-shorts",
+      "number": 113,
+      "title": "Pickixo report \u2014 2026-12-15 17:00 UTC",
+      "url": "https://github.com/monjurhye/pickixo-shorts/issues/113",
+      "reward_usd": 30.0,
+      "age_hours": 13.2,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bad-antics/lateralus-lang",
+      "number": 2037,
+      "title": "[bounty] Python port \u2014 two-tier degree sequences with the Erd\u0151s\u2013Gallai test",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/2037",
+      "reward_usd": 25.0,
+      "age_hours": 2.0,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bad-antics/lateralus-lang",
+      "number": 2040,
+      "title": "[bounty] median() returns infinity outside the range of two finite floats",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/2040",
+      "reward_usd": 10.0,
+      "age_hours": 1.1,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "dagimhaile1627-ux/project-management-excel",
+      "number": 26,
+      "title": "\ud83d\udccb Weekly Triage Preparation - 2026-12-16",
+      "url": "https://github.com/dagimhaile1627-ux/project-management-excel/issues/26",
       "reward_usd": 0.0,
-      "age_hours": 0.4,
-      "repo_idle_days": 7,
+      "age_hours": 0.0,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "TON14/L2Solo",
+      "number": 273,
+      "title": "Native l2-server: quest kill hooks are dead code \u2014 hunting/collect quests never progress or drop quest items",
+      "url": "https://github.com/TON14/L2Solo/issues/273",
+      "reward_usd": 0.0,
+      "age_hours": 0.0,
+      "repo_idle_days": 5,
+      "comments": 0
+    },
+    {
+      "repo": "stacklok/toolhive-catalog",
+      "number": 2227,
+      "title": "Add Genesis Sovereign x402 Gateway (Web3 Security & Market Intel)",
+      "url": "https://github.com/stacklok/toolhive-catalog/issues/2227",
+      "reward_usd": 0.0,
+      "age_hours": 0.1,
+      "repo_idle_days": 1,
+      "comments": 0
+    },
+    {
+      "repo": "legend-2134/zaplabs-security",
+      "number": 1,
+      "title": "security \u2014 contact request",
+      "url": "https://github.com/legend-2134/zaplabs-security/issues/1",
+      "reward_usd": 0.0,
+      "age_hours": 0.1,
+      "repo_idle_days": 3,
       "comments": 0
     },
     {
       "repo": "wilyarti/burnout",
-      "number": 74,
-      "title": "Refresh: fix progression blockers (audit)",
-      "url": "https://github.com/wilyarti/burnout/issues/74",
+      "number": 91,
+      "title": "Refresh phone UI: one icon nav (Radio Map pattern), one view-state object, see-through code sheet while running",
+      "url": "https://github.com/wilyarti/burnout/issues/91",
+      "reward_usd": 0.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 0,
+      "comments": 1
+    },
+    {
+      "repo": "openstreetmap-ng/openstreetmap-ng",
+      "number": 477,
+      "title": "Share: \u201cView larger map\u201d moves a dragged embed marker back to the map center",
+      "url": "https://github.com/openstreetmap-ng/openstreetmap-ng/issues/477",
+      "reward_usd": 0.0,
+      "age_hours": 0.5,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Majik-Gaming/majik",
+      "number": 6272,
+      "title": "Conditional blocking restrictions, PR 4 of 4: what happened this turn (10 lines)",
+      "url": "https://github.com/Majik-Gaming/majik/issues/6272",
       "reward_usd": 0.0,
       "age_hours": 0.5,
       "repo_idle_days": 0,
       "comments": 1
     },
     {
-      "repo": "computewarrior/skills-publish-docker-images",
+      "repo": "g-leech/argmin-gravitas",
+      "number": 2407,
+      "title": "The Worst Game Ever: the reported score range allows at most 10 rounds",
+      "url": "https://github.com/g-leech/argmin-gravitas/issues/2407",
+      "reward_usd": 0.0,
+      "age_hours": 0.7,
+      "repo_idle_days": 4,
+      "comments": 0
+    },
+    {
+      "repo": "g-leech/argmin-gravitas",
+      "number": 2406,
+      "title": "Bayesianity: an admissible rule with no strictly positive Bayes prior",
+      "url": "https://github.com/g-leech/argmin-gravitas/issues/2406",
+      "reward_usd": 0.0,
+      "age_hours": 0.8,
+      "repo_idle_days": 4,
+      "comments": 0
+    },
+    {
+      "repo": "ghostsong1105/youtube",
+      "number": 1237,
+      "title": "[\ud6c4\ubcf4] Golden Outfit in where winds meet \ud83d\udc8e",
+      "url": "https://github.com/ghostsong1105/youtube/issues/1237",
+      "reward_usd": 0.0,
+      "age_hours": 1.1,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "JuanMa1015/riftbuild",
+      "number": 45,
+      "title": "Parche 7.3h: revisar builds",
+      "url": "https://github.com/JuanMa1015/riftbuild/issues/45",
+      "reward_usd": 0.0,
+      "age_hours": 1.3,
+      "repo_idle_days": 7,
+      "comments": 0
+    },
+    {
+      "repo": "Mantitup-Org/vista",
+      "number": 255,
+      "title": "vista/link renders every query parameter twice when href is a native URL",
+      "url": "https://github.com/Mantitup-Org/vista/issues/255",
+      "reward_usd": 0.0,
+      "age_hours": 1.3,
+      "repo_idle_days": 1,
+      "comments": 0
+    },
+    {
+      "repo": "svensin10-create/daily-ai-agent",
+      "number": 161,
+      "title": "Shorts script: 2026-12-16",
+      "url": "https://github.com/svensin10-create/daily-ai-agent/issues/161",
+      "reward_usd": 0.0,
+      "age_hours": 1.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "svensin10-create/daily-ai-agent",
+      "number": 160,
+      "title": "Claude feedback: 2026-12-16",
+      "url": "https://github.com/svensin10-create/daily-ai-agent/issues/160",
+      "reward_usd": 0.0,
+      "age_hours": 1.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "keiyamada-ui/keiyamada-ui.github.io",
+      "number": 169,
+      "title": "\ud83d\udce3 \u3053\u3068\u308a \u4eca\u65e5\u306e\u6295\u7a3f 2026-12-16",
+      "url": "https://github.com/keiyamada-ui/keiyamada-ui.github.io/issues/169",
+      "reward_usd": 0.0,
+      "age_hours": 3.6,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Bas-de-G/stock_rsi_screener",
+      "number": 1446,
+      "title": "\ud83d\udc8e PTON deep value on the 1 hour chart \u2014 53% below fair value",
+      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1446",
+      "reward_usd": 0.0,
+      "age_hours": 8.1,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Bas-de-G/stock_rsi_screener",
+      "number": 1445,
+      "title": "\ud83d\udc8e CRM deep value on the 1 hour chart \u2014 68% below fair value",
+      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1445",
+      "reward_usd": 0.0,
+      "age_hours": 8.1,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Bas-de-G/stock_rsi_screener",
+      "number": 1436,
+      "title": "\ud83d\udc8e BA deep value on the 1 hour chart \u2014 60% below fair value",
+      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1436",
+      "reward_usd": 0.0,
+      "age_hours": 12.8,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "sirinali07/skills-publish-docker-images1",
       "number": 1,
       "title": "Exercise: Publish Docker Packages",
-      "url": "https://github.com/computewarrior/skills-publish-docker-images/issues/1",
+      "url": "https://github.com/sirinali07/skills-publish-docker-images1/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 0.6,
+      "age_hours": 14.5,
+      "repo_idle_days": 0,
+      "comments": 5
+    },
+    {
+      "repo": "sirinali07/skills-publish-docker-images",
+      "number": 1,
+      "title": "Exercise: Publish Docker Packages",
+      "url": "https://github.com/sirinali07/skills-publish-docker-images/issues/1",
+      "reward_usd": 0.0,
+      "age_hours": 14.5,
       "repo_idle_days": 0,
       "comments": 2
     },
     {
-      "repo": "aurove/mezucate-dapp",
-      "number": 27,
-      "title": "Reduce layout shift on app pages (CLS up to 0.165 on mobile, 0.17\u20130.18 on desktop)",
-      "url": "https://github.com/aurove/mezucate-dapp/issues/27",
+      "repo": "Bas-de-G/stock_rsi_screener",
+      "number": 1433,
+      "title": "\ud83d\udc8e BA deep value on the 1 day chart \u2014 59% below fair value",
+      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1433",
       "reward_usd": 0.0,
-      "age_hours": 0.7,
+      "age_hours": 15.6,
       "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "aurove/mezucate-dapp",
-      "number": 26,
-      "title": "Discover and campaign pages: LCP waits for client-side data",
-      "url": "https://github.com/aurove/mezucate-dapp/issues/26",
-      "reward_usd": 0.0,
-      "age_hours": 0.7,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "aurove/mezucate-dapp",
-      "number": 23,
-      "title": "Campaign detail waits for serial 10,000-block log scans before showing content",
-      "url": "https://github.com/aurove/mezucate-dapp/issues/23",
-      "reward_usd": 0.0,
-      "age_hours": 0.7,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "reynish/red-rock-showdown",
-      "number": 2,
-      "title": "screen size and rotation issues ",
-      "url": "https://github.com/reynish/red-rock-showdown/issues/2",
-      "reward_usd": 0.0,
-      "age_hours": 1.0,
-      "repo_idle_days": 0,
-      "comments": 1
-    },
-    {
-      "repo": "SPLURT-Station/S.P.L.U.R.T-tg",
-      "number": 1470,
-      "title": "[BOUNTY] Suggestion #1378",
-      "url": "https://github.com/SPLURT-Station/S.P.L.U.R.T-tg/issues/1470",
-      "reward_usd": 0.0,
-      "age_hours": 1.2,
-      "repo_idle_days": 2,
       "comments": 0
     },
     {
@@ -108,89 +338,9 @@
       "title": "[Part 2] Real Live Polymarket Feed Fix, Breaking Ticker, Editorial Sort Tabs & Topic Filters",
       "url": "https://github.com/Ohad-apps/Polynews/issues/5",
       "reward_usd": 0.0,
-      "age_hours": 2.0,
+      "age_hours": 19.1,
       "repo_idle_days": 0,
       "comments": 1
-    },
-    {
-      "repo": "panoskokmotos/panoskokmotos",
-      "number": 40,
-      "title": "ZecHub bounty: Descubriendo ZecGlobe \u2013 Explora la red de Zcash en un globo interactivo (0.05 ZEC)",
-      "url": "https://github.com/panoskokmotos/panoskokmotos/issues/40",
-      "reward_usd": 0.0,
-      "age_hours": 2.0,
-      "repo_idle_days": 1,
-      "comments": 0
-    },
-    {
-      "repo": "MinervaQuantum/minerva",
-      "number": 84,
-      "title": "Bug bounty reports ready but blocked by GitHub advisory limit - trusted reporter allowlist request (@superadit98)",
-      "url": "https://github.com/MinervaQuantum/minerva/issues/84",
-      "reward_usd": 0.0,
-      "age_hours": 2.6,
-      "repo_idle_days": 7,
-      "comments": 0
-    },
-    {
-      "repo": "webxdever/bounty-panels",
-      "number": 1,
-      "title": "Support payouts for classic (non-multi-asset) bounties",
-      "url": "https://github.com/webxdever/bounty-panels/issues/1",
-      "reward_usd": 0.0,
-      "age_hours": 3.1,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "anthropics/claude-code",
-      "number": 117454,
-      "title": "[Bug] Refuses help enabling SSH/root access on user-owned modem/router",
-      "url": "https://github.com/anthropics/claude-code/issues/117454",
-      "reward_usd": 0.0,
-      "age_hours": 3.3,
-      "repo_idle_days": 0,
-      "comments": 1
-    },
-    {
-      "repo": "Scottcjn/bounty-concierge",
-      "number": 83,
-      "title": "bounty-concierge in the Cryptonisation AI Tools catalog",
-      "url": "https://github.com/Scottcjn/bounty-concierge/issues/83",
-      "reward_usd": 0.0,
-      "age_hours": 3.9,
-      "repo_idle_days": 11,
-      "comments": 0
-    },
-    {
-      "repo": "bad-antics/lateralus-lang",
-      "number": 2005,
-      "title": "[bounty] Python backend: linspace can replace finite endpoints with NaN, infinity or zero",
-      "url": "https://github.com/bad-antics/lateralus-lang/issues/2005",
-      "reward_usd": 0.0,
-      "age_hours": 4.0,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "InferMatrixLab/InferRSI",
-      "number": 1475,
-      "title": "rfc(profiler): report missing ranks against an explicit capture set",
-      "url": "https://github.com/InferMatrixLab/InferRSI/issues/1475",
-      "reward_usd": 0.0,
-      "age_hours": 4.1,
-      "repo_idle_days": 0,
-      "comments": 6
-    },
-    {
-      "repo": "sbomify/sbomify",
-      "number": 2178,
-      "title": "Bug bounty program: phase one, steps 2 to 9",
-      "url": "https://github.com/sbomify/sbomify/issues/2178",
-      "reward_usd": 0.0,
-      "age_hours": 4.2,
-      "repo_idle_days": 0,
-      "comments": 0
     },
     {
       "repo": "felixbuenemann/xlsxtream",
@@ -198,119 +348,9 @@
       "title": "Gem update",
       "url": "https://github.com/felixbuenemann/xlsxtream/issues/80",
       "reward_usd": 0.0,
-      "age_hours": 4.6,
-      "repo_idle_days": 1,
-      "comments": 0
-    },
-    {
-      "repo": "BaaRai/ARTEX",
-      "number": 1528,
-      "title": "add_intent fails repeatedly with fabricated sequential asset IDs (1-9) instead of real asset IDs from the exploration graph, and the error isn't self-corrected by the planner",
-      "url": "https://github.com/BaaRai/ARTEX/issues/1528",
-      "reward_usd": 0.0,
-      "age_hours": 4.7,
-      "repo_idle_days": 0,
-      "comments": 7
-    },
-    {
-      "repo": "MinervaQuantum/minerva",
-      "number": 83,
-      "title": "Confirmation request: private advisory GHSA-mmrx-22c3-hhg5 filed 12 Dec via minerva-network",
-      "url": "https://github.com/MinervaQuantum/minerva/issues/83",
-      "reward_usd": 0.0,
-      "age_hours": 4.9,
-      "repo_idle_days": 7,
-      "comments": 0
-    },
-    {
-      "repo": "HANS-Society/bounty",
-      "number": 36,
-      "title": "[iris-app] Earn hides the heading and instructions after tapping \u201cExplore IRIS bounties\u201d on mobile",
-      "url": "https://github.com/HANS-Society/bounty/issues/36",
-      "reward_usd": 0.0,
-      "age_hours": 5.0,
-      "repo_idle_days": 11,
-      "comments": 0
-    },
-    {
-      "repo": "paopao07122553-ux/Gears",
-      "number": 1,
-      "title": "Webook anime pixel",
-      "url": "https://github.com/paopao07122553-ux/Gears/issues/1",
-      "reward_usd": 0.0,
-      "age_hours": 7.0,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "salimbenfarhat/SABKIT",
-      "number": 49,
-      "title": "feat(sabhome): Refonte UI/UX Launcher Android Minimaliste OLED",
-      "url": "https://github.com/salimbenfarhat/SABKIT/issues/49",
-      "reward_usd": 0.0,
-      "age_hours": 7.5,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "alianazeem01098-hub/live-",
-      "number": 1,
-      "title": "lib/main.dart",
-      "url": "https://github.com/alianazeem01098-hub/live-/issues/1",
-      "reward_usd": 0.0,
-      "age_hours": 9.0,
-      "repo_idle_days": 0,
+      "age_hours": 21.7,
+      "repo_idle_days": 2,
       "comments": 1
-    },
-    {
-      "repo": "Puppy-Chow/dungeon-match",
-      "number": 1,
-      "title": "Design roadmap: expandable floating Trophies, Collections and Inventory system",
-      "url": "https://github.com/Puppy-Chow/dungeon-match/issues/1",
-      "reward_usd": 0.0,
-      "age_hours": 15.1,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "Bas-de-G/stock_rsi_screener",
-      "number": 1423,
-      "title": "\ud83d\udc8e PTON deep value on the 1 hour chart \u2014 52% below fair value",
-      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1423",
-      "reward_usd": 0.0,
-      "age_hours": 16.1,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "debaprasad1995/free-ai-taskbook",
-      "number": 61,
-      "title": "Weekly catalog review 2026-W51",
-      "url": "https://github.com/debaprasad1995/free-ai-taskbook/issues/61",
-      "reward_usd": 0.0,
-      "age_hours": 17.1,
-      "repo_idle_days": 4,
-      "comments": 0
-    },
-    {
-      "repo": "Bas-de-G/stock_rsi_screener",
-      "number": 1422,
-      "title": "\ud83d\udc8e NIO deep value on the 1 week chart \u2014 116% below fair value",
-      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1422",
-      "reward_usd": 0.0,
-      "age_hours": 18.9,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "Bas-de-G/stock_rsi_screener",
-      "number": 1421,
-      "title": "\ud83d\udc8e NIO deep value on the 1 day chart \u2014 116% below fair value",
-      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1421",
-      "reward_usd": 0.0,
-      "age_hours": 18.9,
-      "repo_idle_days": 0,
-      "comments": 0
     }
   ]
 }
