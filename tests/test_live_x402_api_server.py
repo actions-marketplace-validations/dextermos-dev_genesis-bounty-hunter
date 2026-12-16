@@ -540,12 +540,13 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertIn("agentcash", client.get("/llms.txt").text)
         self.assertIn("claude mcp add genesis-x402", client.get("/llms.txt").text)
 
-        # 8. Modo prueba gratuito (2/día estándar, 1/día premium) y registro de interés en /stats
+        # 8. Modo prueba gratuito (1/día estándar, 0/día premium) y registro de interés en /stats
         t1 = client.post("/api/v1/x402/ping?trial=1", json={"ping": "trial1"})
         self.assertEqual(t1.status_code, 200)
         self.assertEqual(t1.json()["receipt"]["mode"], "free_trial")
-        self.assertEqual(t1.json()["trial_remaining_today"], 1)
+        self.assertEqual(t1.json()["trial_remaining_today"], 0)
 
+        # La 2a llamada gratuita estándar del mismo día vía MCP debe exigir pago 402
         t2 = client.post(
             "/mcp",
             json={
@@ -555,16 +556,16 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
                 "params": {"name": "free_try_endpoint", "arguments": {"endpoint": "/api/v1/x402/ping", "arguments": {"ping": "mcp"}}},
             },
         )
-        self.assertFalse(t2.json()["result"]["isError"])
+        self.assertTrue(t2.json()["result"]["isError"])
 
-        # La 3a llamada gratuita estándar del mismo día debe exigir pago 402
+        # Y por HTTP también exige pago 402
         t3 = client.post("/api/v1/x402/ping?trial=1", json={"ping": "trial3"})
         self.assertEqual(t3.status_code, 402)
 
         st2 = client.get("/stats").json()
-        self.assertEqual(st2["trial_calls_total"], 2)
-        self.assertEqual(st2["trial_exhausted_402"], 1)
-        self.assertEqual(st2["trial_endpoints"]["/api/v1/x402/ping"], 2)
+        self.assertEqual(st2["trial_calls_total"], 1)
+        self.assertEqual(st2["trial_exhausted_402"], 2)
+        self.assertEqual(st2["trial_endpoints"]["/api/v1/x402/ping"], 1)
 
         # 9. Rutas de descubrimiento apibase-style + GET /api/v1/discover
         for path in [
@@ -908,10 +909,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             app = create_fastapi_app(verify_onchain=False)
             client = TestClient(app)
             p1 = client.get("/api/v1/market/polymarket-edge?trial=1")
-            self.assertEqual(p1.status_code, 200)
-            self.assertEqual(p1.json()["trial_remaining_today"], 0)
-            p2 = client.get("/api/v1/market/polymarket-edge?trial=1")
-            self.assertEqual(p2.status_code, 402)
+            self.assertEqual(p1.status_code, 402)
 
     def test_16_typosquat_detection_and_compact_mode(self):
         from fastapi.testclient import TestClient
