@@ -2920,6 +2920,8 @@ function activatePack() {{
             "> Pay-per-request M2M crypto market intelligence and Web3 security API settled in USDC on Base L2 (eip155:8453) via RFC-x402 v2.",
             "",
             "## Authentication / Payment",
+            "- Low-Latency Global Edge Endpoint (~130 ms, recommended for bots): https://genesis-x402-edge.dextermos-485.workers.dev",
+            "- Direct Origin Endpoint: https://genesis-x402-gateway.onrender.com",
             f"- Settlement Wallet (Base L2 USDC): {server_instance.OFFICIAL_SETTLEMENT_WALLET}",
             "- Supports standard x402 v2 `PAYMENT-SIGNATURE` (EIP-3009 via facilitator), MCP `_meta['x402/payment']`, and direct Base L2 `tx_hash` in `X-Payment` / `Authorization`.",
             "- Try via AgentCash: `npx agentcash fetch https://genesis-x402-gateway.onrender.com/api/v1/x402/ping --method POST -p x402`",
