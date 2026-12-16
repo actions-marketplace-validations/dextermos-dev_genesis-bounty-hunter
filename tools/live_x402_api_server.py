@@ -102,6 +102,11 @@ class LiveX402MicroServiceServer:
         "/api/v1/agent/web-extract": {"url": "Public HTTP/HTTPS URL to extract clean text from", "max_chars": "Max characters to return (500-20000, default 8000)"},
         "/api/v1/market/early-protocols": {"limit": "Optional max number of early protocols to return"},
         "/api/v1/agent/web-search": {"query": "Web & developer intelligence search query", "limit": "Max search results (1-15, default 8)"},
+        "/api/v1/market/signals-15m": {"symbol": "Optional asset symbol filter (e.g. BTC, ETH, SOL)", "limit": "Max signals to return"},
+        "/api/v1/base/wallet-intel": {"address": "Base L2 or EVM wallet address (0x...)"},
+        "/api/v1/audit/anchor": {"payload": "Text or JSON payload to anchor with SHA-256 digest", "hash": "Optional precomputed SHA-256 hex digest"},
+        "/api/v1/github/repo-audit": {"repo": "GitHub owner/repo (e.g. coinbase/x402)"},
+        "/api/v1/market/funding-board": {"symbol": "Optional perpetual symbol filter (e.g. BTC, ETH)", "limit": "Max funding rows to return"},
     }
 
     ENDPOINT_PRICING = {
