@@ -1,5 +1,5 @@
 const ORIGIN = "https://genesis-x402-gateway.onrender.com";
-const EDGE_TTL_SECONDS = 300;
+const EDGE_TTL_SECONDS = 3600;
 
 const PAYMENT_HEADERS = [
   "payment-signature",
