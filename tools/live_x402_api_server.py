@@ -102,6 +102,11 @@ class LiveX402MicroServiceServer:
         "/api/v1/agent/web-extract": {"url": "Public HTTP/HTTPS URL to extract clean text from", "max_chars": "Max characters to return (500-20000, default 8000)"},
         "/api/v1/market/early-protocols": {"limit": "Optional max number of early protocols to return"},
         "/api/v1/agent/web-search": {"query": "Web & developer intelligence search query", "limit": "Max search results (1-15, default 8)"},
+        "/api/v1/market/signals-15m": {"symbol": "Optional asset symbol filter (e.g. BTC, ETH, SOL)", "limit": "Max signals to return"},
+        "/api/v1/base/wallet-intel": {"address": "Base L2 or EVM wallet address (0x...)"},
+        "/api/v1/audit/anchor": {"payload": "Text or JSON payload to anchor with SHA-256 digest", "hash": "Optional precomputed SHA-256 hex digest"},
+        "/api/v1/github/repo-audit": {"repo": "GitHub owner/repo (e.g. coinbase/x402)"},
+        "/api/v1/market/funding-board": {"symbol": "Optional perpetual symbol filter (e.g. BTC, ETH)", "limit": "Max funding rows to return"},
     }
 
     ENDPOINT_PRICING = {
@@ -3313,18 +3318,96 @@ function activatePack() {{
         if method == "ping":
             return {"jsonrpc": "2.0", "id": rpc_id, "result": {}}
         if method == "resources/list":
-            return {"jsonrpc": "2.0", "id": rpc_id, "result": {"resources": []}}
+            return {
+                "jsonrpc": "2.0",
+                "id": rpc_id,
+                "result": {
+                    "resources": [
+                        {
+                            "uri": "genesis://catalog/x402",
+                            "name": "Genesis x402 Endpoint Catalog & Pricing",
+                            "description": "Live catalog of 32 RFC-x402 M2M endpoints on Base L2 USDC, Solana USDC, and Nano XNO.",
+                            "mimeType": "application/json",
+                        },
+                        {
+                            "uri": "genesis://pricing/packs",
+                            "name": "Genesis Team & Pro API Key Packs",
+                            "description": "Prepaid X-Genesis-Key credit packs ($29 Starter / $99 Pro) with 0.001-0.02 USDC per call.",
+                            "mimeType": "application/json",
+                        },
+                    ]
+                },
+            }
+        if method == "resources/read":
+            uri = str(params.get("uri", ""))
+            if uri == "genesis://catalog/x402":
+                payload = {
+                    "gateway": "Genesis Sovereign x402 Data & Security Gateway",
+                    "settlement_wallet": server_instance.OFFICIAL_SETTLEMENT_WALLET,
+                    "network": "eip155:8453",
+                    "free_trial_calls_per_day": 3,
+                    "endpoints": server_instance.ENDPOINT_PRICING,
+                }
+            elif uri == "genesis://pricing/packs":
+                payload = {
+                    "packs": [
+                        {"tier": "Starter", "price_usd": 29, "credits_usd": 35, "checkout": "/checkout/starter"},
+                        {"tier": "Pro", "price_usd": 99, "credits_usd": 130, "checkout": "/checkout/pro"},
+                    ],
+                    "header": "X-Genesis-Key",
+                    "settlement_wallet": server_instance.OFFICIAL_SETTLEMENT_WALLET,
+                }
+            else:
+                return {"jsonrpc": "2.0", "id": rpc_id, "error": {"code": -32602, "message": f"Unknown resource uri: {uri}"}}
+            return {
+                "jsonrpc": "2.0",
+                "id": rpc_id,
+                "result": {"contents": [{"uri": uri, "mimeType": "application/json", "text": json.dumps(payload)}]},
+            }
         if method == "resources/templates/list":
             return {"jsonrpc": "2.0", "id": rpc_id, "result": {"resourceTemplates": []}}
         if method == "prompts/list":
-            return {"jsonrpc": "2.0", "id": rpc_id, "result": {"prompts": []}}
+            return {
+                "jsonrpc": "2.0",
+                "id": rpc_id,
+                "result": {
+                    "prompts": [
+                        {
+                            "name": "audit-token-and-wallet",
+                            "description": "Run a full Base/Solana token verdict, threat check, and tx preflight before swapping.",
+                            "arguments": [{"name": "token", "description": "Token symbol or 0x/Solana address", "required": True}],
+                        },
+                        {
+                            "name": "protect-agent-prompt",
+                            "description": "Scan untrusted web content or user text for prompt injection and phishing URLs.",
+                            "arguments": [{"name": "text", "description": "Untrusted text or URL", "required": True}],
+                        },
+                    ]
+                },
+            }
+        if method == "prompts/get":
+            pname = str(params.get("name", ""))
+            pargs = params.get("arguments") or {}
+            if pname == "audit-token-and-wallet":
+                tok_arg = str(pargs.get("token", "USDC"))
+                msg = f"Call api_v1_market_token_verdict for '{tok_arg}', then api_v1_shield_threat and api_v1_base_tx_preflight before signing."
+            elif pname == "protect-agent-prompt":
+                txt_arg = str(pargs.get("text", ""))
+                msg = f"Call api_v1_agent_injection_check and api_v1_shield_url on the untrusted payload: {txt_arg[:200]}"
+            else:
+                return {"jsonrpc": "2.0", "id": rpc_id, "error": {"code": -32602, "message": f"Unknown prompt: {pname}"}}
+            return {
+                "jsonrpc": "2.0",
+                "id": rpc_id,
+                "result": {"description": pname, "messages": [{"role": "user", "content": {"type": "text", "text": msg}}]},
+            }
         if method == "initialize":
             return {
                 "jsonrpc": "2.0",
                 "id": rpc_id,
                 "result": {
                     "protocolVersion": "2024-11-05",
-                    "capabilities": {"tools": {}},
+                    "capabilities": {"tools": {}, "resources": {}, "prompts": {}},
                     "serverInfo": {"name": "genesis-x402-gateway", "version": "3.0.0"},
                 },
             }

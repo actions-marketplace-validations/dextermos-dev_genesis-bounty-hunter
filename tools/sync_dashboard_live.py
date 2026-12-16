@@ -256,13 +256,13 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
             "confirmed_count": len(radar_github_opps),
         },
         "track_3_finder_pays": {
-            "name": "Auditorías Finder-Pays (Bugs Originales)",
+            "name": "Bounties Directos & Auditorías Zero-KYC",
             "active_targets": [
                 {
-                    "repo": "limitlessprojects/Go-Hybrid",
-                    "url": "https://github.com/limitlessprojects/Go-Hybrid/blob/main/BOUNTY.md",
-                    "pool_usd": 1000.0,
-                    "model": "Finder-Pays ($500 Main + $500 Wildcard / ciclo)",
+                    "repo": "BYTEX-TRADE/bytex",
+                    "url": "https://dorahacks.io/build/54938",
+                    "pool_usd": 1500.0,
+                    "model": "4 Tracks Submitted ($125 USDT: #1643, #1646, #1707, #1710)",
                     "zero_kyc": True,
                     "open_to_ai": True,
                 }
