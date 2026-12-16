@@ -63,8 +63,10 @@ export default {
     }
 
     const cache = caches.default;
+    const isJsonAccept = (request.headers.get("accept") || "").toLowerCase().includes("application/json");
+    const cacheVariant = url.pathname === "/" && isJsonAccept ? "__json__" : "";
     const cacheKey = new Request(
-      `${ORIGIN}/__edge_cache_v1__${url.pathname}`,
+      `${ORIGIN}/__edge_cache_v1__${cacheVariant}${url.pathname}`,
       { method: "GET" }
     );
 

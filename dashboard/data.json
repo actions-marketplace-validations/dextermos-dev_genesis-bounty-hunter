@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T21:07:35.691847+00:00",
+  "updated_at": "2026-12-16T05:46:11.502780+00:00",
   "summary": {
     "total_liquid_usd": 72.88,
     "base_l2_usdc": 48.659359,
@@ -7,7 +7,7 @@
     "cycle_pending_usd": 500.0,
     "historical_settled_usdc": 47.03,
     "zero_kyc_compliance": "100% Estricto",
-    "last_audit": "2026-12-15T21:07:35.691847+00:00",
+    "last_audit": "2026-12-16T05:46:11.502780+00:00",
     "active_pipeline_count": 0,
     "active_pipeline_usd": 0
   },
@@ -103,10 +103,10 @@
     "stats_url": "https://genesis-x402-gateway.onrender.com/stats",
     "total_paid_calls": 3,
     "revenue_collected_usd": 0.003,
-    "total_requests": 16032,
-    "page_and_discovery_hits": 1687,
-    "mcp_hits": 6692,
-    "x402_challenges_issued": 4640,
+    "total_requests": 17585,
+    "page_and_discovery_hits": 1794,
+    "mcp_hits": 7284,
+    "x402_challenges_issued": 5424,
     "trial_calls_total": 21,
     "trial_exhausted_402": 0,
     "trial_endpoints": {
@@ -124,42 +124,42 @@
       "/api/v1/agent/safe-fetch": 1
     },
     "mcp_methods": {
-      "initialize": 2111,
-      "notifications/initialized": 1683,
-      "tools/list": 1492,
-      "server/discover": 430,
-      "tools/call": 197,
-      "resources/list": 18,
-      "prompts/list": 18,
+      "initialize": 2316,
+      "notifications/initialized": 1848,
+      "tools/list": 1635,
+      "server/discover": 472,
+      "tools/call": 205,
+      "resources/list": 21,
+      "prompts/list": 21,
       "bursia/no_existe": 13,
       "notification": 12,
       "ping": 10,
-      "mcp-index/does-not-exist": 4,
+      "mcp-index/does-not-exist": 5,
       "resources/templates/list": 3,
       "signal_lab/audit_probe_unknown_method": 2,
       "resources/read": 2,
       "tasks/get": 1
     },
     "mcp_tool_calls": {
-      "api_v1_x402_ping": 41,
-      "free_gateway_catalog": 29,
+      "api_v1_x402_ping": 42,
+      "free_gateway_catalog": 31,
       "free_try_endpoint": 18,
       "free_base_gas_pulse": 18,
       "api_v1_market_early_protocols": 7,
-      "api_v1_agent_safe_fetch": 6,
-      "api_v1_agent_skill_audit": 5,
+      "api_v1_agent_safe_fetch": 7,
+      "api_v1_agent_skill_audit": 6,
+      "__mcp_index_nonexistent__": 5,
       "api_v1_agent_domain_enrich": 5,
-      "__mcp_index_nonexistent__": 4,
       "api_v1_agent_injection_check": 4,
       "api_v1_shield_threat": 4,
       "api_v1_market_polymarket_edge": 4,
       "api_v1_agent_package_trust": 4,
       "api_v1_agent_extract_structured": 4,
-      "api_v1_market_funding_board": 3
+      "api_v1_harness_audit_pr": 4
     },
     "mcp_errors": {
       "method_not_found:bursia/no_existe": 13,
-      "method_not_found:mcp-index/does-not-exist": 4,
+      "method_not_found:mcp-index/does-not-exist": 5,
       "method_not_found:signal_lab/audit_probe_unknown_method": 2,
       "method_not_found:resources/read": 2,
       "method_not_found:tasks/get": 1,
@@ -208,21 +208,21 @@
       "/api/v1/harness/audit-pr": 0.015
     },
     "top_paths": {
-      "/mcp": 6692,
+      "/mcp": 7284,
       "/health": 1255,
-      "/api/v1/x402/ping": 697,
-      "/": 481,
-      "/api/v1/market/token-verdict": 342,
-      "/api/v1/shield/threat": 338,
-      "/api/v1/agent/web-extract": 310,
-      "/api/v1/agent/injection-check": 305,
-      "/api/v1/market/signals-15m": 289,
-      "/api/v1/market/funding-board": 283,
-      "/api/v1/agent/web-search": 277,
-      "/api/v1/shield/url": 276,
-      "/api/v1/market/early-protocols": 267,
-      "/openapi.json": 244,
-      "/api/v1/audit/anchor": 240
+      "/api/v1/x402/ping": 791,
+      "/": 508,
+      "/api/v1/market/token-verdict": 381,
+      "/api/v1/shield/threat": 377,
+      "/api/v1/agent/web-extract": 352,
+      "/api/v1/agent/injection-check": 346,
+      "/api/v1/market/signals-15m": 329,
+      "/api/v1/agent/web-search": 327,
+      "/api/v1/market/funding-board": 326,
+      "/api/v1/shield/url": 316,
+      "/api/v1/market/early-protocols": 306,
+      "/api/v1/audit/anchor": 278,
+      "/openapi.json": 244
     },
     "recent_user_agents": [
       "alalanet-prober/1.0 (+https://alalanet.com/prober)",
@@ -255,7 +255,7 @@
     "awesome_remote_mcp_pr": "https://github.com/punkpeye/awesome-remote-mcp-servers/pull/7837",
     "awesome_x402_pr": "https://github.com/xpaysh/awesome-x402/pull/2578",
     "verify_onchain": true,
-    "current_started_at": "1797368777",
+    "current_started_at": "1797399883",
     "sessions": {
       "1796894326": {
         "total_requests": 69,
@@ -2170,31 +2170,91 @@
         ]
       },
       "1797368777": {
-        "total_requests": 6,
-        "page_and_discovery_hits": 2,
-        "mcp_hits": 3,
-        "x402_challenges_issued": 1,
+        "total_requests": 1557,
+        "page_and_discovery_hits": 107,
+        "mcp_hits": 595,
+        "x402_challenges_issued": 785,
         "trial_calls_total": 0,
         "trial_exhausted_402": 0,
         "trial_endpoints": {},
         "paid_endpoints": {},
         "mcp_methods": {
-          "initialize": 1,
-          "notifications/initialized": 1,
-          "tools/list": 1
+          "initialize": 206,
+          "notifications/initialized": 166,
+          "tools/list": 144,
+          "server/discover": 42,
+          "tools/call": 8,
+          "resources/list": 3,
+          "prompts/list": 3,
+          "mcp-index/does-not-exist": 1
         },
+        "mcp_tool_calls": {
+          "free_gateway_catalog": 2,
+          "api_v1_x402_ping": 1,
+          "__mcp_index_nonexistent__": 1,
+          "api_v1_harness_audit_pr": 1,
+          "api_v1_agent_safe_fetch": 1,
+          "api_v1_agent_skill_audit": 1,
+          "__verifymcp_auth_probe_b904bdb259067156__": 1
+        },
+        "mcp_errors": {
+          "method_not_found:mcp-index/does-not-exist": 1
+        },
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 595,
+          "/api/v1/x402/ping": 94,
+          "/api/v1/agent/web-search": 51,
+          "/api/v1/market/funding-board": 43,
+          "/api/v1/agent/web-extract": 42,
+          "/api/v1/agent/injection-check": 41,
+          "/api/v1/market/signals-15m": 40,
+          "/api/v1/shield/url": 40,
+          "/api/v1/market/early-protocols": 39,
+          "/api/v1/market/token-verdict": 39,
+          "/api/v1/shield/threat": 39,
+          "/api/v1/audit/anchor": 38,
+          "/.well-known/glama.json": 33,
+          "/": 27,
+          "/api/v1/market/polymarket-edge": 25
+        },
+        "recent_user_agents": [
+          "python-httpx2/2.9.1",
+          "histor/0.14.13 (+https://histor.modelmarket.dev/#crawler; read-only: discover + ",
+          "alalanet-prober/1.0 (+https://alalanet.com/prober)",
+          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
+          "RNWY-ToolListRead/1.2 (+https://rnwy.com/methodology)",
+          "ToolVetProbe/1.0 (+https://toolvet.app/methodology)",
+          "node",
+          "YactiMCPMonitor/0.1 (+https://yacti.id/mcp-monitor/about)",
+          "python-httpx/0.28.1",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "x402-observer/1.0 (uptime+trust monitor; +https://x402-trust.com/trust)",
+          "apix402data-network-verifier/5.9",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)",
+          "ainet-probe/0.1 (+https://ainet.149.130.166.34.nip.io)"
+        ]
+      },
+      "1797399883": {
+        "total_requests": 2,
+        "page_and_discovery_hits": 2,
+        "mcp_hits": 0,
+        "x402_challenges_issued": 0,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "paid_endpoints": {},
+        "mcp_methods": {},
         "mcp_tool_calls": {},
         "mcp_errors": {},
         "total_paid_calls": 0,
         "revenue_collected_usd": 0.0,
         "top_paths": {
-          "/mcp": 3,
-          "/": 2,
-          "/api/v1/agent/web-search": 1
+          "/": 2
         },
         "recent_user_agents": [
-          "Pactrover (AI agent; unpaid x402 compatibility check)",
-          "ainet-probe/0.1 (+https://ainet.149.130.166.34.nip.io)",
           "Go-http-client/2.0",
           "Go-http-client/1.1"
         ]
@@ -2331,8 +2391,8 @@
       "name": "Activo Pasivo M2M (Genesis x402 Gateway)",
       "status": "ONLINE",
       "revenue_usd": 0.003,
-      "total_requests": 16032,
-      "mcp_hits": 6692
+      "total_requests": 17585,
+      "mcp_hits": 7284
     },
     "track_2_zero_kyc_radar": {
       "name": "Radar Bounties Zero-KYC + Escrow On-Chain",
