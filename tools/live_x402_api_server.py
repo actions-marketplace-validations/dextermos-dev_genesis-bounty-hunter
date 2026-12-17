@@ -94,6 +94,7 @@ class LiveX402MicroServiceServer:
         "/api/v1/intel/threat-feed": "Live Web3 Exploit, Drainer & CVE Threat Feed: curated machine-readable feed of active phishing domains & malicious contracts.",
         "/api/v1/intel/arb-history": "Cross-Venue Arbitrage & Spread History Feed: historical Polymarket/DEX spread snapshots for quantitative backtesting.",
         "/api/v1/audit/anchor": "Solana Anchor & EVM Smart Contract Static Auditor: flags missing signer checks, unchecked arithmetic, reentrancy & authority flaws (POST JSON or GET ?code=...).",
+        "/api/v1/credits/purchase": "Prepaid Agent Credit Pack (x402 Auto-Provision): pay $0.25 USDC once via x402 (Base or Solana) and receive an instant X-Genesis-Key valid for 100 calls across any endpoint.",
     }
 
     ENDPOINT_QUERY_PARAMS: Dict[str, Dict[str, str]] = {
@@ -123,6 +124,7 @@ class LiveX402MicroServiceServer:
         "/api/v1/audit/anchor": {"payload": "Text or JSON payload to anchor with SHA-256 digest", "hash": "Optional precomputed SHA-256 hex digest"},
         "/api/v1/github/repo-audit": {"repo": "GitHub owner/repo (e.g. coinbase/x402)"},
         "/api/v1/market/funding-board": {"symbol": "Optional perpetual symbol filter (e.g. BTC, ETH)", "limit": "Max funding rows to return"},
+        "/api/v1/credits/purchase": {"plan": "Prepaid pack ID (default x402_micro_100 = 100 calls for $0.25 USDC)"},
     }
 
     ENDPOINT_PRICING = {
@@ -158,6 +160,7 @@ class LiveX402MicroServiceServer:
         "/api/v1/guard/compress-and-protect": 0.005,
         "/api/v1/webhooks/register": 0.005,
         "/api/v1/harness/audit-pr": 0.015,
+        "/api/v1/credits/purchase": 0.250,
     }
 
     CACHE_TTL_SECONDS = 30
@@ -2266,6 +2269,20 @@ class LiveX402MicroServiceServer:
                 diff_text=str(payload.get("diff", "")),
                 files=payload.get("files") if isinstance(payload.get("files"), dict) else None,
             )
+        elif endpoint == "/api/v1/credits/purchase":
+            issued = self.credit_ledger.issue_key_for_payment(
+                plan="x402_micro_100",
+                tx_hash=tx_hash or f"x402-{int(time.time() * 1000)}",
+                credits=100,
+            )
+            result = {
+                "ok": True,
+                "plan": "x402_micro_100",
+                "header": "X-Genesis-Key",
+                "api_key": issued.get("api_key"),
+                "credits_remaining": issued.get("credits_remaining", 100),
+                "usage": "Send header X-Genesis-Key: <api_key> on any /api/v1/* endpoint",
+            }
         elif endpoint == "/api/v1/shield/url":
             result = self.webacy_shield.evaluate_url_safety(payload.get("url", ""))
         elif endpoint == "/api/v1/shield/threat":
@@ -2792,6 +2809,17 @@ def create_fastapi_app(verify_onchain: bool = True):
                 "properties": {
                     "diff": {"type": "string", "description": "Unified git diff text"},
                     "files": {"type": "object", "description": "Optional {filename: content} map"},
+                },
+            },
+        },
+        "/api/v1/credits/purchase": {
+            "summary": "Prepaid Agent Credit Pack — 100 Calls ($0.25)",
+            "description": "Pay $0.25 USDC once via x402 (Base or Solana) and receive an instant X-Genesis-Key valid for 100 calls across any endpoint.",
+            "price": "0.25",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "plan": {"type": "string", "description": "Credit pack ID (default x402_micro_100)"},
                 },
             },
         },

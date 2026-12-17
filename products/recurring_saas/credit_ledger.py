@@ -21,6 +21,7 @@ class ZeroKycCreditLedger:
         "pr_harness_pro": 19.0,
         "team_5k": 29.0,
         "pro_25k": 99.0,
+        "x402_micro_100": 0.25,
     }
 
     PLAN_CREDITS = {
@@ -29,6 +30,7 @@ class ZeroKycCreditLedger:
         "pr_harness_pro": 5000,
         "team_5k": 5000,
         "pro_25k": 25000,
+        "x402_micro_100": 100,
     }
 
     def __init__(self, db_path: Optional[str] = None):
