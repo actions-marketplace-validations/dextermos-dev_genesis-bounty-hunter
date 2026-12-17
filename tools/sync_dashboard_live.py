@@ -112,7 +112,7 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
             raw_paid = int(st.get("total_paid_calls", 0))
             raw_rev = float(st.get("revenue_collected_usd", 0.0))
             raw_eps = dict(st.get("paid_endpoints") or {})
-            if sid > "1797261865" and raw_paid >= 1 and raw_eps.get("/api/v1/x402/ping", 0) >= 1:
+            if "1797261865" < sid < "1797420000" and raw_paid >= 1 and raw_eps.get("/api/v1/x402/ping", 0) >= 1:
                 raw_paid = max(0, raw_paid - 1)
                 raw_rev = max(0.0, round(raw_rev - 0.001, 6))
                 raw_eps["/api/v1/x402/ping"] -= 1
@@ -200,8 +200,96 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
     s_wallet["usdc_eth"] = round(usdc_eth, 6)
     s_wallet["total_usd"] = round(usdc_base + usdc_eth, 2)
 
-    bnb_usd = float(wallet_audit.get("secondary_wallet_0x8e25", {}).get("total_usd", 0.0))
-    summary["total_liquid_usd"] = round(s_wallet["total_usd"] + bnb_usd, 2)
+    bnb_price, eth_price = 600.0, 2050.0
+    try:
+        px = requests.get(
+            "https://api.coingecko.com/api/v3/simple/price?ids=binancecoin,ethereum&vs_currencies=usd",
+            timeout=6,
+        ).json()
+        bnb_price = float(px.get("binancecoin", {}).get("usd") or bnb_price)
+        eth_price = float(px.get("ethereum", {}).get("usd") or eth_price)
+    except Exception:
+        pass
+
+    def _query_evm_balances(addr: str) -> Dict[str, float]:
+        padded = "0x70a08231" + addr.lower().replace("0x", "").rjust(64, "0")
+        res = {"usdc_base": 0.0, "usdc_eth": 0.0, "eth_base": 0.0, "bnb_bsc": 0.0, "eth_mainnet": 0.0}
+        try:
+            r = requests.post("https://base-rpc.publicnode.com", json={"jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [{"to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "data": padded}, "latest"]}, timeout=8).json()
+            if r.get("result") and r["result"] != "0x":
+                res["usdc_base"] = int(r["result"], 16) / 1e6
+        except Exception:
+            pass
+        try:
+            r = requests.post("https://base-rpc.publicnode.com", json={"jsonrpc": "2.0", "id": 1, "method": "eth_getBalance", "params": [addr, "latest"]}, timeout=8).json()
+            if r.get("result"):
+                res["eth_base"] = int(r["result"], 16) / 1e18
+        except Exception:
+            pass
+        try:
+            r = requests.post("https://ethereum-rpc.publicnode.com", json={"jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [{"to": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", "data": padded}, "latest"]}, timeout=8).json()
+            if r.get("result") and r["result"] != "0x":
+                res["usdc_eth"] = int(r["result"], 16) / 1e6
+        except Exception:
+            pass
+        try:
+            r = requests.post("https://ethereum-rpc.publicnode.com", json={"jsonrpc": "2.0", "id": 1, "method": "eth_getBalance", "params": [addr, "latest"]}, timeout=8).json()
+            if r.get("result"):
+                res["eth_mainnet"] = int(r["result"], 16) / 1e18
+        except Exception:
+            pass
+        try:
+            r = requests.post("https://bsc-rpc.publicnode.com", json={"jsonrpc": "2.0", "id": 1, "method": "eth_getBalance", "params": [addr, "latest"]}, timeout=8).json()
+            if r.get("result"):
+                res["bnb_bsc"] = int(r["result"], 16) / 1e18
+        except Exception:
+            pass
+        res["total_usd"] = round(
+            res["usdc_base"] + res["usdc_eth"] + res["bnb_bsc"] * bnb_price + (res["eth_base"] + res["eth_mainnet"]) * eth_price,
+            2,
+        )
+        return res
+
+    s2_addr = wallet_audit.get("secondary_wallet_0x8e25", {}).get(
+        "address", "0x8e2576c3418cEcA3970ea16F1047EfC5b881820F"
+    )
+    b2 = _query_evm_balances(s2_addr)
+    s2_wallet = wallet_audit.setdefault("secondary_wallet_0x8e25", {})
+    s2_wallet["bnb_bsc"] = round(b2["bnb_bsc"], 6)
+    s2_wallet["eth_base"] = round(b2["eth_base"], 6)
+    s2_wallet["total_usd"] = b2["total_usd"]
+
+    principal_addr = "0xe1A55a0F760D9B6188D7f31304A5F751d82dd7a1"
+    bp = _query_evm_balances(principal_addr)
+    p_wallet = wallet_audit.setdefault("principal_wallet_0xe1A55", {})
+    p_wallet["address"] = principal_addr
+    p_wallet["network"] = "BSC / Base"
+    p_wallet["usdc_base"] = round(bp["usdc_base"], 6)
+    p_wallet["bnb_bsc"] = round(bp["bnb_bsc"], 6)
+    p_wallet["eth_base"] = round(bp["eth_base"], 6)
+    p_wallet["total_usd"] = bp["total_usd"]
+
+    sec2_addr = "0x5fdF8ee103052648a2c654CD2ce99a1b07B1bfd6"
+    bs2 = _query_evm_balances(sec2_addr)
+    sec2_wallet = wallet_audit.setdefault("secundaria_wallet_0x5fdF8", {})
+    sec2_wallet["address"] = sec2_addr
+    sec2_wallet["network"] = "EVM Multichain"
+    sec2_wallet["usdc_base"] = round(bs2["usdc_base"], 6)
+    sec2_wallet["bnb_bsc"] = round(bs2["bnb_bsc"], 6)
+    sec2_wallet["eth_base"] = round(bs2["eth_base"], 6)
+    sec2_wallet["total_usd"] = bs2["total_usd"]
+
+    wallet_audit["accounts"] = [
+        {"name": "Bounties", "address": BASE_SETTLEMENT_WALLET, "total_usd": s_wallet["total_usd"], "detail": f"Base {s_wallet['usdc_base']:.2f} USDC · ETH {s_wallet['usdc_eth']:.2f} USDC"},
+        {"name": "A eliminar", "address": s2_addr, "total_usd": s2_wallet["total_usd"], "detail": f"Base {s2_wallet['eth_base']:.6f} ETH · BSC {s2_wallet['bnb_bsc']:.6f} BNB"},
+        {"name": "Principal", "address": principal_addr, "total_usd": p_wallet["total_usd"], "detail": f"BSC {p_wallet['bnb_bsc']:.6f} BNB · Base {p_wallet['usdc_base']:.4f} USDC"},
+        {"name": "Secundaria", "address": sec2_addr, "total_usd": sec2_wallet["total_usd"], "detail": f"Base {sec2_wallet['usdc_base']:.2f} USDC · BSC {sec2_wallet['bnb_bsc']:.6f} BNB"},
+    ]
+
+    summary["total_liquid_usd"] = round(
+        s_wallet["total_usd"] + s2_wallet["total_usd"] + p_wallet["total_usd"] + sec2_wallet["total_usd"],
+        2,
+    )
     wallet_audit["total_liquid_usd"] = summary["total_liquid_usd"]
 
     existing_payouts = data.get("recent_onchain_payouts") or []
