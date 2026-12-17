@@ -78,6 +78,22 @@ class LiveX402MicroServiceServer:
         "/api/v1/base/wallet-age": "Base L2 Wallet Age & Anti-Sybil Activity Scorer: checks nonce, ETH/USDC balance, contract status & activity tier (GET ?address=0x...).",
         "/api/v1/market/defi-yield": "Live DeFi Yield & Pool Finder (Base & Solana): ranks highest-APY/TVL DefiLlama pools by token & chain (GET ?chain=base&token=USDC).",
         "/api/v1/x402/ping": "Multi-rail x402 v2 smoke-test & echo endpoint (Base USDC, Solana USDC SPL & Nano XNO).",
+        "/api/v1/agent/injection-check": "Prompt Injection & Jailbreak Firewall: detects direct/indirect prompt injection, system-prompt extraction & credential exfiltration in untrusted text (GET ?text=... or POST JSON).",
+        "/api/v1/agent/web-search": "Live Web & Developer Intelligence Search API: returns clean structured JSON search snippets & URLs for AI agents (GET ?query=...&limit=8 or POST JSON).",
+        "/api/v1/agent/web-extract": "Clean Web Page Text & Markdown Extractor: fetches public URLs, strips boilerplate/ads and returns structured text up to 20k chars (GET ?url=... or POST JSON).",
+        "/api/v1/shield/url": "Web3 Phishing & Drainer URL Scanner: checks domains/URLs against wallet-drainer patterns, homograph spoofing & malicious contracts (GET ?url=... or POST JSON).",
+        "/api/v1/market/early-protocols": "Early DeFi Protocols & TVL Momentum Radar: surfaces newly launched protocols with rapid TVL inflows across Base, Solana & Ethereum (GET ?limit=10).",
+        "/api/v1/market/funding-board": "Crypto Perpetual Funding Rate & Carry Scanner: ranks positive/negative funding spreads across major venues for delta-neutral yield (GET ?limit=10).",
+        "/api/v1/market/signals-15m": "15-Minute Crypto Momentum & Regime Signals: live technical/volume signals for BTC, ETH, SOL and Base ecosystem tokens (GET ?symbol=BTC).",
+        "/api/v1/base/wallet-intel": "Base L2 Wallet Intelligence & Balance Profiler: returns ETH/USDC balances, tx count, contract detection & risk tags (GET ?address=0x...).",
+        "/api/v1/github/repo-audit": "GitHub Repository Health & Security Scorer: inspects stars, recent commits, license, maintainer activity & dependency risk (GET ?repo=owner/name).",
+        "/api/v1/agent/package-trust": "npm / PyPI Supply-Chain Trust Checker: evaluates package age, maintainer signals, typosquatting & install-script risk (GET ?ecosystem=npm&name=...).",
+        "/api/v1/mcp/audit-server": "MCP Server Security & Tool-Poisoning Auditor: inspects remote MCP servers/manifests for hidden instructions, SSRF & unsafe tool schemas (GET ?url=...).",
+        "/api/v1/agent/openapi-to-mcp": "OpenAPI-to-MCP Tool Schema Converter: converts any OpenAPI/Swagger JSON URL into ready-to-use MCP tool definitions (GET ?url=...).",
+        "/api/v1/agent/extract-structured": "Structured JSON Data Extractor from Web/Text: extracts typed JSON fields/entities from raw URLs or text without LLM bloat (GET ?url=... or POST JSON).",
+        "/api/v1/intel/threat-feed": "Live Web3 Exploit, Drainer & CVE Threat Feed: curated machine-readable feed of active phishing domains & malicious contracts.",
+        "/api/v1/intel/arb-history": "Cross-Venue Arbitrage & Spread History Feed: historical Polymarket/DEX spread snapshots for quantitative backtesting.",
+        "/api/v1/audit/anchor": "Solana Anchor & EVM Smart Contract Static Auditor: flags missing signer checks, unchecked arithmetic, reentrancy & authority flaws (POST JSON or GET ?code=...).",
     }
 
     ENDPOINT_QUERY_PARAMS: Dict[str, Dict[str, str]] = {
@@ -1871,6 +1887,7 @@ class LiveX402MicroServiceServer:
                 "serviceName": "Genesis Sovereign x402 Gateway",
                 "iconUrl": "https://genesis-x402-gateway.onrender.com/favicon.ico",
                 "tags": res_tags,
+                "zeroChargeOnError": True,
             },
             "accepts": [
                 {
@@ -2957,7 +2974,7 @@ function activatePack() {{
 
     @app.get("/favicon.ico")
     def favicon():
-        svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0f172a"/><text x="16" y="21" font-size="14" text-anchor="middle" fill="#38bdf8" font-family="monospace">x4</text></svg>'
+        svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect width="32" height="32" rx="7" fill="#0b1120"/><path d="M16 4L6 8.5v7.2c0 6.2 4.3 11.9 10 13.3 5.7-1.4 10-7.1 10-13.3V8.5L16 4z" fill="none" stroke="url(#g)" stroke-width="2.2"/><path d="M17.5 9.5L12 17h4.2l-1.7 5.5L20 15h-4.2l1.7-5.5z" fill="url(#g)"/></svg>'
         return Response(content=svg, media_type="image/svg+xml")
 
     @app.get("/llms.txt")
@@ -2973,7 +2990,8 @@ function activatePack() {{
             f"- Settlement Wallet (Base L2 USDC): {server_instance.OFFICIAL_SETTLEMENT_WALLET}",
             "- Supports standard x402 v2 `PAYMENT-SIGNATURE` (EIP-3009 via facilitator), MCP `_meta['x402/payment']`, and direct Base L2 `tx_hash` in `X-Payment` / `Authorization`.",
             "- Try via AgentCash: `npx agentcash fetch https://genesis-x402-gateway.onrender.com/api/v1/x402/ping --method POST -p x402`",
-            "- Free trial (3 calls/day per IP, no key): append `?trial=1` to any endpoint or call MCP tool `free_try_endpoint`.",
+            "- Free trial (1 call/day on select standard endpoints; 0 on premium endpoints): append `?trial=1` or call MCP tool `free_try_endpoint`.",
+            "- Zero-charge guarantee: failed/5xx upstream calls are never billed.",
             "- One-line Claude Code / Cursor install: `claude mcp add genesis-x402 -- npx -y genesis-x402-mcp`",
             "- One-line PaidMCP (auto-pay x402 wallet): `claude mcp add genesis-x402-paid -- npx -y paidmcp-client run https://genesis-x402-gateway.onrender.com/mcp`",
             "- Agent Skill (Claude/Cursor/OpenClaw): https://genesis-x402-gateway.onrender.com/.well-known/skill.md",
