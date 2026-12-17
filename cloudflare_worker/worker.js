@@ -61,11 +61,33 @@ function rewriteOriginInBody(buf, headers, targetOrigin) {
   return buf;
 }
 
+function rewritePaymentRequiredHeader(val, targetOrigin) {
+  if (!val) return val;
+  try {
+    const bin = atob(val);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const text = new TextDecoder().decode(bytes);
+    if (!text.includes(ORIGIN)) return val;
+    const updated = text.split(ORIGIN).join(targetOrigin);
+    const outBytes = new TextEncoder().encode(updated);
+    let outBin = "";
+    for (let i = 0; i < outBytes.length; i++) outBin += String.fromCharCode(outBytes[i]);
+    return btoa(outBin);
+  } catch {
+    return val;
+  }
+}
+
 function buildRewrittenHeaders(origHeaders, targetOrigin, originalStatus) {
   const h = new Headers(origHeaders);
   h.delete("cache-control");
   h.set("X-Genesis-Edge", "cloudflare-worker");
   h.set("Access-Control-Expose-Headers", "PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-Payment-Required");
+  const pr = h.get("payment-required");
+  if (pr) {
+    h.set("PAYMENT-REQUIRED", rewritePaymentRequiredHeader(pr, targetOrigin));
+  }
   if (originalStatus === 402) {
     h.set("Cache-Control", "no-store");
   }
@@ -139,14 +161,23 @@ export default {
         body: request.method === "GET" || request.method === "HEAD" ? undefined : request.body,
         redirect: "manual",
       });
-      return fetch(upstreamReq);
+      const upstreamResp = await fetch(upstreamReq);
+      const rawBuf = await upstreamResp.arrayBuffer();
+      const bodyBuf = rewriteOriginInBody(rawBuf, upstreamResp.headers, url.origin);
+      const outHeaders = buildRewrittenHeaders(upstreamResp.headers, url.origin, upstreamResp.status);
+      outHeaders.delete("content-length");
+      outHeaders.set("X-Edge-Cache", "BYPASS");
+      return new Response(bodyBuf, {
+        status: upstreamResp.status,
+        headers: outHeaders,
+      });
     }
 
     const cache = caches.default;
     const isJsonAccept = (request.headers.get("accept") || "").toLowerCase().includes("application/json");
     const cacheVariant = url.pathname === "/" && isJsonAccept ? "__json__" : "";
     const cacheKey = new Request(
-      `${ORIGIN}/__edge_cache_v2__${cacheVariant}${url.pathname}`,
+      `${ORIGIN}/__edge_cache_v3__${cacheVariant}${url.pathname}`,
       { method: "GET" }
     );
 
