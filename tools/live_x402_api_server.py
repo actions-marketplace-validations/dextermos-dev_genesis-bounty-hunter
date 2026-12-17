@@ -164,7 +164,10 @@ class LiveX402MicroServiceServer:
         self.rpc_url = rpc_url or os.getenv("BASE_RPC_URL", "https://mainnet.base.org")
         self.facilitator_url = os.getenv("X402_FACILITATOR_URL", "https://facilitator.payai.network").rstrip("/")
         extra_facs = [u.strip().rstrip("/") for u in os.getenv("X402_FACILITATOR_URLS", "").split(",") if u.strip()]
-        self.facilitator_urls = [self.facilitator_url] + [u for u in extra_facs if u != self.facilitator_url]
+        default_fallbacks = ["https://x402.org/facilitator"]
+        self.facilitator_urls = [self.facilitator_url] + [
+            u for u in (extra_facs + default_fallbacks) if u != self.facilitator_url
+        ]
         self.db_path = db_path or os.path.join(PROJECT_ROOT, "database", "bounty_hunter_master.sqlite")
         saas_db = db_path if db_path else None
         self.credit_ledger = ZeroKycCreditLedger(db_path=saas_db)
@@ -1856,6 +1859,8 @@ class LiveX402MicroServiceServer:
                 "url": resource_url,
                 "description": rich_desc,
                 "mimeType": "application/json",
+                "serviceName": "Genesis Sovereign x402 Gateway",
+                "iconUrl": "https://genesis-x402-gateway.onrender.com/favicon.ico",
             },
             "accepts": [
                 {
@@ -1864,6 +1869,7 @@ class LiveX402MicroServiceServer:
                     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
                     "payTo": self.OFFICIAL_SETTLEMENT_WALLET,
                     "amount": amount_units,
+                    "maxAmountRequired": amount_units,
                     "maxTimeoutSeconds": 300,
                     "extra": {
                         "name": "USD Coin",
@@ -2041,15 +2047,34 @@ class LiveX402MicroServiceServer:
         if not auth_payment_header and not allow_free_trial:
             task_id = hashlib.sha256(f"{endpoint}:{time.time()}".encode()).hexdigest()[:12]
             quote = self.gateway.generate_x402_quote(task_id=task_id, cost_usdc=cost)
-            res = {
-                "status": 402,
-                "message": "Payment Required (add ?trial=1 or use MCP free_try_endpoint for 3 free calls/day)",
-                "free_trial": {
+            if endpoint in ("/api/v1/guard/compress-and-protect", "/api/v1/harness/audit-pr"):
+                trial_info = {
                     "available": True,
-                    "limit": "3 calls/day per IP",
+                    "limit": "2 calls/day per IP",
                     "http": f"{endpoint}?trial=1",
                     "mcp_tool": "free_try_endpoint",
-                },
+                }
+                msg = "Payment Required (add ?trial=1 or use MCP free_try_endpoint for 2 free calls/day)"
+            elif cost >= 0.015:
+                trial_info = {
+                    "available": False,
+                    "limit": "0 calls/day (premium endpoint — pay-per-call or X-Genesis-Key)",
+                    "http": endpoint,
+                    "mcp_tool": "free_gateway_catalog",
+                }
+                msg = "Payment Required (Base L2 USDC / Solana USDC / Nano XNO / X-Genesis-Key)"
+            else:
+                trial_info = {
+                    "available": True,
+                    "limit": "1 call/day per IP",
+                    "http": f"{endpoint}?trial=1",
+                    "mcp_tool": "free_try_endpoint",
+                }
+                msg = "Payment Required (add ?trial=1 or use MCP free_try_endpoint for 1 free call/day)"
+            res = {
+                "status": 402,
+                "message": msg,
+                "free_trial": trial_info,
                 "x402_quote": quote,
             }
             res.update(self.build_402_challenge(endpoint, cost))
@@ -2356,6 +2381,14 @@ def create_fastapi_app(verify_onchain: bool = True):
             "X-Payment-Network",
         ],
     )
+
+    @app.middleware("http")
+    async def support_head_requests(request: Request, call_next):
+        if request.method == "HEAD":
+            request.scope["method"] = "GET"
+            response = await call_next(request)
+            return Response(status_code=response.status_code, headers=dict(response.headers))
+        return await call_next(request)
 
     endpoint_specs: Dict[str, Dict[str, Any]] = {
         "/api/v1/x402/ping": {

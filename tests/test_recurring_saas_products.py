@@ -131,23 +131,23 @@ class TestRecurringSaasProducts(unittest.TestCase):
         self.assertEqual(r_ok.status_code, 200)
         self.assertEqual(r_ok.json()["data"]["verdict"], "PASS")
 
-    def test_04_saas_wedge_trial_quota_is_8_per_day(self):
+    def test_04_saas_wedge_trial_quota_is_2_per_day(self):
         headers = {"X-Forwarded-For": "203.0.113.77"}
-        for idx in range(8):
+        for idx in range(2):
             r = self.client.post(
                 "/api/v1/harness/audit-pr?trial=1",
                 json={"diff": f"+++ b/f{idx}.py\n+x = {idx}\n"},
                 headers=headers,
             )
-            self.assertEqual(r.status_code, 200, f"Trial call {idx+1}/8 should succeed")
-            self.assertEqual(r.json().get("trial_remaining_today"), 7 - idx)
+            self.assertEqual(r.status_code, 200, f"Trial call {idx+1}/2 should succeed")
+            self.assertEqual(r.json().get("trial_remaining_today"), 1 - idx)
 
-        r9 = self.client.post(
+        r3 = self.client.post(
             "/api/v1/harness/audit-pr?trial=1",
-            json={"diff": "+++ b/f9.py\n+x = 9\n"},
+            json={"diff": "+++ b/f3.py\n+x = 3\n"},
             headers=headers,
         )
-        self.assertEqual(r9.status_code, 402)
+        self.assertEqual(r3.status_code, 402)
 
     def test_05_team_and_pro_packs_credits_and_checkout(self):
         t5 = self.client.post(

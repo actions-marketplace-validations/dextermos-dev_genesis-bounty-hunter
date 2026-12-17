@@ -12,6 +12,12 @@ const SIGNING_WALLET = "0x8e2576c3418cEcA3970ea16F1047EfC5b881820F";
 
 const X402_GATEWAY_HEALTH = "https://genesis-x402-gateway.onrender.com/health";
 const X402_GATEWAY_STATS = "https://genesis-x402-gateway.onrender.com/stats";
+const LIVE_WALLETS = [
+  { name: "Bounties", address: "0x8366bCe3a2D379De7656D7A67015789FaF999f20" },
+  { name: "A eliminar", address: "0x8e2576c3418cEcA3970ea16F1047EfC5b881820F" },
+  { name: "Principal", address: "0xe1A55a0F760D9B6188D7f31304A5F751d82dd7a1" },
+  { name: "Secundaria", address: "0x5fdF8ee103052648a2c654CD2ce99a1b07B1bfd6" },
+];
 
 let globalData = null;
 
@@ -20,7 +26,58 @@ document.addEventListener("DOMContentLoaded", () => {
   setupClipboard();
   setupSync();
   loadDashboardData();
+  setInterval(loadDashboardData, 60000);
 });
+
+async function evmRpc(url, method, params) {
+  try {
+    const r = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+    });
+    const j = await r.json();
+    return j.result || "0x0";
+  } catch {
+    return null;
+  }
+}
+
+async function fetchLiveWalletBalances() {
+  let bnbUsd = 435;
+  let ethUsd = 2050;
+  try {
+    const px = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=binancecoin,ethereum&vs_currencies=usd").then((r) => r.json());
+    if (px?.binancecoin?.usd) bnbUsd = Number(px.binancecoin.usd);
+    if (px?.ethereum?.usd) ethUsd = Number(px.ethereum.usd);
+  } catch {}
+
+  const accounts = await Promise.all(
+    LIVE_WALLETS.map(async (w) => {
+      const padded = "0x70a08231" + w.address.toLowerCase().replace("0x", "").padStart(64, "0");
+      const [uBaseHex, ethBaseHex, uEthHex, bnbHex] = await Promise.all([
+        evmRpc("https://base-rpc.publicnode.com", "eth_call", [{ to: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", data: padded }, "latest"]),
+        evmRpc("https://base-rpc.publicnode.com", "eth_getBalance", [w.address, "latest"]),
+        evmRpc("https://ethereum-rpc.publicnode.com", "eth_call", [{ to: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", data: padded }, "latest"]),
+        evmRpc("https://bsc-rpc.publicnode.com", "eth_getBalance", [w.address, "latest"]),
+      ]);
+      if (!uBaseHex && !ethBaseHex && !uEthHex && !bnbHex) return null;
+      const usdcBase = uBaseHex ? Number(BigInt(uBaseHex)) / 1e6 : 0;
+      const ethBase = ethBaseHex ? Number(BigInt(ethBaseHex)) / 1e18 : 0;
+      const usdcEth = uEthHex ? Number(BigInt(uEthHex)) / 1e6 : 0;
+      const bnbBsc = bnbHex ? Number(BigInt(bnbHex)) / 1e18 : 0;
+      const totalUsd = Number((usdcBase + usdcEth + bnbBsc * bnbUsd + ethBase * ethUsd).toFixed(2));
+      const detail =
+        w.name === "Bounties"
+          ? `Base ${usdcBase.toFixed(2)} USDC · ETH ${usdcEth.toFixed(2)} USDC`
+          : w.name === "Principal"
+          ? `BSC ${bnbBsc.toFixed(6)} BNB · Base ${usdcBase.toFixed(4)} USDC`
+          : `Base ${ethBase.toFixed(6)} ETH · BSC ${bnbBsc.toFixed(6)} BNB`;
+      return { name: w.name, address: w.address, total_usd: totalUsd, usdcBase, usdcEth, ethBase, bnbBsc, detail };
+    })
+  );
+  return accounts.filter(Boolean);
+}
 
 function esc(str) {
   return String(str ?? "")
@@ -38,13 +95,26 @@ function formatUsdc(val) {
 
 async function loadDashboardData() {
   try {
-    const [dataResp, gwResp, statsResp] = await Promise.all([
+    const [dataResp, gwResp, statsResp, liveAccounts] = await Promise.all([
       fetch("./data.json?t=" + Date.now()).catch(() => null),
       fetch(X402_GATEWAY_HEALTH + "?t=" + Date.now()).catch(() => null),
       fetch(X402_GATEWAY_STATS + "?t=" + Date.now()).catch(() => null),
+      fetchLiveWalletBalances().catch(() => []),
     ]);
     if (!dataResp || !dataResp.ok) return;
     globalData = await dataResp.json();
+
+    if (liveAccounts && liveAccounts.length === LIVE_WALLETS.length) {
+      const totalLiquid = Number(liveAccounts.reduce((acc, a) => acc + a.total_usd, 0).toFixed(2));
+      globalData.wallet_audit = Object.assign({}, globalData.wallet_audit || {}, {
+        total_liquid_usd: totalLiquid,
+        accounts: liveAccounts,
+      });
+      globalData.summary = Object.assign({}, globalData.summary || {}, {
+        total_liquid_usd: totalLiquid,
+        base_l2_usdc: liveAccounts[0].usdcBase,
+      });
+    }
 
     if (gwResp && gwResp.ok) {
       const gw = await gwResp.json();
@@ -67,7 +137,7 @@ async function loadDashboardData() {
       let livePaidCalls = Number(st.total_paid_calls || 0);
       let liveRevUsd = Number(st.revenue_collected_usd || 0);
       const livePaidEps = Object.assign({}, st.paid_endpoints || {});
-      if (sid > "1797261865" && livePaidCalls >= 1 && (livePaidEps["/api/v1/x402/ping"] || 0) >= 1) {
+      if (sid > "1797261865" && sid < "1797420000" && livePaidCalls >= 1 && (livePaidEps["/api/v1/x402/ping"] || 0) >= 1) {
         livePaidCalls = Math.max(0, livePaidCalls - 1);
         liveRevUsd = Math.max(0, Number((liveRevUsd - 0.001).toFixed(6)));
         livePaidEps["/api/v1/x402/ping"] -= 1;
@@ -182,9 +252,11 @@ function renderHeaderAndKpis() {
   document.getElementById("onchainBannerTitle").innerHTML =
     `Settlement <strong>0x8366...9f20</strong> · Base L2: <strong>${baseUsdc.toFixed(2)} USDC</strong> · ETH: <strong>${ethUsdc.toFixed(2)} USDC</strong> · Cobrado histórico: <strong>$${Number(s.historical_settled_usdc || 0).toFixed(2)} USDC</strong>`;
 
+  const accounts = wa.accounts || [];
   document.getElementById("kpiLiquidTotal").innerHTML = `$${liquidUsd.toFixed(2)} <span class="kpi-unit">USD</span>`;
-  document.getElementById("kpiLiquidSub").innerHTML =
-    `<strong>${baseUsdc.toFixed(2)} USDC</strong> (Base) + <strong>${ethUsdc.toFixed(2)} USDC</strong> (ETH) + <strong>$${bnbUsd.toFixed(2)}</strong> (BNB).`;
+  document.getElementById("kpiLiquidSub").innerHTML = accounts.length
+    ? accounts.map((a) => `<strong>${esc(a.name)}:</strong> $${Number(a.total_usd || 0).toFixed(2)}`).join(" · ")
+    : `<strong>${baseUsdc.toFixed(2)} USDC</strong> (Base) + <strong>${ethUsdc.toFixed(2)} USDC</strong> (ETH) + <strong>$${bnbUsd.toFixed(2)}</strong> (0x8e25).`;
 
   const rev = Number(gw.revenue_collected_usd || 0);
   const reqs = Number(gw.total_requests || 0);
@@ -208,7 +280,7 @@ function renderHeaderAndKpis() {
   document.getElementById("kpiFinderHint").textContent = `${activePrs.length} PR abierta · ${wonPrs.length} en main`;
   document.getElementById("kpiFinderTotal").innerHTML = `$${cyclePending.toFixed(2)} <span class="kpi-unit">USDC</span>`;
   document.getElementById("kpiFinderDesc").innerHTML =
-    `Go-Hybrid Ciclo 1 pendiente (<strong>$${cyclePending.toFixed(0)}</strong>) + Pool activo actual (<strong>$1,000</strong>/ciclo).`;
+    `Bytex DoraHacks activo (<strong>$${cyclePending.toFixed(0)} USDT</strong> en 6 entregas) + Pool total (<strong>$1,500</strong>).`;
   document.getElementById("tabFinderCount").textContent = `${activePrs.length} abierta · ${wonPrs.length} main`;
   document.getElementById("tabWalletsCount").textContent = `$${liquidUsd.toFixed(2)} USD`;
   document.getElementById("walletsRealTotalBadge").innerHTML = `Total Real en Mano: <strong>$${liquidUsd.toFixed(2)} USD</strong>`;
@@ -483,21 +555,24 @@ function renderTrack3FinderPays() {
 
 function renderWalletsAndPayouts() {
   const wa = globalData.wallet_audit || {};
-  const w0 = wa.settlement_wallet_0x8366 || {};
-  const w1 = wa.secondary_wallet_0x8e25 || {};
+  const accounts = wa.accounts || [];
   const payouts = globalData.recent_onchain_payouts || [];
 
+  const accountCards = accounts.length
+    ? accounts
+        .map(
+          (a, idx) => `
+    <div class="kpi-card ${idx === 0 ? "liquid" : ""}">
+      <div class="kpi-badge ${idx === 0 ? "liquid" : ""}">${esc(a.name).toUpperCase()}</div>
+      <div class="kpi-value" style="font-size:1.35rem;margin-top:8px;">$${Number(a.total_usd || 0).toFixed(2)} USD</div>
+      <div class="kpi-desc"><code>${esc(a.address)}</code><br/>${esc(a.detail)}</div>
+    </div>`
+        )
+        .join("")
+    : "";
+
   document.getElementById("walletsCardsContainer").innerHTML = `
-    <div class="kpi-card liquid">
-      <div class="kpi-badge liquid">SETTLEMENT OFICIAL (BASE / ETH)</div>
-      <div class="kpi-value" style="font-size:1.35rem;margin-top:8px;">$${Number(w0.total_usd || 0).toFixed(2)} USD</div>
-      <div class="kpi-desc"><code>${SETTLEMENT_WALLET}</code><br/>Base: ${Number(w0.usdc_base || 0).toFixed(4)} USDC · ETH: ${Number(w0.usdc_eth || 0).toFixed(2)} USDC</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-badge">WALLET GAS / SECUNDARIA</div>
-      <div class="kpi-value" style="font-size:1.35rem;margin-top:8px;">$${Number(w1.total_usd || 0).toFixed(2)} USD</div>
-      <div class="kpi-desc"><code>${SIGNING_WALLET}</code><br/>BSC BNB: ${Number(w1.bnb_bsc || 0).toFixed(4)}</div>
-    </div>
+    ${accountCards}
     <div class="kpi-card">
       <div class="kpi-badge">SETTLEMENT SOLANA</div>
       <div class="kpi-value" style="font-size:1.35rem;margin-top:8px;">Mainnet</div>
