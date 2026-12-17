@@ -2382,6 +2382,14 @@ def create_fastapi_app(verify_onchain: bool = True):
         ],
     )
 
+    @app.middleware("http")
+    async def support_head_requests(request: Request, call_next):
+        if request.method == "HEAD":
+            request.scope["method"] = "GET"
+            response = await call_next(request)
+            return Response(status_code=response.status_code, headers=dict(response.headers))
+        return await call_next(request)
+
     endpoint_specs: Dict[str, Dict[str, Any]] = {
         "/api/v1/x402/ping": {
             "summary": "x402 Cheap Payment Smoke-Test & Echo ($0.001)",
