@@ -1,5 +1,13 @@
 const ORIGIN = "https://genesis-x402-gateway.onrender.com";
 const EDGE_TTL_SECONDS = 3600;
+const MCP_DISCOVERY_METHODS = new Set([
+  "initialize",
+  "tools/list",
+  "resources/list",
+  "resources/templates/list",
+  "prompts/list",
+  "server/discover",
+]);
 
 const PAYMENT_HEADERS = [
   "payment-signature",
@@ -64,9 +72,64 @@ function buildRewrittenHeaders(origHeaders, targetOrigin, originalStatus) {
   return h;
 }
 
+async function handleMcpDiscoveryEdge(request, url, ctx) {
+  const rawBody = await request.text();
+  let rpc;
+  try {
+    rpc = JSON.parse(rawBody);
+  } catch {
+    rpc = null;
+  }
+  if (!rpc || Array.isArray(rpc) || !MCP_DISCOVERY_METHODS.has(rpc.method)) {
+    const upstreamReq = new Request(new URL(url.pathname + url.search, ORIGIN).toString(), {
+      method: request.method,
+      headers: request.headers,
+      body: rawBody,
+      redirect: "manual",
+    });
+    return fetch(upstreamReq);
+  }
+
+  const cache = caches.default;
+  const cacheKey = new Request(`${ORIGIN}/__mcp_edge_v1__/${encodeURIComponent(rpc.method)}`, {
+    method: "GET",
+  });
+  const cached = await cache.match(cacheKey);
+  if (cached) {
+    const cachedJson = await cached.json();
+    cachedJson.id = rpc.id ?? null;
+    const h = buildRewrittenHeaders(cached.headers, url.origin, 200);
+    h.delete("content-length");
+    h.set("X-Edge-Cache", "HIT");
+    return new Response(JSON.stringify(cachedJson), { status: 200, headers: h });
+  }
+
+  const upstreamResp = await fetch(new URL(url.pathname + url.search, ORIGIN).toString(), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: rawBody,
+  });
+  const rawBuf = await upstreamResp.arrayBuffer();
+  const bodyBuf = rewriteOriginInBody(rawBuf, upstreamResp.headers, url.origin);
+  if (upstreamResp.status === 200) {
+    const storeHeaders = new Headers(upstreamResp.headers);
+    storeHeaders.delete("content-length");
+    storeHeaders.set("Cache-Control", `public, max-age=${EDGE_TTL_SECONDS}`);
+    ctx.waitUntil(cache.put(cacheKey, new Response(bodyBuf, { status: 200, headers: storeHeaders })));
+  }
+  const outHeaders = buildRewrittenHeaders(upstreamResp.headers, url.origin, upstreamResp.status);
+  outHeaders.delete("content-length");
+  outHeaders.set("X-Edge-Cache", "MISS");
+  return new Response(bodyBuf, { status: upstreamResp.status, headers: outHeaders });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (request.method === "POST" && url.pathname === "/mcp") {
+      return handleMcpDiscoveryEdge(request, url, ctx);
+    }
+
     const targetUrl = new URL(url.pathname + url.search, ORIGIN);
 
     if (isBypassRequest(request, url) || !isEdgeCacheablePath(url.pathname)) {

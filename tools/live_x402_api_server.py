@@ -1852,6 +1852,15 @@ class LiveX402MicroServiceServer:
             input_schema["queryParams"] = {
                 k: {"type": "string", "description": v} for k, v in qparams.items()
             }
+        if "/market/" in endpoint:
+            res_tags = ["defi", "market", "trading", "x402"]
+        elif "/shield/" in endpoint or "/guard/" in endpoint or "/harness/" in endpoint:
+            res_tags = ["security", "web3", "shield", "x402"]
+        elif "/base/" in endpoint or "/audit/" in endpoint:
+            res_tags = ["base", "onchain", "analytics", "x402"]
+        else:
+            res_tags = ["ai", "agent", "mcp", "x402"]
+
         return {
             "x402Version": 2,
             "error": "Payment Required",
@@ -1861,6 +1870,7 @@ class LiveX402MicroServiceServer:
                 "mimeType": "application/json",
                 "serviceName": "Genesis Sovereign x402 Gateway",
                 "iconUrl": "https://genesis-x402-gateway.onrender.com/favicon.ico",
+                "tags": res_tags,
             },
             "accepts": [
                 {
