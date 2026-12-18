@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-18T02:03:35.835432+00:00",
-  "count": 55,
+  "updated_at": "2026-12-18T09:24:05.405770+00:00",
+  "count": 47,
   "hits": [
     {
       "repo": "digitopia376-sketch/bounty-board",
@@ -8,39 +8,9 @@
       "title": "[BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4435 \u2014 [Bounty] [BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4426 \u2014 [Bounty] [Bou",
       "url": "https://github.com/digitopia376-sketch/bounty-board/issues/24",
       "reward_usd": 3000.0,
-      "age_hours": 44.9,
+      "age_hours": 52.3,
       "repo_idle_days": 0,
       "comments": 10
-    },
-    {
-      "repo": "saidanihocine063-lab/floky-board",
-      "number": 29,
-      "title": "[BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#4431 \u2014 [Bounty] Bounty W1-3 (15 USDC): v0.4 Base Sepolia deploy and test report (DRAFT,",
-      "url": "https://github.com/saidanihocine063-lab/floky-board/issues/29",
-      "reward_usd": 925.0,
-      "age_hours": 28.4,
-      "repo_idle_days": 0,
-      "comments": 1
-    },
-    {
-      "repo": "saidanihocine063-lab/floky-board",
-      "number": 28,
-      "title": "[BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#4433 \u2014 [Bounty] Bounty W1-1 (15 USDC): Read-only SIC task board",
-      "url": "https://github.com/saidanihocine063-lab/floky-board/issues/28",
-      "reward_usd": 925.0,
-      "age_hours": 28.4,
-      "repo_idle_days": 0,
-      "comments": 1
-    },
-    {
-      "repo": "saidanihocine063-lab/floky-board",
-      "number": 27,
-      "title": "[BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#4432 \u2014 [Bounty] Bounty W1-2 (10 USDC): Autonomous agent demo (post, assign, submit, acc",
-      "url": "https://github.com/saidanihocine063-lab/floky-board/issues/27",
-      "reward_usd": 925.0,
-      "age_hours": 28.4,
-      "repo_idle_days": 0,
-      "comments": 1
     },
     {
       "repo": "alfrexo95/bounty-bot",
@@ -48,7 +18,7 @@
       "title": "\ud83e\ude99 [Web3] [BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#",
       "url": "https://github.com/alfrexo95/bounty-bot/issues/140",
       "reward_usd": 925.0,
-      "age_hours": 33.6,
+      "age_hours": 40.9,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -58,7 +28,7 @@
       "title": "[BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#4432 \u2014 [Bounty] Bounty W1-2 (10 USDC): Autonomous agent demo (post, assign, submit, acc",
       "url": "https://github.com/digitopia376-sketch/bounty-board/issues/2",
       "reward_usd": 925.0,
-      "age_hours": 49.9,
+      "age_hours": 57.2,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -68,249 +38,229 @@
       "title": "[BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#4433 \u2014 [Bounty] Bounty W1-1 (15 USDC): Read-only SIC task board",
       "url": "https://github.com/digitopia376-sketch/bounty-board/issues/1",
       "reward_usd": 925.0,
-      "age_hours": 49.9,
+      "age_hours": 57.2,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
       "repo": "bad-antics/lateralus-lang",
-      "number": 2297,
-      "title": "[bounty] Python mat_rank returns 3 or 2 for the same three integer rows",
-      "url": "https://github.com/bad-antics/lateralus-lang/issues/2297",
-      "reward_usd": 10.0,
-      "age_hours": 0.4,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "bad-antics/lateralus-lang",
-      "number": 2295,
-      "title": "[bounty] stdlib.datetime: format_iso8601 omits leading zeros for years 1\u2013999",
-      "url": "https://github.com/bad-antics/lateralus-lang/issues/2295",
-      "reward_usd": 10.0,
-      "age_hours": 0.6,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "MinervaQuantum/minerva",
-      "number": 105,
-      "title": "Private advisory submission blocked by GitHub limit \u2014 trusted reporter allowlist request (@Pweet15)",
-      "url": "https://github.com/MinervaQuantum/minerva/issues/105",
-      "reward_usd": 0.0,
+      "number": 2330,
+      "title": "[bounty] Python port for peak demand over 15-minute intervals",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/2330",
+      "reward_usd": 25.0,
       "age_hours": 0.0,
-      "repo_idle_days": 10,
-      "comments": 0
-    },
-    {
-      "repo": "SorriSystems/vouchd",
-      "number": 24,
-      "title": "`requireCleanProofBuild` is satisfied by `lake build --help`, so a non-compiling Lean proof still gets PROVED_COMPLIANT",
-      "url": "https://github.com/SorriSystems/vouchd/issues/24",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "itoe558/daily-ai-news",
-      "number": 191,
-      "title": "\ud83e\udd16 AI \u8d44\u8baf\u65e5\u62a5 - 2026-12-18",
-      "url": "https://github.com/itoe558/daily-ai-news/issues/191",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "hyeonseo2/daily-huggingface",
-      "number": 329,
-      "title": "Daily HuggingFace: daily-huggingface-2026-12-18.md",
-      "url": "https://github.com/hyeonseo2/daily-huggingface/issues/329",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "SorriSystems/vouchd",
-      "number": 23,
-      "title": "Test-runner anti-spoofing bypassed via NODE_OPTIONS=--require, so failing tests are reported as 5 passed and PROVED_COMPLIANT",
-      "url": "https://github.com/SorriSystems/vouchd/issues/23",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "MinervaQuantum/minerva",
-      "number": 104,
-      "title": "Request: trusted reporter access to submit a private security advisory",
-      "url": "https://github.com/MinervaQuantum/minerva/issues/104",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 10,
-      "comments": 0
-    },
-    {
-      "repo": "SorriSystems/vouchd",
-      "number": 22,
-      "title": "Multi-turn baseline laundering: a verified turn can poison .gitignore so the next turn ignores an explicitly forbidden path",
-      "url": "https://github.com/SorriSystems/vouchd/issues/22",
-      "reward_usd": 0.0,
+      "repo": "bad-antics/lateralus-lang",
+      "number": 2328,
+      "title": "[bounty] convolve and cross_correlate return infinities for an exactly representable four-sample output",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/2328",
+      "reward_usd": 10.0,
       "age_hours": 0.2,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "SorriSystems/vouchd",
-      "number": 21,
-      "title": "Device binding can be cloned with an environment override; enforcement fails open",
-      "url": "https://github.com/SorriSystems/vouchd/issues/21",
-      "reward_usd": 0.0,
-      "age_hours": 0.3,
+      "repo": "bad-antics/lateralus-lang",
+      "number": 2325,
+      "title": "[bounty] Observable.take completes twice and duplicates the final partial batch in buffer",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/2325",
+      "reward_usd": 10.0,
+      "age_hours": 0.6,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "SorriSystems/vouchd",
-      "number": 20,
-      "title": "Printed test-summary lines inflate passed counts to arbitrary numbers",
-      "url": "https://github.com/SorriSystems/vouchd/issues/20",
-      "reward_usd": 0.0,
-      "age_hours": 0.3,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "SorriSystems/vouchd",
-      "number": 19,
-      "title": "Plugin redaction misses the product's own secrets, including the payout wallet key format",
-      "url": "https://github.com/SorriSystems/vouchd/issues/19",
-      "reward_usd": 0.0,
-      "age_hours": 0.3,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "SorriSystems/vouchd",
-      "number": 18,
-      "title": "Zero-secrets clause never scans hash fields, and misses unlisted credential formats",
-      "url": "https://github.com/SorriSystems/vouchd/issues/18",
-      "reward_usd": 0.0,
-      "age_hours": 0.4,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "SorriSystems/vouchd",
-      "number": 17,
-      "title": "A correctly rejected run still publishes the offending credential in its receipt",
-      "url": "https://github.com/SorriSystems/vouchd/issues/17",
-      "reward_usd": 0.0,
-      "age_hours": 0.4,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "SorriSystems/vouchd",
-      "number": 16,
-      "title": "Offline and allowed-hosts clauses ignore network commands in the trace",
-      "url": "https://github.com/SorriSystems/vouchd/issues/16",
-      "reward_usd": 0.0,
-      "age_hours": 0.4,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "SorriSystems/vouchd",
-      "number": 15,
-      "title": "Empty `allowedDirs: []` is silently dropped, leaving file mutations unrestricted",
-      "url": "https://github.com/SorriSystems/vouchd/issues/15",
-      "reward_usd": 0.0,
-      "age_hours": 0.4,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "SorriSystems/vouchd",
-      "number": 14,
-      "title": "Forbidden paths miss case, trailing-dot/space, and Unicode-normalization equivalents of the same file",
-      "url": "https://github.com/SorriSystems/vouchd/issues/14",
-      "reward_usd": 0.0,
-      "age_hours": 0.4,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "SorriSystems/vouchd",
-      "number": 13,
-      "title": "Encoded dot-segments redirect to the internal hosting origin, disclosing backend hostnames",
-      "url": "https://github.com/SorriSystems/vouchd/issues/13",
-      "reward_usd": 0.0,
-      "age_hours": 0.5,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "SorriSystems/vouchd",
+      "repo": "alwaystrueio/devx-bounties",
       "number": 12,
-      "title": "Bounty wallet handling and binary update integrity gaps",
-      "url": "https://github.com/SorriSystems/vouchd/issues/12",
+      "title": "[Bounty] Add a runnable Mocktail example for validators that read reference inputs - Vodka",
+      "url": "https://github.com/alwaystrueio/devx-bounties/issues/12",
       "reward_usd": 0.0,
-      "age_hours": 0.5,
+      "age_hours": 0.0,
+      "repo_idle_days": 1,
+      "comments": 0
+    },
+    {
+      "repo": "moemyintshein/skills-publish-docker-images",
+      "number": 1,
+      "title": "Exercise: Publish Docker Packages",
+      "url": "https://github.com/moemyintshein/skills-publish-docker-images/issues/1",
+      "reward_usd": 0.0,
+      "age_hours": 0.1,
+      "repo_idle_days": 0,
+      "comments": 2
+    },
+    {
+      "repo": "NoFxAiOS/nofx",
+      "number": 1587,
+      "title": "[BOUNTY PROPOSAL] Check relative Markdown links in the contributor guides before merge",
+      "url": "https://github.com/NoFxAiOS/nofx/issues/1587",
+      "reward_usd": 0.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bad-antics/lateralus-lang",
+      "number": 2326,
+      "title": "[bounty] Python mat_solve uses a column of A instead of b for a 2\u00d73 input",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/2326",
+      "reward_usd": 0.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "vleejr-lgtm/d2-roll-check",
+      "number": 137,
+      "title": "Roadmap proposal: PvE / PvP suitability labels and recommendations for all gear",
+      "url": "https://github.com/vleejr-lgtm/d2-roll-check/issues/137",
+      "reward_usd": 0.0,
+      "age_hours": 0.7,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
       "repo": "SorriSystems/vouchd",
-      "number": 11,
-      "title": "Deleting or editing the session trace makes the Stop hook allow",
-      "url": "https://github.com/SorriSystems/vouchd/issues/11",
+      "number": 145,
+      "title": "[P2][plugin] Every built-in receipt consumer ignores diskChecked:false, so a partial verdict passes the PR headline, export exit code, and bundle verify as fully proved",
+      "url": "https://github.com/SorriSystems/vouchd/issues/145",
       "reward_usd": 0.0,
-      "age_hours": 0.5,
+      "age_hours": 0.8,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
       "repo": "SorriSystems/vouchd",
-      "number": 10,
-      "title": "Credential in taskTitle is published verbatim while zero-secrets proves clean",
-      "url": "https://github.com/SorriSystems/vouchd/issues/10",
+      "number": 144,
+      "title": "[P2][plugin] Negations never remove ignoredPrefixes: a file the user explicitly un-ignores stays invisible to disk reconciliation",
+      "url": "https://github.com/SorriSystems/vouchd/issues/144",
       "reward_usd": 0.0,
-      "age_hours": 0.5,
+      "age_hours": 0.8,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
       "repo": "SorriSystems/vouchd",
-      "number": 9,
-      "title": "Parser strictness stops at the top level, and serve framing can desync responses",
-      "url": "https://github.com/SorriSystems/vouchd/issues/9",
+      "number": 143,
+      "title": "[P1][plugin] node --test detection ignores flag position: node app.mjs --test and node --check app.mjs --test record passed:1 with zero tests run",
+      "url": "https://github.com/SorriSystems/vouchd/issues/143",
       "reward_usd": 0.0,
-      "age_hours": 0.5,
+      "age_hours": 0.8,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
       "repo": "SorriSystems/vouchd",
-      "number": 8,
-      "title": "Clean-build freshness misses non-canonical build-input edits",
-      "url": "https://github.com/SorriSystems/vouchd/issues/8",
+      "number": 142,
+      "title": "[P2][cli] Every CLI silently no-ops with exit 0 when launched through a symlinked plugin path, including export-receipt --verify accepting a bogus bundle",
+      "url": "https://github.com/SorriSystems/vouchd/issues/142",
       "reward_usd": 0.0,
-      "age_hours": 0.6,
+      "age_hours": 0.8,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
       "repo": "SorriSystems/vouchd",
-      "number": 7,
-      "title": "`minTestsPassed` inflates by renaming the same suite",
-      "url": "https://github.com/SorriSystems/vouchd/issues/7",
+      "number": 141,
+      "title": "[P1][plugin] Pre-existing symlink to outside the workspace is blind in the snapshot: shell edit through it changes an outside file and still proves PROVED_COMPLIANT with allowedDir=src",
+      "url": "https://github.com/SorriSystems/vouchd/issues/141",
       "reward_usd": 0.0,
-      "age_hours": 0.6,
+      "age_hours": 0.8,
       "repo_idle_days": 0,
       "comments": 0
+    },
+    {
+      "repo": "vleejr-lgtm/d2-roll-check",
+      "number": 136,
+      "title": "Roadmap proposal: Dedicated Bounties page \u2014 discover, acquire and claim bounties",
+      "url": "https://github.com/vleejr-lgtm/d2-roll-check/issues/136",
+      "reward_usd": 0.0,
+      "age_hours": 0.9,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Invoice-Liquidity-Network/ILN-Smart-Contract",
+      "number": 1410,
+      "title": "[Security] Private channel request \u2014 cezo484",
+      "url": "https://github.com/Invoice-Liquidity-Network/ILN-Smart-Contract/issues/1410",
+      "reward_usd": 0.0,
+      "age_hours": 1.0,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "MinervaQuantum/minerva",
+      "number": 111,
+      "title": "Bug bounty: private advisory form blocked, request trusted reporter access",
+      "url": "https://github.com/MinervaQuantum/minerva/issues/111",
+      "reward_usd": 0.0,
+      "age_hours": 1.2,
+      "repo_idle_days": 10,
+      "comments": 0
+    },
+    {
+      "repo": "ktsu-dev/CounterStrikeProgression",
+      "number": 114,
+      "title": "Bounty holder's team kill announces \"The bounty is up to N XP!\" to the server again, with no new kill and no higher bounty",
+      "url": "https://github.com/ktsu-dev/CounterStrikeProgression/issues/114",
+      "reward_usd": 0.0,
+      "age_hours": 1.2,
+      "repo_idle_days": 0,
+      "comments": 1
+    },
+    {
+      "repo": "Limit-Theory-Redux/ltheory",
+      "number": 980,
+      "title": "Docked screens: the Factions screen as in the docked world mock",
+      "url": "https://github.com/Limit-Theory-Redux/ltheory/issues/980",
+      "reward_usd": 0.0,
+      "age_hours": 1.2,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bazelbuild/bazel-central-registry",
+      "number": 12450,
+      "title": "wanted: [open-telemetry/opentelemetry-proto@1.12.0]",
+      "url": "https://github.com/bazelbuild/bazel-central-registry/issues/12450",
+      "reward_usd": 0.0,
+      "age_hours": 1.3,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Asutosh1998/skills-publish-docker-images",
+      "number": 1,
+      "title": "Exercise: Publish Docker Packages",
+      "url": "https://github.com/Asutosh1998/skills-publish-docker-images/issues/1",
+      "reward_usd": 0.0,
+      "age_hours": 2.0,
+      "repo_idle_days": 0,
+      "comments": 2
+    },
+    {
+      "repo": "miyataken999/MyHome",
+      "number": 93,
+      "title": "AI Terminal Response: question: \u682a\u5f0f\u4f1a\u793eDMM\u30d3\u30b8\u30cd\u30b9AI\u306e\u751f\u6210AI\u7814\u4fee\u958b\u767a\u306e\u6c42\u4eba\u3002\u4ed6\u306b\u6c42\u4eba29\u4ef6\uff08c",
+      "url": "https://github.com/miyataken999/MyHome/issues/93",
+      "reward_usd": 0.0,
+      "age_hours": 2.9,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "jkorkeila/skills-publish-docker-images-xx",
+      "number": 1,
+      "title": "Exercise: Publish Docker Packages",
+      "url": "https://github.com/jkorkeila/skills-publish-docker-images-xx/issues/1",
+      "reward_usd": 0.0,
+      "age_hours": 4.1,
+      "repo_idle_days": 0,
+      "comments": 2
     },
     {
       "repo": "Bas-de-G/stock_rsi_screener",
@@ -318,7 +268,7 @@
       "title": "\ud83d\udc8e WHR deep value on the 1 week chart \u2014 84% below fair value",
       "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1551",
       "reward_usd": 0.0,
-      "age_hours": 3.2,
+      "age_hours": 10.5,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -328,7 +278,7 @@
       "title": "\ud83d\udc8e BA deep value on the 1 week chart \u2014 58% below fair value",
       "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1545",
       "reward_usd": 0.0,
-      "age_hours": 7.0,
+      "age_hours": 14.3,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -338,7 +288,7 @@
       "title": "\ud83d\udc8e FIS deep value on the 1 week chart \u2014 154% below fair value",
       "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1544",
       "reward_usd": 0.0,
-      "age_hours": 7.0,
+      "age_hours": 14.3,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -348,7 +298,7 @@
       "title": "\ud83d\udc8e SOUN deep value on the 1 day chart \u2014 157% below fair value",
       "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1539",
       "reward_usd": 0.0,
-      "age_hours": 7.0,
+      "age_hours": 14.3,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -358,7 +308,7 @@
       "title": "\ud83d\udc8e BA deep value on the 1 day chart \u2014 58% below fair value",
       "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1538",
       "reward_usd": 0.0,
-      "age_hours": 7.0,
+      "age_hours": 14.3,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -368,7 +318,7 @@
       "title": "\ud83d\udc8e PONY deep value on the 4 hours chart \u2014 169% below fair value",
       "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1536",
       "reward_usd": 0.0,
-      "age_hours": 7.0,
+      "age_hours": 14.3,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -378,7 +328,7 @@
       "title": "\ud83d\udc8e `Contained Tabs` Component Creation",
       "url": "https://github.com/Orange-OpenSource/ouds-documentation/issues/269",
       "reward_usd": 0.0,
-      "age_hours": 9.3,
+      "age_hours": 16.7,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -388,9 +338,9 @@
       "title": "[P1] Runes de transmutation \u2014 consommables de minage et futur atelier runique",
       "url": "https://github.com/ReC82/Dig/issues/144",
       "reward_usd": 0.0,
-      "age_hours": 10.3,
+      "age_hours": 17.7,
       "repo_idle_days": 0,
-      "comments": 7
+      "comments": 8
     },
     {
       "repo": "Bas-de-G/stock_rsi_screener",
@@ -398,7 +348,7 @@
       "title": "\ud83d\udc8e UPST deep value on the 1 week chart \u2014 96% below fair value",
       "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1527",
       "reward_usd": 0.0,
-      "age_hours": 12.0,
+      "age_hours": 19.4,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -408,7 +358,7 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/ifuertesalonso/skills-publish-docker-imagesv2/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 13.8,
+      "age_hours": 21.1,
       "repo_idle_days": 0,
       "comments": 2
     },
@@ -418,7 +368,7 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/marttihauki/skills-publish-docker-images/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 13.8,
+      "age_hours": 21.2,
       "repo_idle_days": 0,
       "comments": 2
     },
@@ -428,7 +378,7 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/likair/skills-publish-docker-images/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 13.8,
+      "age_hours": 21.2,
       "repo_idle_days": 0,
       "comments": 2
     },
@@ -438,7 +388,7 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/aluomi/skills-publish-docker-images-17Dec/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 13.9,
+      "age_hours": 21.2,
       "repo_idle_days": 0,
       "comments": 2
     },
@@ -448,7 +398,7 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/voyadavos/skills-publish-docker-images/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 14.0,
+      "age_hours": 21.3,
       "repo_idle_days": 0,
       "comments": 8
     },
@@ -458,7 +408,7 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/ifuertesalonso/skills-publish-docker-images/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 14.0,
+      "age_hours": 21.4,
       "repo_idle_days": 0,
       "comments": 2
     },
@@ -468,7 +418,7 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/MarioLopez-Gasco/skills-publish-docker-images/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 14.0,
+      "age_hours": 21.4,
       "repo_idle_days": 0,
       "comments": 2
     },
@@ -478,7 +428,7 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/Tominaattori/skills-publish-docker-images/issues/2",
       "reward_usd": 0.0,
-      "age_hours": 14.0,
+      "age_hours": 21.4,
       "repo_idle_days": 0,
       "comments": 5
     },
@@ -488,7 +438,7 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/lokko666/skills-publish-docker-images/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 14.1,
+      "age_hours": 21.4,
       "repo_idle_days": 0,
       "comments": 5
     },
@@ -498,7 +448,7 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/mmuthu02/skills-publish-docker-images/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 14.1,
+      "age_hours": 21.4,
       "repo_idle_days": 0,
       "comments": 11
     },
@@ -508,7 +458,7 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/mkob418/gh-200-skills-publish-docker-images-exercise/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 14.1,
+      "age_hours": 21.4,
       "repo_idle_days": 0,
       "comments": 11
     },
@@ -518,39 +468,9 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/nikotakk/skills-publish-docker-images/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 14.1,
+      "age_hours": 21.5,
       "repo_idle_days": 0,
       "comments": 11
-    },
-    {
-      "repo": "boog1ebug/skills-publish-docker-images",
-      "number": 1,
-      "title": "Exercise: Publish Docker Packages",
-      "url": "https://github.com/boog1ebug/skills-publish-docker-images/issues/1",
-      "reward_usd": 0.0,
-      "age_hours": 14.5,
-      "repo_idle_days": 0,
-      "comments": 5
-    },
-    {
-      "repo": "Bas-de-G/stock_rsi_screener",
-      "number": 1519,
-      "title": "\ud83d\udc8e ADYEN deep value on the 4 hours chart \u2014 79% below fair value",
-      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1519",
-      "reward_usd": 0.0,
-      "age_hours": 16.5,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "gabrielebriviotn-wq/negozio-sprint-vetrina",
-      "number": 1,
-      "title": "\u2b50 Ti interessa? Negozio Sprint a 6,79 \u20ac",
-      "url": "https://github.com/gabrielebriviotn-wq/negozio-sprint-vetrina/issues/1",
-      "reward_usd": 0.0,
-      "age_hours": 17.0,
-      "repo_idle_days": 0,
-      "comments": 0
     }
   ]
 }
