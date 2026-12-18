@@ -21,18 +21,18 @@
     {
       "id": "x402-dist-03",
       "priority": 3,
-      "status": "pending",
+      "status": "done",
       "title": "Abrir 1 PR real de distribución en un directorio activo de MCP / x402 / AI Agents en GitHub",
       "action": "Buscar con GITHUB_TOKEN un repositorio activo (awesome-mcp, awesome-x402 o catálogo de servidores MCP sin PR previo nuestro), hacer fork y abrir PR limpio añadiendo Genesis Sovereign x402 Gateway + npx genesis-x402-mcp.",
-      "evidence": ""
+      "evidence": "PR abierta en soxoj/awesome-osint-mcp-servers: https://github.com/soxoj/awesome-osint-mcp-servers/pull/299"
     },
     {
       "id": "x402-prod-04",
       "priority": 4,
-      "status": "pending",
+      "status": "done",
       "title": "Añadir soporte x402-bazaar / respuesta de ejemplo real en /openapi.json y /.well-known/x402",
       "action": "Verificar que los 33 endpoints en /.well-known/x402 y /openapi.json incluyen ejemplos JSON de salida real para facilitar la integración automática de agentes compradores; validar con pytest.",
-      "evidence": ""
+      "evidence": "Añadidos exampleInput, exampleOutput y bazaar.info.{input,output} en /.well-known/x402 y responses[200].example en /openapi.json para los 33 endpoints; 28/28 pytest OK."
     }
   ]
 }

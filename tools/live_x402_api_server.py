@@ -2944,10 +2944,127 @@ function activatePack() {{
             ],
         }
 
+    _EXPLICIT_BAZAAR_EXAMPLES: Dict[str, Dict[str, Any]] = {
+        "/api/v1/x402/ping": {
+            "input": {"ping": "ok"},
+            "output": {"pong": True, "protocol": "RFC-x402 v2", "network": "eip155:8453", "echo": {"ping": "ok"}, "server_time": "2026-12-18T10:00:00Z"},
+        },
+        "/api/v1/agent/safe-fetch": {
+            "input": {"url": "https://example.com"},
+            "output": {"url": "https://example.com", "safe": True, "status_code": 200, "title": "Example Domain", "content": "Example Domain...", "injection_risk": "low"},
+        },
+        "/api/v1/market/token-verdict": {
+            "input": {"token": "ETH"},
+            "output": {"token": "ETH", "verdict": "SAFE", "risk_score": 8, "price_usd": 3420.5, "liquidity_usd": 125000000, "flags": []},
+        },
+        "/api/v1/credits/purchase": {
+            "input": {"plan": "x402_micro_100"},
+            "output": {"ok": True, "plan": "x402_micro_100", "credits_remaining": 100, "api_key": "gen_live_example_key", "header": "X-Genesis-Key"},
+        },
+        "/api/v1/shield/threat": {
+            "input": {"address": "0x8366bCe3a2D379De7656D7A67015789FaF999f20", "chain": "base"},
+            "output": {"address": "0x8366bCe3a2D379De7656D7A67015789FaF999f20", "threat_level": "LOW", "risk_score": 5, "flags": []},
+        },
+        "/api/v1/base/tx-preflight": {
+            "input": {"to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "data": "0x"},
+            "output": {"safe": True, "risk_score": 0, "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "gas_estimate": 21000, "warnings": []},
+        },
+    }
+
+    _FIELD_DEFAULTS: Dict[str, Any] = {
+        "url": "https://example.com",
+        "target_url": "https://example.com/webhook",
+        "address": "0x8366bCe3a2D379De7656D7A67015789FaF999f20",
+        "addresses": "0x8366bCe3a2D379De7656D7A67015789FaF999f20",
+        "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "data": "0x",
+        "chain": "base",
+        "token": "USDC",
+        "sell_token": "USDC",
+        "buy_token": "ETH",
+        "amount": "100",
+        "query": "x402 base agents",
+        "domain": "stripe.com",
+        "repo": "coinbase/x402",
+        "symbol": "BTC",
+        "text": "Hello world",
+        "content": "Sample agent payload",
+        "diff": "diff --git a/app.py b/app.py\n+print('ok')",
+        "payload": "{\"event\":\"audit\"}",
+        "ping": "ok",
+        "plan": "x402_micro_100",
+        "limit": 5,
+        "max_chars": 4000,
+        "max_results": 3,
+        "max_markets": 10,
+    }
+
+    def _bazaar_examples(ep_path: str, ep_meta: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+        if ep_path in _EXPLICIT_BAZAAR_EXAMPLES:
+            ex = _EXPLICIT_BAZAAR_EXAMPLES[ep_path]
+            return ex["input"], ex["output"]
+        props = (ep_meta.get("schema") or {}).get("properties") or {}
+        ex_in: Dict[str, Any] = {}
+        for k, v in props.items():
+            if k in _FIELD_DEFAULTS:
+                ex_in[k] = _FIELD_DEFAULTS[k]
+            elif "default" in v:
+                ex_in[k] = v["default"]
+            elif v.get("type") == "integer":
+                ex_in[k] = 5
+            elif v.get("type") == "number":
+                ex_in[k] = 1.0
+            elif v.get("type") == "boolean":
+                ex_in[k] = True
+            elif v.get("type") == "array":
+                ex_in[k] = []
+            else:
+                ex_in[k] = "sample"
+        desc = ep_meta.get("description", "")
+        ex_out: Dict[str, Any] = {"ok": True, "endpoint": ep_path}
+        m = re.search(r"->\s*\{([^}]+)\}\s*out", desc)
+        if m:
+            for raw_f in m.group(1).split(","):
+                f = raw_f.strip().rstrip("?").strip()
+                if not f:
+                    continue
+                if f.endswith("[]"):
+                    ex_out[f[:-2]] = []
+                elif "score" in f or "count" in f or "age" in f:
+                    ex_out[f] = 10
+                elif f in ("safe", "ok", "verified", "valid"):
+                    ex_out[f] = True
+                else:
+                    ex_out[f] = "ok"
+        return ex_in, ex_out
+
     @app.get("/.well-known/x402")
     @app.get("/.well-known/x402.json")
     @app.get("/.well-known/x402-payment.json")
     def well_known_x402():
+        resources = []
+        for path, cost in server_instance.ENDPOINT_PRICING.items():
+            meta = endpoint_specs.get(path) or {}
+            ex_in, ex_out = _bazaar_examples(path, meta)
+            resources.append({
+                "path": path,
+                "url": f"https://genesis-x402-gateway.onrender.com{path}",
+                "method": "GET",
+                "methods": ["GET", "POST"],
+                "priceUsdc": cost,
+                "amountUnits": str(int(round(cost * 1_000_000))),
+                "description": meta.get("summary", ""),
+                "inputSchema": meta.get("schema", {}),
+                "exampleInput": ex_in,
+                "exampleOutput": ex_out,
+                "bazaar": {
+                    "discoverable": True,
+                    "info": {
+                        "input": ex_in,
+                        "output": ex_out,
+                    },
+                },
+            })
         return {
             "x402Version": 2,
             "network": "eip155:8453",
@@ -2972,19 +3089,7 @@ function activatePack() {{
                     "facilitator": "https://facilitator.pursekeeper.dev",
                 },
             ],
-            "resources": [
-                {
-                    "path": path,
-                    "url": f"https://genesis-x402-gateway.onrender.com{path}",
-                    "method": "GET",
-                    "methods": ["GET", "POST"],
-                    "priceUsdc": cost,
-                    "amountUnits": str(int(round(cost * 1_000_000))),
-                    "description": (endpoint_specs.get(path) or {}).get("summary", ""),
-                    "bazaar": {"discoverable": True},
-                }
-                for path, cost in server_instance.ENDPOINT_PRICING.items()
-            ],
+            "resources": resources,
         }
 
     @app.get("/health")
@@ -3775,6 +3880,13 @@ function activatePack() {{
     for path, meta in endpoint_specs.items():
         handler = _make_paid_handler(path)
         slug = path.strip("/").replace("/", "_").replace("-", "_")
+        _, ex_out = _bazaar_examples(path, meta)
+        ep_responses = {
+            200: {
+                "description": "Successful x402 JSON response",
+                "content": {"application/json": {"example": ex_out}},
+            }
+        }
         app.add_api_route(
             path,
             handler,
@@ -3782,6 +3894,7 @@ function activatePack() {{
             operation_id=f"post_{slug}",
             summary=meta["summary"],
             description=meta["description"],
+            responses=ep_responses,
         )
         app.add_api_route(
             path,
@@ -3790,6 +3903,7 @@ function activatePack() {{
             operation_id=f"get_{slug}",
             summary=meta["summary"],
             description=meta["description"],
+            responses=ep_responses,
         )
 
     ping_alias = _make_paid_handler("/api/v1/x402/ping")

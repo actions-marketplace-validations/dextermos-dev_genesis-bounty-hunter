@@ -1582,6 +1582,30 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             self.assertEqual(dy["status"], 200)
             self.assertEqual(dy["data"]["top_pools"][0]["project"], "aave-v3")
 
+    def test_28_bazaar_examples_in_well_known_and_openapi(self):
+        from fastapi.testclient import TestClient
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+
+        wk = client.get("/.well-known/x402").json()
+        resources = wk["resources"]
+        self.assertGreaterEqual(len(resources), 33)
+        for res in resources:
+            self.assertIn("exampleInput", res)
+            self.assertIn("exampleOutput", res)
+            self.assertTrue(isinstance(res["exampleOutput"], dict) and len(res["exampleOutput"]) > 0)
+            self.assertIn("info", res["bazaar"])
+            self.assertIn("output", res["bazaar"]["info"])
+
+        oa = client.get("/openapi.json").json()
+        paths = oa["paths"]
+        for r in resources:
+            p = r["path"]
+            self.assertIn(p, paths)
+            ex = paths[p]["post"]["responses"]["200"]["content"]["application/json"]["example"]
+            self.assertTrue(isinstance(ex, dict) and len(ex) > 0)
+
 
 if __name__ == "__main__":
     unittest.main()
