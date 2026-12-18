@@ -42,7 +42,10 @@ from products.webacy_integration.webacy_agent_shield import WebacyAgentShield
 
 class LiveX402MicroServiceServer:
     """
-    Gateway M2M RFC-x402 v2 calibrado a precios reales de mercado ($0.005 - $0.02 USDC en Base L2):
+    Gateway M2M RFC-x402 v2 calibrado a precios reales de mercado ($0.005 - $0.02 USDC en Base L2).
+
+    Uso de endpoints (get-query): Todos los endpoints soportan consultas via query params.
+    Ejemplo: GET /api/v1/agent/safe-fetch?url=https://example.com
     - /api/v1/market/funding-board   -> $0.008 USDC (Hyperliquid 235+ perps funding/OI/spreads)
     - /api/v1/market/signals-15m     -> $0.010 USDC (Señales 15m validadas 365d en NEAR/SUI/XRP)
     - /api/v1/market/early-protocols -> $0.005 USDC (Protocolos recién listados en DeFiLlama sin leverage)
@@ -2941,10 +2944,127 @@ function activatePack() {{
             ],
         }
 
+    _EXPLICIT_BAZAAR_EXAMPLES: Dict[str, Dict[str, Any]] = {
+        "/api/v1/x402/ping": {
+            "input": {"ping": "ok"},
+            "output": {"pong": True, "protocol": "RFC-x402 v2", "network": "eip155:8453", "echo": {"ping": "ok"}, "server_time": "2026-12-18T10:00:00Z"},
+        },
+        "/api/v1/agent/safe-fetch": {
+            "input": {"url": "https://example.com"},
+            "output": {"url": "https://example.com", "safe": True, "status_code": 200, "title": "Example Domain", "content": "Example Domain...", "injection_risk": "low"},
+        },
+        "/api/v1/market/token-verdict": {
+            "input": {"token": "ETH"},
+            "output": {"token": "ETH", "verdict": "SAFE", "risk_score": 8, "price_usd": 3420.5, "liquidity_usd": 125000000, "flags": []},
+        },
+        "/api/v1/credits/purchase": {
+            "input": {"plan": "x402_micro_100"},
+            "output": {"ok": True, "plan": "x402_micro_100", "credits_remaining": 100, "api_key": "gen_live_example_key", "header": "X-Genesis-Key"},
+        },
+        "/api/v1/shield/threat": {
+            "input": {"address": "0x8366bCe3a2D379De7656D7A67015789FaF999f20", "chain": "base"},
+            "output": {"address": "0x8366bCe3a2D379De7656D7A67015789FaF999f20", "threat_level": "LOW", "risk_score": 5, "flags": []},
+        },
+        "/api/v1/base/tx-preflight": {
+            "input": {"to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "data": "0x"},
+            "output": {"safe": True, "risk_score": 0, "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "gas_estimate": 21000, "warnings": []},
+        },
+    }
+
+    _FIELD_DEFAULTS: Dict[str, Any] = {
+        "url": "https://example.com",
+        "target_url": "https://example.com/webhook",
+        "address": "0x8366bCe3a2D379De7656D7A67015789FaF999f20",
+        "addresses": "0x8366bCe3a2D379De7656D7A67015789FaF999f20",
+        "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "data": "0x",
+        "chain": "base",
+        "token": "USDC",
+        "sell_token": "USDC",
+        "buy_token": "ETH",
+        "amount": "100",
+        "query": "x402 base agents",
+        "domain": "stripe.com",
+        "repo": "coinbase/x402",
+        "symbol": "BTC",
+        "text": "Hello world",
+        "content": "Sample agent payload",
+        "diff": "diff --git a/app.py b/app.py\n+print('ok')",
+        "payload": "{\"event\":\"audit\"}",
+        "ping": "ok",
+        "plan": "x402_micro_100",
+        "limit": 5,
+        "max_chars": 4000,
+        "max_results": 3,
+        "max_markets": 10,
+    }
+
+    def _bazaar_examples(ep_path: str, ep_meta: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+        if ep_path in _EXPLICIT_BAZAAR_EXAMPLES:
+            ex = _EXPLICIT_BAZAAR_EXAMPLES[ep_path]
+            return ex["input"], ex["output"]
+        props = (ep_meta.get("schema") or {}).get("properties") or {}
+        ex_in: Dict[str, Any] = {}
+        for k, v in props.items():
+            if k in _FIELD_DEFAULTS:
+                ex_in[k] = _FIELD_DEFAULTS[k]
+            elif "default" in v:
+                ex_in[k] = v["default"]
+            elif v.get("type") == "integer":
+                ex_in[k] = 5
+            elif v.get("type") == "number":
+                ex_in[k] = 1.0
+            elif v.get("type") == "boolean":
+                ex_in[k] = True
+            elif v.get("type") == "array":
+                ex_in[k] = []
+            else:
+                ex_in[k] = "sample"
+        desc = ep_meta.get("description", "")
+        ex_out: Dict[str, Any] = {"ok": True, "endpoint": ep_path}
+        m = re.search(r"->\s*\{([^}]+)\}\s*out", desc)
+        if m:
+            for raw_f in m.group(1).split(","):
+                f = raw_f.strip().rstrip("?").strip()
+                if not f:
+                    continue
+                if f.endswith("[]"):
+                    ex_out[f[:-2]] = []
+                elif "score" in f or "count" in f or "age" in f:
+                    ex_out[f] = 10
+                elif f in ("safe", "ok", "verified", "valid"):
+                    ex_out[f] = True
+                else:
+                    ex_out[f] = "ok"
+        return ex_in, ex_out
+
     @app.get("/.well-known/x402")
     @app.get("/.well-known/x402.json")
     @app.get("/.well-known/x402-payment.json")
     def well_known_x402():
+        resources = []
+        for path, cost in server_instance.ENDPOINT_PRICING.items():
+            meta = endpoint_specs.get(path) or {}
+            ex_in, ex_out = _bazaar_examples(path, meta)
+            resources.append({
+                "path": path,
+                "url": f"https://genesis-x402-gateway.onrender.com{path}",
+                "method": "GET",
+                "methods": ["GET", "POST"],
+                "priceUsdc": cost,
+                "amountUnits": str(int(round(cost * 1_000_000))),
+                "description": meta.get("summary", ""),
+                "inputSchema": meta.get("schema", {}),
+                "exampleInput": ex_in,
+                "exampleOutput": ex_out,
+                "bazaar": {
+                    "discoverable": True,
+                    "info": {
+                        "input": ex_in,
+                        "output": ex_out,
+                    },
+                },
+            })
         return {
             "x402Version": 2,
             "network": "eip155:8453",
@@ -2969,19 +3089,7 @@ function activatePack() {{
                     "facilitator": "https://facilitator.pursekeeper.dev",
                 },
             ],
-            "resources": [
-                {
-                    "path": path,
-                    "url": f"https://genesis-x402-gateway.onrender.com{path}",
-                    "method": "GET",
-                    "methods": ["GET", "POST"],
-                    "priceUsdc": cost,
-                    "amountUnits": str(int(round(cost * 1_000_000))),
-                    "description": (endpoint_specs.get(path) or {}).get("summary", ""),
-                    "bazaar": {"discoverable": True},
-                }
-                for path, cost in server_instance.ENDPOINT_PRICING.items()
-            ],
+            "resources": resources,
         }
 
     @app.get("/health")
@@ -3020,6 +3128,8 @@ function activatePack() {{
             "- Try via AgentCash: `npx agentcash fetch https://genesis-x402-gateway.onrender.com/api/v1/x402/ping --method POST -p x402`",
             "- Free trial (1 call/day on select standard endpoints; 0 on premium endpoints): append `?trial=1` or call MCP tool `free_try_endpoint`.",
             "- Zero-charge guarantee: failed/5xx upstream calls are never billed.",
+            "- Hero Endpoints: `/api/v1/agent/safe-fetch?url=...` ($0.005), `/api/v1/market/token-verdict?token=...` ($0.015), `/api/v1/credits/purchase` ($0.25 = 100 calls).",
+            "- 3-Line Quickstart: `curl -s \"https://genesis-x402-edge.dextermos-485.workers.dev/api/v1/agent/safe-fetch?url=https://example.com&trial=1\"`",
             "- One-line Claude Code / Cursor install: `claude mcp add genesis-x402 -- npx -y genesis-x402-mcp`",
             "- One-line PaidMCP (auto-pay x402 wallet): `claude mcp add genesis-x402-paid -- npx -y paidmcp-client run https://genesis-x402-gateway.onrender.com/mcp`",
             "- Agent Skill (Claude/Cursor/OpenClaw): https://genesis-x402-gateway.onrender.com/.well-known/skill.md",
@@ -3358,11 +3468,12 @@ function activatePack() {{
             "/api/v1/agent/extract-structured",
             "/api/v1/base/tx-preflight",
             "/api/v1/x402/ping",
+            "/api/v1/credits/purchase",
         }
         paid_tools = [
             {
                 "name": ep.strip("/").replace("/", "_").replace("-", "_"),
-                "description": f"${meta['price']} USDC (Base/Solana/Nano): {meta['description']}",
+                "description": f"${meta['price']} USDC (x402 v2 / X-Genesis-Key / 1 free/day via free_try_endpoint): {meta['description']}",
                 "inputSchema": meta["schema"],
                 "annotations": {
                     "title": meta["summary"],
@@ -3415,13 +3526,13 @@ function activatePack() {{
                         {
                             "uri": "genesis://catalog/x402",
                             "name": "Genesis x402 Endpoint Catalog & Pricing",
-                            "description": "Live catalog of 32 RFC-x402 M2M endpoints on Base L2 USDC, Solana USDC, and Nano XNO.",
+                            "description": "Live catalog of 33 RFC-x402 M2M endpoints on Base L2 USDC, Solana USDC, and Nano XNO.",
                             "mimeType": "application/json",
                         },
                         {
                             "uri": "genesis://pricing/packs",
-                            "name": "Genesis Team & Pro API Key Packs",
-                            "description": "Prepaid X-Genesis-Key credit packs ($29 Starter / $99 Pro) with 0.001-0.02 USDC per call.",
+                            "name": "Genesis Micro & Team API Key Packs",
+                            "description": "Prepaid X-Genesis-Key credit packs ($0.25 Micro 100 calls / $29 Starter / $99 Pro) via /api/v1/credits/purchase.",
                             "mimeType": "application/json",
                         },
                     ]
@@ -3440,6 +3551,7 @@ function activatePack() {{
             elif uri == "genesis://pricing/packs":
                 payload = {
                     "packs": [
+                        {"tier": "x402_micro_100", "price_usd": 0.25, "calls": 100, "endpoint": "/api/v1/credits/purchase"},
                         {"tier": "Starter", "price_usd": 29, "credits_usd": 35, "checkout": "/checkout/starter"},
                         {"tier": "Pro", "price_usd": 99, "credits_usd": 130, "checkout": "/checkout/pro"},
                     ],
@@ -3770,6 +3882,13 @@ function activatePack() {{
     for path, meta in endpoint_specs.items():
         handler = _make_paid_handler(path)
         slug = path.strip("/").replace("/", "_").replace("-", "_")
+        _, ex_out = _bazaar_examples(path, meta)
+        ep_responses = {
+            200: {
+                "description": "Successful x402 JSON response",
+                "content": {"application/json": {"example": ex_out}},
+            }
+        }
         app.add_api_route(
             path,
             handler,
@@ -3777,6 +3896,7 @@ function activatePack() {{
             operation_id=f"post_{slug}",
             summary=meta["summary"],
             description=meta["description"],
+            responses=ep_responses,
         )
         app.add_api_route(
             path,
@@ -3785,6 +3905,7 @@ function activatePack() {{
             operation_id=f"get_{slug}",
             summary=meta["summary"],
             description=meta["description"],
+            responses=ep_responses,
         )
 
     ping_alias = _make_paid_handler("/api/v1/x402/ping")

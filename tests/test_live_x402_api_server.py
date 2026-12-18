@@ -166,7 +166,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         mcp_list = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         self.assertEqual(mcp_list.status_code, 200)
         tools = mcp_list.json()["result"]["tools"]
-        self.assertEqual(len(tools), 18)
+        self.assertEqual(len(tools), 19)
         self.assertTrue(all("annotations" in t and "readOnlyHint" in t["annotations"] for t in tools))
 
         mcp_call = client.post(
@@ -194,7 +194,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         mcp_discover = client.post("/mcp", json={"jsonrpc": "2.0", "id": 5, "method": "server/discover"})
         self.assertEqual(mcp_discover.status_code, 200)
-        self.assertEqual(len(mcp_discover.json()["result"]["tools"]), 18)
+        self.assertEqual(len(mcp_discover.json()["result"]["tools"]), 19)
         self.assertEqual(mcp_discover.json()["result"]["x402"]["network"], "eip155:8453")
 
         stats = client.get("/stats")
@@ -1581,6 +1581,30 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             dy = self.server.handle_request("/api/v1/market/defi-yield", {"chain": "base", "token": "USDC"}, allow_free_trial=True)
             self.assertEqual(dy["status"], 200)
             self.assertEqual(dy["data"]["top_pools"][0]["project"], "aave-v3")
+
+    def test_28_bazaar_examples_in_well_known_and_openapi(self):
+        from fastapi.testclient import TestClient
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+
+        wk = client.get("/.well-known/x402").json()
+        resources = wk["resources"]
+        self.assertGreaterEqual(len(resources), 33)
+        for res in resources:
+            self.assertIn("exampleInput", res)
+            self.assertIn("exampleOutput", res)
+            self.assertTrue(isinstance(res["exampleOutput"], dict) and len(res["exampleOutput"]) > 0)
+            self.assertIn("info", res["bazaar"])
+            self.assertIn("output", res["bazaar"]["info"])
+
+        oa = client.get("/openapi.json").json()
+        paths = oa["paths"]
+        for r in resources:
+            p = r["path"]
+            self.assertIn(p, paths)
+            ex = paths[p]["post"]["responses"]["200"]["content"]["application/json"]["example"]
+            self.assertTrue(isinstance(ex, dict) and len(ex) > 0)
 
 
 if __name__ == "__main__":

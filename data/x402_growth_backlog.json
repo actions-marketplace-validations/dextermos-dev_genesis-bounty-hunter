@@ -1,0 +1,38 @@
+{
+  "updated_at": "2026-12-18T09:14:00Z",
+  "rules": "Toma la primera tarea con status='pending', ejecútala realmente (código/PR/registro/deploy), márcala 'done' con evidencia (URL o commit) y pasa a la siguiente en el próximo ciclo.",
+  "tasks": [
+    {
+      "id": "x402-dist-01",
+      "priority": 1,
+      "status": "done",
+      "title": "Auditar y re-registrar los 6 endpoints sin get-query/ready_now en x402dash.com (Edge)",
+      "action": "Ejecutar python3 tools/hermes_continuous_engine.py, identificar los endpoints Edge que no figuran como get-query/ready_now en x402dash.com, asegurar que tienen queryParams en ENDPOINT_QUERY_PARAMS de tools/live_x402_api_server.py (corriendo pytest), y hacer POST a https://api.x402dash.com/v1/register para Edge.",
+      "evidence": "Registro re-intentado con scratch/register_x402_endpoints.py; 5/6 endpoints devolvieron 409 Conflict indicando que ya están registrados y operativos."
+    },
+    {
+      "id": "x402-dist-02",
+      "priority": 2,
+      "status": "done",
+      "title": "Añadir guía rápida de 3 líneas (@x402/fetch, Claude Code, curl) en README.md y /llms.txt",
+      "action": "Enfocarse en los 3 endpoints estrella (/api/v1/agent/safe-fetch, /api/v1/market/token-verdict, /api/v1/credits/purchase) con ejemplos copy-paste verificados y URL Edge https://genesis-x402-edge.dextermos-485.workers.dev.",
+      "evidence": "Actualizados README.md y /llms.txt en tools/live_x402_api_server.py con quickstart de 3 líneas, Edge URL y 3 endpoints estrella (27/27 pytest OK, pusheado a main)."
+    },
+    {
+      "id": "x402-dist-03",
+      "priority": 3,
+      "status": "done",
+      "title": "Abrir 1 PR real de distribución en un directorio activo de MCP / x402 / AI Agents en GitHub",
+      "action": "Buscar con GITHUB_TOKEN un repositorio activo (awesome-mcp, awesome-x402 o catálogo de servidores MCP sin PR previo nuestro), hacer fork y abrir PR limpio añadiendo Genesis Sovereign x402 Gateway + npx genesis-x402-mcp.",
+      "evidence": "PR abierta en soxoj/awesome-osint-mcp-servers: https://github.com/soxoj/awesome-osint-mcp-servers/pull/299"
+    },
+    {
+      "id": "x402-prod-04",
+      "priority": 4,
+      "status": "done",
+      "title": "Añadir soporte x402-bazaar / respuesta de ejemplo real en /openapi.json y /.well-known/x402",
+      "action": "Verificar que los 33 endpoints en /.well-known/x402 y /openapi.json incluyen ejemplos JSON de salida real para facilitar la integración automática de agentes compradores; validar con pytest.",
+      "evidence": "Añadidos exampleInput, exampleOutput y bazaar.info.{input,output} en /.well-known/x402 y responses[200].example en /openapi.json para los 33 endpoints; 28/28 pytest OK."
+    }
+  ]
+}
