@@ -3468,11 +3468,12 @@ function activatePack() {{
             "/api/v1/agent/extract-structured",
             "/api/v1/base/tx-preflight",
             "/api/v1/x402/ping",
+            "/api/v1/credits/purchase",
         }
         paid_tools = [
             {
                 "name": ep.strip("/").replace("/", "_").replace("-", "_"),
-                "description": f"${meta['price']} USDC (Base/Solana/Nano): {meta['description']}",
+                "description": f"${meta['price']} USDC (x402 v2 / X-Genesis-Key / 1 free/day via free_try_endpoint): {meta['description']}",
                 "inputSchema": meta["schema"],
                 "annotations": {
                     "title": meta["summary"],
@@ -3525,13 +3526,13 @@ function activatePack() {{
                         {
                             "uri": "genesis://catalog/x402",
                             "name": "Genesis x402 Endpoint Catalog & Pricing",
-                            "description": "Live catalog of 32 RFC-x402 M2M endpoints on Base L2 USDC, Solana USDC, and Nano XNO.",
+                            "description": "Live catalog of 33 RFC-x402 M2M endpoints on Base L2 USDC, Solana USDC, and Nano XNO.",
                             "mimeType": "application/json",
                         },
                         {
                             "uri": "genesis://pricing/packs",
-                            "name": "Genesis Team & Pro API Key Packs",
-                            "description": "Prepaid X-Genesis-Key credit packs ($29 Starter / $99 Pro) with 0.001-0.02 USDC per call.",
+                            "name": "Genesis Micro & Team API Key Packs",
+                            "description": "Prepaid X-Genesis-Key credit packs ($0.25 Micro 100 calls / $29 Starter / $99 Pro) via /api/v1/credits/purchase.",
                             "mimeType": "application/json",
                         },
                     ]
@@ -3550,6 +3551,7 @@ function activatePack() {{
             elif uri == "genesis://pricing/packs":
                 payload = {
                     "packs": [
+                        {"tier": "x402_micro_100", "price_usd": 0.25, "calls": 100, "endpoint": "/api/v1/credits/purchase"},
                         {"tier": "Starter", "price_usd": 29, "credits_usd": 35, "checkout": "/checkout/starter"},
                         {"tier": "Pro", "price_usd": 99, "credits_usd": 130, "checkout": "/checkout/pro"},
                     ],

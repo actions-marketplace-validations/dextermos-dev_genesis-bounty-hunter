@@ -166,7 +166,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         mcp_list = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         self.assertEqual(mcp_list.status_code, 200)
         tools = mcp_list.json()["result"]["tools"]
-        self.assertEqual(len(tools), 18)
+        self.assertEqual(len(tools), 19)
         self.assertTrue(all("annotations" in t and "readOnlyHint" in t["annotations"] for t in tools))
 
         mcp_call = client.post(
@@ -194,7 +194,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         mcp_discover = client.post("/mcp", json={"jsonrpc": "2.0", "id": 5, "method": "server/discover"})
         self.assertEqual(mcp_discover.status_code, 200)
-        self.assertEqual(len(mcp_discover.json()["result"]["tools"]), 18)
+        self.assertEqual(len(mcp_discover.json()["result"]["tools"]), 19)
         self.assertEqual(mcp_discover.json()["result"]["x402"]["network"], "eip155:8453")
 
         stats = client.get("/stats")
