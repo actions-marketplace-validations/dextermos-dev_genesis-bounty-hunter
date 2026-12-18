@@ -42,7 +42,10 @@ from products.webacy_integration.webacy_agent_shield import WebacyAgentShield
 
 class LiveX402MicroServiceServer:
     """
-    Gateway M2M RFC-x402 v2 calibrado a precios reales de mercado ($0.005 - $0.02 USDC en Base L2):
+    Gateway M2M RFC-x402 v2 calibrado a precios reales de mercado ($0.005 - $0.02 USDC en Base L2).
+
+    Uso de endpoints (get-query): Todos los endpoints soportan consultas via query params.
+    Ejemplo: GET /api/v1/agent/safe-fetch?url=https://example.com
     - /api/v1/market/funding-board   -> $0.008 USDC (Hyperliquid 235+ perps funding/OI/spreads)
     - /api/v1/market/signals-15m     -> $0.010 USDC (Señales 15m validadas 365d en NEAR/SUI/XRP)
     - /api/v1/market/early-protocols -> $0.005 USDC (Protocolos recién listados en DeFiLlama sin leverage)
@@ -3020,6 +3023,8 @@ function activatePack() {{
             "- Try via AgentCash: `npx agentcash fetch https://genesis-x402-gateway.onrender.com/api/v1/x402/ping --method POST -p x402`",
             "- Free trial (1 call/day on select standard endpoints; 0 on premium endpoints): append `?trial=1` or call MCP tool `free_try_endpoint`.",
             "- Zero-charge guarantee: failed/5xx upstream calls are never billed.",
+            "- Hero Endpoints: `/api/v1/agent/safe-fetch?url=...` ($0.005), `/api/v1/market/token-verdict?token=...` ($0.015), `/api/v1/credits/purchase` ($0.25 = 100 calls).",
+            "- 3-Line Quickstart: `curl -s \"https://genesis-x402-edge.dextermos-485.workers.dev/api/v1/agent/safe-fetch?url=https://example.com&trial=1\"`",
             "- One-line Claude Code / Cursor install: `claude mcp add genesis-x402 -- npx -y genesis-x402-mcp`",
             "- One-line PaidMCP (auto-pay x402 wallet): `claude mcp add genesis-x402-paid -- npx -y paidmcp-client run https://genesis-x402-gateway.onrender.com/mcp`",
             "- Agent Skill (Claude/Cursor/OpenClaw): https://genesis-x402-gateway.onrender.com/.well-known/skill.md",

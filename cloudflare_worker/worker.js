@@ -113,7 +113,7 @@ async function handleMcpDiscoveryEdge(request, url, ctx) {
   }
 
   const cache = caches.default;
-  const cacheKey = new Request(`${ORIGIN}/__mcp_edge_v1__/${encodeURIComponent(rpc.method)}`, {
+  const cacheKey = new Request(`${ORIGIN}/__mcp_edge_v2__/${encodeURIComponent(rpc.method)}`, {
     method: "GET",
   });
   const cached = await cache.match(cacheKey);
@@ -177,7 +177,7 @@ export default {
     const isJsonAccept = (request.headers.get("accept") || "").toLowerCase().includes("application/json");
     const cacheVariant = url.pathname === "/" && isJsonAccept ? "__json__" : "";
     const cacheKey = new Request(
-      `${ORIGIN}/__edge_cache_v3__${cacheVariant}${url.pathname}`,
+      `${ORIGIN}/__edge_cache_v4__${cacheVariant}${url.pathname}`,
       { method: "GET" }
     );
 

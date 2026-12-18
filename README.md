@@ -41,11 +41,28 @@ Or drop the reusable GitHub Action directly into `.github/workflows/pr-guard.yml
 
 ---
 
-## 🌐 Live RFC-x402 v2 Data & Security Gateway (Base L2 USDC + Nano XNO)
+## 🌐 Live RFC-x402 v2 Data & Security Gateway (Base L2 USDC + Solana USDC + Nano XNO)
 
-No account, no KYC — AI agents and CI pipelines get **8 free calls/day** (`?trial=1`) on `audit-pr` & `guard`, or pay per request in **USDC on Base (`eip155:8453`)** / **Nano (`nano:mainnet`)** / `X-Genesis-Key`.
+No account, no KYC — AI agents get **1 free call/day** (`?trial=1`) on select standard endpoints, or pay per request in **USDC on Base (`eip155:8453`)** / **Solana USDC SPL** / `X-Genesis-Key` (`$0.25 USDC` for 100 calls via `POST /api/v1/credits/purchase`). Failed/5xx upstream calls are never billed.
 
-- **Live Endpoint:** `https://genesis-x402-gateway.onrender.com`
+- **Low-Latency Cloudflare Edge (~70 ms):** `https://genesis-x402-edge.dextermos-485.workers.dev`
+- **Direct Origin Endpoint:** `https://genesis-x402-gateway.onrender.com`
+- **Top Endpoints:**
+  - `GET/POST /api/v1/agent/safe-fetch?url=https://example.com` ($0.005) — SSRF & prompt-injection firewall returning clean Markdown
+  - `GET/POST /api/v1/market/token-verdict?token=BRETT` ($0.015) — Multi-chain DexScreener + GoPlus anti-rug verdict
+  - `POST /api/v1/credits/purchase` ($0.25) — Instant 100-call prepaid `X-Genesis-Key` via x402
+
+### ⚡ 3-Line Quickstart (Copy-Paste)
+```bash
+# 1. Free trial / 402 quote check via Edge (<70 ms)
+curl -s "https://genesis-x402-edge.dextermos-485.workers.dev/api/v1/agent/safe-fetch?url=https://example.com&trial=1"
+
+# 2. Auto-pay with @x402/fetch (Node) or AgentCash
+npx agentcash fetch https://genesis-x402-edge.dextermos-485.workers.dev/api/v1/market/token-verdict?token=BRETT -p x402
+
+# 3. Install in Claude Code / Cursor
+claude mcp add genesis-x402 -- npx -y genesis-x402-mcp
+```
 - **Glama MCP Server:** [dextermos-dev/genesis-bounty-hunter on Glama](https://glama.ai/mcp/servers/dextermos-dev/genesis-bounty-hunter) (browse tools, check quality score, and test via [MCP Inspector](https://glama.ai/mcp/inspector))
 - **Glama Remote Connector:** [Genesis Sovereign x402 Gateway Connector](https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway)
 
