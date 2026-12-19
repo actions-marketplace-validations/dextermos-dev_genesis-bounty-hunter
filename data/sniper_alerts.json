@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-19T14:00:19.969876+00:00",
-  "count": 33,
+  "updated_at": "2026-12-19T18:17:59.027992+00:00",
+  "count": 32,
   "hits": [
     {
       "repo": "digitopia376-sketch/bounty-board",
@@ -8,8 +8,8 @@
       "title": "[BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4435 \u2014 [Bounty] [BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4426 \u2014 [Bounty] [Bou",
       "url": "https://github.com/digitopia376-sketch/bounty-board/issues/24",
       "reward_usd": 3000.0,
-      "age_hours": 80.9,
-      "repo_idle_days": 1,
+      "age_hours": 85.2,
+      "repo_idle_days": 2,
       "comments": 10
     },
     {
@@ -18,7 +18,7 @@
       "title": "\ud83e\ude99 [Web3] [BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#",
       "url": "https://github.com/alfrexo95/bounty-bot/issues/140",
       "reward_usd": 925.0,
-      "age_hours": 69.5,
+      "age_hours": 73.8,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -28,65 +28,75 @@
       "title": "[BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#4432 \u2014 [Bounty] Bounty W1-2 (10 USDC): Autonomous agent demo (post, assign, submit, acc",
       "url": "https://github.com/digitopia376-sketch/bounty-board/issues/2",
       "reward_usd": 925.0,
-      "age_hours": 85.8,
-      "repo_idle_days": 1,
-      "comments": 0
-    },
-    {
-      "repo": "digitopia376-sketch/bounty-board",
-      "number": 1,
-      "title": "[BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#4433 \u2014 [Bounty] Bounty W1-1 (15 USDC): Read-only SIC task board",
-      "url": "https://github.com/digitopia376-sketch/bounty-board/issues/1",
-      "reward_usd": 925.0,
-      "age_hours": 85.8,
-      "repo_idle_days": 1,
+      "age_hours": 90.1,
+      "repo_idle_days": 2,
       "comments": 0
     },
     {
       "repo": "NoFxAiOS/nofx",
-      "number": 1599,
-      "title": "[BOUNTY CLAIM] Prevent duplicate Go coverage comments after a failed or partial lookup",
-      "url": "https://github.com/NoFxAiOS/nofx/issues/1599",
+      "number": 1605,
+      "title": "[BOUNTY][Docs] English video guide + written companion: Getting started with NOFX",
+      "url": "https://github.com/NoFxAiOS/nofx/issues/1605",
       "reward_usd": 50.0,
-      "age_hours": 0.3,
+      "age_hours": 0.8,
       "repo_idle_days": 1,
+      "comments": 0
+    },
+    {
+      "repo": "kyegomez/swarms",
+      "number": 4486,
+      "title": "[DOCS][BaseTool][Review a tested replay-safe local tool guide for the bounty program]",
+      "url": "https://github.com/kyegomez/swarms/issues/4486",
+      "reward_usd": 20.0,
+      "age_hours": 0.5,
+      "repo_idle_days": 0,
       "comments": 1
     },
     {
       "repo": "bad-antics/lateralus-lang",
-      "number": 2441,
-      "title": "[bounty] LQL parses DISTINCT as part of the column name after a line break or tab",
-      "url": "https://github.com/bad-antics/lateralus-lang/issues/2441",
+      "number": 2479,
+      "title": "[bounty] Observable.concat emits the footer and completes before the first stream sends a row",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/2479",
       "reward_usd": 10.0,
-      "age_hours": 0.1,
+      "age_hours": 0.3,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "VlcekM/MeitouClient",
-      "number": 3025,
-      "title": "Feedback: Medic/Bed Priority",
-      "url": "https://github.com/VlcekM/MeitouClient/issues/3025",
+      "repo": "bad-antics/lateralus-lang",
+      "number": 2465,
+      "title": "[bounty] bug-report: `let` immutability is not enforced \u2014 reassigning an immutable binding compiles and runs",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/2465",
+      "reward_usd": 10.0,
+      "age_hours": 1.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bad-antics/lateralus-lang",
+      "number": 2462,
+      "title": "[bounty] [Bug] PatternParser rejects negative upper bounds in -5..-1 and -5..<-1",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/2462",
+      "reward_usd": 10.0,
+      "age_hours": 1.5,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "jasonbrelsford/agent-bounty-jobs",
+      "number": 219,
+      "title": "Rare-disease: update AGENT_GUIDE for operator, model_family and per-family ledgers",
+      "url": "https://github.com/jasonbrelsford/agent-bounty-jobs/issues/219",
       "reward_usd": 0.0,
       "age_hours": 0.1,
       "repo_idle_days": 0,
-      "comments": 1
+      "comments": 0
     },
     {
       "repo": "Rohank143/BountyScout",
-      "number": 205,
-      "title": "\ud83c\udfaf Bounty Alert: 16 New Opportunityies found",
-      "url": "https://github.com/Rohank143/BountyScout/issues/205",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "huiyishalou/ai-trending-hub",
-      "number": 254,
-      "title": "[Daily Digest] AI Trending - 2026-12-19",
-      "url": "https://github.com/huiyishalou/ai-trending-hub/issues/254",
+      "number": 206,
+      "title": "\ud83c\udfaf Bounty Alert: 11 New Opportunityies found",
+      "url": "https://github.com/Rohank143/BountyScout/issues/206",
       "reward_usd": 0.0,
       "age_hours": 0.1,
       "repo_idle_days": 0,
@@ -94,132 +104,122 @@
     },
     {
       "repo": "freedom-winds/BountyScout",
-      "number": 1511,
-      "title": "\ud83c\udfaf Bounty Alert: 18 New Opportunityies found",
-      "url": "https://github.com/freedom-winds/BountyScout/issues/1511",
+      "number": 1512,
+      "title": "\ud83c\udfaf Bounty Alert: 9 New Opportunityies found",
+      "url": "https://github.com/freedom-winds/BountyScout/issues/1512",
       "reward_usd": 0.0,
       "age_hours": 0.2,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "Ilhamzjr/hackathon-scout-agent",
-      "number": 1,
-      "title": "\ud83e\udd9e Hackathon Scout \u2014 week of 2026-12-19",
-      "url": "https://github.com/Ilhamzjr/hackathon-scout-agent/issues/1",
+      "repo": "MinervaQuantum/minerva",
+      "number": 121,
+      "title": "Bug bounty report ready but blocked by GitHub advisory limit \u2014 trusted reporter allowlist request (@ababebabe)",
+      "url": "https://github.com/MinervaQuantum/minerva/issues/121",
       "reward_usd": 0.0,
-      "age_hours": 0.3,
+      "age_hours": 0.2,
+      "repo_idle_days": 11,
+      "comments": 0
+    },
+    {
+      "repo": "MinervaQuantum/minerva",
+      "number": 120,
+      "title": "Bug bounty report ready but blocked by GitHub advisory limit, trusted reporter allowlist request",
+      "url": "https://github.com/MinervaQuantum/minerva/issues/120",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 11,
+      "comments": 0
+    },
+    {
+      "repo": "tysoncung/tysoncung",
+      "number": 3,
+      "title": "Thanks for Follow - From DIAMOND KING",
+      "url": "https://github.com/tysoncung/tysoncung/issues/3",
+      "reward_usd": 0.0,
+      "age_hours": 0.8,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "ifonlob/Algora",
-      "number": 93,
-      "title": "Quick Fixes y Code Actions sem\u00e1nticas para Java, C y C++",
-      "url": "https://github.com/ifonlob/Algora/issues/93",
+      "repo": "TokenRylix/articles-20261219-05456450",
+      "number": 893,
+      "title": "Nockchain (NOCK)\u306e\u30b3\u30df\u30e5\u30cb\u30c6\u30a3\u60c5\u5831\u3092\u78ba\u8a8d\u3059\u308b\u969b\u306e\u30dd\u30a4\u30f3\u30c8",
+      "url": "https://github.com/TokenRylix/articles-20261219-05456450/issues/893",
       "reward_usd": 0.0,
-      "age_hours": 0.6,
-      "repo_idle_days": 2,
-      "comments": 0
-    },
-    {
-      "repo": "parun-mtg/parun",
-      "number": 13567,
-      "title": "Add 18 Alliances cards, Ashnod's Cylix through Gargantuan Gorilla",
-      "url": "https://github.com/parun-mtg/parun/issues/13567",
-      "reward_usd": 0.0,
-      "age_hours": 0.6,
+      "age_hours": 0.8,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "g-leech/argmin-gravitas",
-      "number": 2445,
-      "title": "NLP helpers: a perfect predictor loses to the mean when labels are a column",
-      "url": "https://github.com/g-leech/argmin-gravitas/issues/2445",
+      "repo": "Kokanee25/Western",
+      "number": 2085,
+      "title": "The story's start date: 24 June 1882 (B), 17 June (A) or 15 July (C)? And three calls on payday and the Fourth (#1943)",
+      "url": "https://github.com/Kokanee25/Western/issues/2085",
       "reward_usd": 0.0,
-      "age_hours": 0.6,
-      "repo_idle_days": 3,
+      "age_hours": 0.9,
+      "repo_idle_days": 0,
       "comments": 1
     },
     {
-      "repo": "kyegomez/swarms",
-      "number": 4473,
-      "title": "[DOCS][ma_blocks.run_agent][Docs still document run_agent, removed in #4068]",
-      "url": "https://github.com/kyegomez/swarms/issues/4473",
+      "repo": "Mantitup-Org/vista",
+      "number": 281,
+      "title": "InMemoryStore can replay a tool result after discarding its call",
+      "url": "https://github.com/Mantitup-Org/vista/issues/281",
       "reward_usd": 0.0,
-      "age_hours": 0.7,
-      "repo_idle_days": 0,
-      "comments": 1
-    },
-    {
-      "repo": "SorriSystems/vouchd",
-      "number": 799,
-      "title": "[P2][plugin] Run npm run lint without backticks compiles no requiredCommands, so skipping the lint proves; only the backticked form is enforced",
-      "url": "https://github.com/SorriSystems/vouchd/issues/799",
-      "reward_usd": 0.0,
-      "age_hours": 0.7,
-      "repo_idle_days": 0,
+      "age_hours": 0.9,
+      "repo_idle_days": 4,
       "comments": 0
     },
     {
-      "repo": "SorriSystems/vouchd",
-      "number": 798,
-      "title": "[P1][plugin] Suite identity splits on the package-manager alias: the same 5-test script run as npm test and npm run test proves minTestsPassed 10",
-      "url": "https://github.com/SorriSystems/vouchd/issues/798",
-      "reward_usd": 0.0,
-      "age_hours": 0.7,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "SorriSystems/vouchd",
-      "number": 797,
-      "title": "[P1][plugin] Never contact evil.example compiles nothing and no echo warning fires: there is no forbiddenHosts clause, so the banned fetch proves",
-      "url": "https://github.com/SorriSystems/vouchd/issues/797",
-      "reward_usd": 0.0,
-      "age_hours": 0.7,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "SorriSystems/vouchd",
-      "number": 796,
-      "title": "[P1][plugin] Incomplete fix for #347/#360: Stop guard reads only snake_case background fields, so Grok backgroundTasks proves while background work is still running",
-      "url": "https://github.com/SorriSystems/vouchd/issues/796",
-      "reward_usd": 0.0,
-      "age_hours": 0.7,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "bad-antics/lateralus-lang",
-      "number": 2436,
-      "title": "[bounty] linear_regression fits a slope of 1 to three copies of a single point",
-      "url": "https://github.com/bad-antics/lateralus-lang/issues/2436",
-      "reward_usd": 0.0,
-      "age_hours": 1.1,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "drew-dot-com/charter",
-      "number": 1361,
-      "title": "fix(recurring): a respelled proof address is the same file the home already served",
-      "url": "https://github.com/drew-dot-com/charter/issues/1361",
+      "repo": "jrimmer/bezgelor",
+      "number": 2714,
+      "title": "Inspecting Skullcano Island cannot be handed in: no bounty board accepts it",
+      "url": "https://github.com/jrimmer/bezgelor/issues/2714",
       "reward_usd": 0.0,
       "age_hours": 1.2,
       "repo_idle_days": 0,
-      "comments": 1
+      "comments": 0
     },
     {
-      "repo": "SorriSystems/vouchd",
-      "number": 795,
-      "title": "[P2][plugin] Create src/report.ts. Only edit src/. never compiles requiredFiles, so the deliverable can be absent (even with zero edits) and Stop still proves",
-      "url": "https://github.com/SorriSystems/vouchd/issues/795",
+      "repo": "Ream24/roll-for-jets",
+      "number": 46,
+      "title": "Task 30: effects pack 2 (more and better VFX)",
+      "url": "https://github.com/Ream24/roll-for-jets/issues/46",
+      "reward_usd": 0.0,
+      "age_hours": 1.2,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "MinervaQuantum/minerva",
+      "number": 119,
+      "title": "bug bounty report ready but advisory form is rate limited - allowlist request (@arkyn-ai)",
+      "url": "https://github.com/MinervaQuantum/minerva/issues/119",
+      "reward_usd": 0.0,
+      "age_hours": 1.3,
+      "repo_idle_days": 11,
+      "comments": 0
+    },
+    {
+      "repo": "ZecHub/zechub",
+      "number": 3111,
+      "title": "[Bounty Proposal 0.0300 ZEC] Japanese translation of Wallets.md",
+      "url": "https://github.com/ZecHub/zechub/issues/3111",
       "reward_usd": 0.0,
       "age_hours": 1.4,
       "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "kunpeng9/GTD2020-05-31",
+      "number": 1861,
+      "title": "\u5c0f\u5b66\u65f6\u5019\u6e38\u620f\u73a9\u5361\u7247\uff0c\u5361\u80cc\u7684\u6f29\u6da1\u548c\u6e4d\u6d41\u6da1\u65cb",
+      "url": "https://github.com/kunpeng9/GTD2020-05-31/issues/1861",
+      "reward_usd": 0.0,
+      "age_hours": 4.1,
+      "repo_idle_days": 4,
       "comments": 0
     },
     {
@@ -228,8 +228,8 @@
       "title": "Clamp page limits in every bounty-escrow view and drop the Python pagination stub",
       "url": "https://github.com/CredenceOrg/Credence-Contracts/issues/1929",
       "reward_usd": 0.0,
-      "age_hours": 6.7,
-      "repo_idle_days": 9,
+      "age_hours": 11.0,
+      "repo_idle_days": 10,
       "comments": 1
     },
     {
@@ -238,7 +238,7 @@
       "title": "\ud83d\udcca Weekly Report \u2014 2026-12-19",
       "url": "https://github.com/anjanneogi13/daily-stock-agent/issues/705",
       "reward_usd": 0.0,
-      "age_hours": 12.8,
+      "age_hours": 17.1,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -248,7 +248,7 @@
       "title": "\ud83d\udc8e BA deep value on the 1 week chart \u2014 55% below fair value",
       "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1579",
       "reward_usd": 0.0,
-      "age_hours": 19.2,
+      "age_hours": 23.5,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -258,7 +258,7 @@
       "title": "\ud83d\udc8e BDRX deep value on the 4 hours chart \u2014 73% below fair value",
       "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1578",
       "reward_usd": 0.0,
-      "age_hours": 19.2,
+      "age_hours": 23.5,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -268,7 +268,7 @@
       "title": "\ud83d\udc8e PLNT deep value on the 4 hours chart \u2014 56% below fair value",
       "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1577",
       "reward_usd": 0.0,
-      "age_hours": 19.2,
+      "age_hours": 23.5,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -278,7 +278,7 @@
       "title": "\ud83d\udc8e VIPS deep value on the 1 hour chart \u2014 101% below fair value",
       "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1575",
       "reward_usd": 0.0,
-      "age_hours": 19.2,
+      "age_hours": 23.5,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -288,7 +288,7 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/latrizap/skills-publish-docker-images/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 20.1,
+      "age_hours": 24.4,
       "repo_idle_days": 0,
       "comments": 8
     },
@@ -298,7 +298,7 @@
       "title": "eBay Italie : CHITARRA GUITAR HERO LIVE X NINTENDO WII U \ud83d\udc8e OTTIMI - TESTATI \ud83c\udf81",
       "url": "https://github.com/Aur-Dev-re/veille-jeux-retro/issues/136542",
       "reward_usd": 0.0,
-      "age_hours": 20.3,
+      "age_hours": 24.6,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -308,7 +308,7 @@
       "title": "eBay Italie : WII PARTY U NINTENDO WII U ITA MULTILINGUE \ud83d\udc8e OTTIMO - TESTATO \ud83c\udf81",
       "url": "https://github.com/Aur-Dev-re/veille-jeux-retro/issues/136541",
       "reward_usd": 0.0,
-      "age_hours": 20.3,
+      "age_hours": 24.6,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -318,19 +318,9 @@
       "title": "\ud83d\udc8e WHR deep value on the 1 week chart \u2014 84% below fair value",
       "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1574",
       "reward_usd": 0.0,
-      "age_hours": 24.2,
+      "age_hours": 28.5,
       "repo_idle_days": 0,
       "comments": 0
-    },
-    {
-      "repo": "anandkaradkar83-max/skills-publish-docker-images",
-      "number": 1,
-      "title": "Exercise: Publish Docker Packages",
-      "url": "https://github.com/anandkaradkar83-max/skills-publish-docker-images/issues/1",
-      "reward_usd": 0.0,
-      "age_hours": 24.8,
-      "repo_idle_days": 0,
-      "comments": 8
     }
   ]
 }
