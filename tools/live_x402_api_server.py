@@ -3078,6 +3078,7 @@ function activatePack() {{
                     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
                     "currency": "USDC",
                     "payTo": server_instance.OFFICIAL_SETTLEMENT_WALLET,
+                    "facilitator": "https://x402.org/facilitator",
                 },
                 {
                     "protocol": "x402",
@@ -3409,7 +3410,7 @@ function activatePack() {{
     def _build_mcp_tools() -> List[Dict[str, Any]]:
         free_tools = [
             {
-                "name": "free_gateway_catalog",
+                "name": "get_gateway_catalog",
                 "description": "FREE ($0) — List all Genesis Sovereign x402 endpoints, USDC prices on Base L2, and quickstart usage without payment.",
                 "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
                 "annotations": {
@@ -3639,7 +3640,7 @@ function activatePack() {{
             args = params.get("arguments") or {}
             mt = traffic_stats["mcp_tool_calls"]
             mt[tool_name or "empty"] = mt.get(tool_name or "empty", 0) + 1
-            if tool_name == "free_gateway_catalog":
+            if tool_name in ("free_gateway_catalog", "get_gateway_catalog"):
                 catalog_payload = {
                     "gateway": "Genesis Sovereign x402 Data & Security Gateway",
                     "network": "Base L2 (eip155:8453)",
