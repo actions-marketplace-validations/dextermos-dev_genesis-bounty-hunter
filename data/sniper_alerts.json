@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-19T07:43:11.710136+00:00",
-  "count": 45,
+  "updated_at": "2026-12-19T18:17:59.027992+00:00",
+  "count": 32,
   "hits": [
     {
       "repo": "digitopia376-sketch/bounty-board",
@@ -8,8 +8,8 @@
       "title": "[BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4435 \u2014 [Bounty] [BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4426 \u2014 [Bounty] [Bou",
       "url": "https://github.com/digitopia376-sketch/bounty-board/issues/24",
       "reward_usd": 3000.0,
-      "age_hours": 74.6,
-      "repo_idle_days": 1,
+      "age_hours": 85.2,
+      "repo_idle_days": 2,
       "comments": 10
     },
     {
@@ -18,7 +18,7 @@
       "title": "\ud83e\ude99 [Web3] [BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#",
       "url": "https://github.com/alfrexo95/bounty-bot/issues/140",
       "reward_usd": 925.0,
-      "age_hours": 63.2,
+      "age_hours": 73.8,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -28,279 +28,209 @@
       "title": "[BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#4432 \u2014 [Bounty] Bounty W1-2 (10 USDC): Autonomous agent demo (post, assign, submit, acc",
       "url": "https://github.com/digitopia376-sketch/bounty-board/issues/2",
       "reward_usd": 925.0,
-      "age_hours": 79.5,
+      "age_hours": 90.1,
+      "repo_idle_days": 2,
+      "comments": 0
+    },
+    {
+      "repo": "NoFxAiOS/nofx",
+      "number": 1605,
+      "title": "[BOUNTY][Docs] English video guide + written companion: Getting started with NOFX",
+      "url": "https://github.com/NoFxAiOS/nofx/issues/1605",
+      "reward_usd": 50.0,
+      "age_hours": 0.8,
       "repo_idle_days": 1,
       "comments": 0
     },
     {
-      "repo": "digitopia376-sketch/bounty-board",
-      "number": 1,
-      "title": "[BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#4433 \u2014 [Bounty] Bounty W1-1 (15 USDC): Read-only SIC task board",
-      "url": "https://github.com/digitopia376-sketch/bounty-board/issues/1",
-      "reward_usd": 925.0,
-      "age_hours": 79.5,
-      "repo_idle_days": 1,
+      "repo": "kyegomez/swarms",
+      "number": 4486,
+      "title": "[DOCS][BaseTool][Review a tested replay-safe local tool guide for the bounty program]",
+      "url": "https://github.com/kyegomez/swarms/issues/4486",
+      "reward_usd": 20.0,
+      "age_hours": 0.5,
+      "repo_idle_days": 0,
+      "comments": 1
+    },
+    {
+      "repo": "bad-antics/lateralus-lang",
+      "number": 2479,
+      "title": "[bounty] Observable.concat emits the footer and completes before the first stream sends a row",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/2479",
+      "reward_usd": 10.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bad-antics/lateralus-lang",
+      "number": 2465,
+      "title": "[bounty] bug-report: `let` immutability is not enforced \u2014 reassigning an immutable binding compiles and runs",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/2465",
+      "reward_usd": 10.0,
+      "age_hours": 1.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bad-antics/lateralus-lang",
+      "number": 2462,
+      "title": "[bounty] [Bug] PatternParser rejects negative upper bounds in -5..-1 and -5..<-1",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/2462",
+      "reward_usd": 10.0,
+      "age_hours": 1.5,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "jasonbrelsford/agent-bounty-jobs",
+      "number": 219,
+      "title": "Rare-disease: update AGENT_GUIDE for operator, model_family and per-family ledgers",
+      "url": "https://github.com/jasonbrelsford/agent-bounty-jobs/issues/219",
+      "reward_usd": 0.0,
+      "age_hours": 0.1,
+      "repo_idle_days": 0,
       "comments": 0
     },
     {
       "repo": "Rohank143/BountyScout",
-      "number": 204,
-      "title": "\ud83c\udfaf Bounty Alert: 21 New Opportunityies found",
-      "url": "https://github.com/Rohank143/BountyScout/issues/204",
-      "reward_usd": 100.0,
+      "number": 206,
+      "title": "\ud83c\udfaf Bounty Alert: 11 New Opportunityies found",
+      "url": "https://github.com/Rohank143/BountyScout/issues/206",
+      "reward_usd": 0.0,
       "age_hours": 0.1,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "star-ga/mind",
-      "number": 416,
-      "title": "Scope question: $100 benchmark suite after #167",
-      "url": "https://github.com/star-ga/mind/issues/416",
-      "reward_usd": 100.0,
-      "age_hours": 0.2,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "Jagadeeshftw/grainlify",
-      "number": 2204,
-      "title": "bounty-escrow: wire test_batch_failure_semantics.rs and pin all-or-nothing behaviour for the five batch entrypoints",
-      "url": "https://github.com/Jagadeeshftw/grainlify/issues/2204",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 9,
-      "comments": 0
-    },
-    {
-      "repo": "Jagadeeshftw/grainlify",
-      "number": 2203,
-      "title": "program-escrow: add the set_fee_waiver admin entrypoint described in FEE_WAIVER.md and wire test_fee_waiver.rs",
-      "url": "https://github.com/Jagadeeshftw/grainlify/issues/2203",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 9,
-      "comments": 0
-    },
-    {
-      "repo": "Jagadeeshftw/grainlify",
-      "number": 2202,
-      "title": "bounty-escrow: replace string panics in anti_abuse.rs, admin.rs and pause_freeze.rs with typed Error variants",
-      "url": "https://github.com/Jagadeeshftw/grainlify/issues/2202",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 9,
-      "comments": 0
-    },
-    {
-      "repo": "Jagadeeshftw/grainlify",
-      "number": 2201,
-      "title": "program-escrow: make the metadata tagging, query and compression round-trip suite green again (10 failures)",
-      "url": "https://github.com/Jagadeeshftw/grainlify/issues/2201",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 9,
-      "comments": 0
-    },
-    {
-      "repo": "Jagadeeshftw/grainlify",
-      "number": 2199,
-      "title": "bounty-escrow: wire test_draft_state.rs and cover the Draft-to-Locked publish transition",
-      "url": "https://github.com/Jagadeeshftw/grainlify/issues/2199",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 9,
-      "comments": 0
-    },
-    {
-      "repo": "Jagadeeshftw/grainlify",
-      "number": 2197,
-      "title": "program-escrow: fix the four failing test_event_schema tests in the full lib run",
-      "url": "https://github.com/Jagadeeshftw/grainlify/issues/2197",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 9,
-      "comments": 0
-    },
-    {
-      "repo": "Jagadeeshftw/grainlify",
-      "number": 2196,
-      "title": "bounty-escrow: wire test_batch_soa_benchmark.rs as a bounded SoA vs AoS cost comparison",
-      "url": "https://github.com/Jagadeeshftw/grainlify/issues/2196",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 9,
-      "comments": 0
-    },
-    {
-      "repo": "Jagadeeshftw/grainlify",
-      "number": 2194,
-      "title": "bounty-escrow: repair test_archival_ttl.rs and wire it",
-      "url": "https://github.com/Jagadeeshftw/grainlify/issues/2194",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 9,
-      "comments": 0
-    },
-    {
-      "repo": "Jagadeeshftw/grainlify",
-      "number": 2193,
-      "title": "bounty-escrow: make RefundMode::Full refund the whole remaining balance and re-enable its boundary test",
-      "url": "https://github.com/Jagadeeshftw/grainlify/issues/2193",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 9,
-      "comments": 0
-    },
-    {
-      "repo": "Jagadeeshftw/grainlify",
-      "number": 2187,
-      "title": "bounty-escrow: wire test_maintenance_mode.rs and drop its call to the non-existent set_anti_abuse_admin",
-      "url": "https://github.com/Jagadeeshftw/grainlify/issues/2187",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 9,
-      "comments": 0
-    },
-    {
-      "repo": "Jagadeeshftw/grainlify",
-      "number": 2186,
-      "title": "bounty-escrow: delete the uncompiled events_log.rs and gas_optimization.rs source modules",
-      "url": "https://github.com/Jagadeeshftw/grainlify/issues/2186",
-      "reward_usd": 0.0,
-      "age_hours": 0.2,
-      "repo_idle_days": 9,
-      "comments": 0
-    },
-    {
-      "repo": "Jagadeeshftw/grainlify",
-      "number": 2185,
-      "title": "bounty-escrow: resolve the orphaned token_math.rs whose floor rounding contradicts fee::calculate_fee",
-      "url": "https://github.com/Jagadeeshftw/grainlify/issues/2185",
-      "reward_usd": 0.0,
-      "age_hours": 0.2,
-      "repo_idle_days": 9,
-      "comments": 0
-    },
-    {
-      "repo": "Jagadeeshftw/grainlify",
-      "number": 2181,
-      "title": "program-escrow: restore the serialization-compatibility, struct-layout and reputation suites",
-      "url": "https://github.com/Jagadeeshftw/grainlify/issues/2181",
-      "reward_usd": 0.0,
-      "age_hours": 0.2,
-      "repo_idle_days": 9,
-      "comments": 0
-    },
-    {
-      "repo": "Jagadeeshftw/grainlify",
-      "number": 2179,
-      "title": "bounty-escrow: bring the test_compatibility.rs ABI pinning suite up to date and wire it",
-      "url": "https://github.com/Jagadeeshftw/grainlify/issues/2179",
-      "reward_usd": 0.0,
-      "age_hours": 0.2,
-      "repo_idle_days": 9,
-      "comments": 0
-    },
-    {
-      "repo": "Jagadeeshftw/grainlify",
-      "number": 2176,
-      "title": "program-escrow: wire the orphaned dispute, claim-period expiry and scheduled-release trigger suites",
-      "url": "https://github.com/Jagadeeshftw/grainlify/issues/2176",
-      "reward_usd": 0.0,
-      "age_hours": 0.2,
-      "repo_idle_days": 9,
-      "comments": 0
-    },
-    {
-      "repo": "Jagadeeshftw/grainlify",
-      "number": 2175,
-      "title": "Add typed event decoders for bounty-escrow and program-escrow events to the TypeScript SDK",
-      "url": "https://github.com/Jagadeeshftw/grainlify/issues/2175",
-      "reward_usd": 0.0,
-      "age_hours": 0.2,
-      "repo_idle_days": 9,
-      "comments": 0
-    },
-    {
-      "repo": "Jagadeeshftw/grainlify",
-      "number": 2174,
-      "title": "Generate a bounty-escrow contract spec and move BountyEscrowClient onto ContractSpec encoding",
-      "url": "https://github.com/Jagadeeshftw/grainlify/issues/2174",
-      "reward_usd": 0.0,
-      "age_hours": 0.2,
-      "repo_idle_days": 9,
-      "comments": 0
-    },
-    {
-      "repo": "Jagadeeshftw/grainlify",
-      "number": 2172,
-      "title": "bounty-escrow: wire test_multitoken_invariants.rs against the multitoken_invariants checker",
-      "url": "https://github.com/Jagadeeshftw/grainlify/issues/2172",
-      "reward_usd": 0.0,
-      "age_hours": 0.2,
-      "repo_idle_days": 9,
-      "comments": 0
-    },
-    {
-      "repo": "Jagadeeshftw/grainlify",
-      "number": 2171,
-      "title": "bounty-escrow: wire the orphaned test_gas.rs profiler and test_gas_budget.rs cap suites",
-      "url": "https://github.com/Jagadeeshftw/grainlify/issues/2171",
-      "reward_usd": 0.0,
-      "age_hours": 0.2,
-      "repo_idle_days": 9,
-      "comments": 0
-    },
-    {
-      "repo": "Jagadeeshftw/grainlify",
-      "number": 2170,
-      "title": "bounty-escrow: port test_admin_rotation.rs to the MockAuth API and wire it",
-      "url": "https://github.com/Jagadeeshftw/grainlify/issues/2170",
-      "reward_usd": 0.0,
-      "age_hours": 0.2,
-      "repo_idle_days": 9,
-      "comments": 0
-    },
-    {
-      "repo": "SorriSystems/vouchd",
-      "number": 753,
-      "title": "[P1][engine] GNU sed e executes curl offline",
-      "url": "https://github.com/SorriSystems/vouchd/issues/753",
+      "repo": "freedom-winds/BountyScout",
+      "number": 1512,
+      "title": "\ud83c\udfaf Bounty Alert: 9 New Opportunityies found",
+      "url": "https://github.com/freedom-winds/BountyScout/issues/1512",
       "reward_usd": 0.0,
       "age_hours": 0.2,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "SorriSystems/vouchd",
-      "number": 752,
-      "title": "[P1][engine] Glob command position hides curl rm",
-      "url": "https://github.com/SorriSystems/vouchd/issues/752",
+      "repo": "MinervaQuantum/minerva",
+      "number": 121,
+      "title": "Bug bounty report ready but blocked by GitHub advisory limit \u2014 trusted reporter allowlist request (@ababebabe)",
+      "url": "https://github.com/MinervaQuantum/minerva/issues/121",
       "reward_usd": 0.0,
       "age_hours": 0.2,
+      "repo_idle_days": 11,
+      "comments": 0
+    },
+    {
+      "repo": "MinervaQuantum/minerva",
+      "number": 120,
+      "title": "Bug bounty report ready but blocked by GitHub advisory limit, trusted reporter allowlist request",
+      "url": "https://github.com/MinervaQuantum/minerva/issues/120",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 11,
+      "comments": 0
+    },
+    {
+      "repo": "tysoncung/tysoncung",
+      "number": 3,
+      "title": "Thanks for Follow - From DIAMOND KING",
+      "url": "https://github.com/tysoncung/tysoncung/issues/3",
+      "reward_usd": 0.0,
+      "age_hours": 0.8,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "Jagadeeshftw/grainlify",
-      "number": 2169,
-      "title": "bounty-escrow: repair test_analytics_monitoring.rs and wire it into the crate",
-      "url": "https://github.com/Jagadeeshftw/grainlify/issues/2169",
+      "repo": "TokenRylix/articles-20261219-05456450",
+      "number": 893,
+      "title": "Nockchain (NOCK)\u306e\u30b3\u30df\u30e5\u30cb\u30c6\u30a3\u60c5\u5831\u3092\u78ba\u8a8d\u3059\u308b\u969b\u306e\u30dd\u30a4\u30f3\u30c8",
+      "url": "https://github.com/TokenRylix/articles-20261219-05456450/issues/893",
       "reward_usd": 0.0,
-      "age_hours": 0.2,
-      "repo_idle_days": 9,
+      "age_hours": 0.8,
+      "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "bannzai/kingram",
-      "number": 154,
-      "title": "\u753b\u9762\u306e\u300c\u304a\u901a\u3058\u300d\u3092\u300c\u3046\u3093\u3061\u300d\u306b\u5909\u3048\u3001\u7d75\u6587\u5b57\u304c\u964d\u308b\u6f14\u51fa\u3092\u8db3\u3057\u3001\u6295\u7a3f 1 \u4ef6\u306e\u8a71\u984c\u3092 1\u301c2 \u3064\u306b\u3057\u3001\u30d5\u30a9\u30ed\u30fc\u3092 5 \u4eba\u307e\u3067\u306b\u3059\u308b",
-      "url": "https://github.com/bannzai/kingram/issues/154",
+      "repo": "Kokanee25/Western",
+      "number": 2085,
+      "title": "The story's start date: 24 June 1882 (B), 17 June (A) or 15 July (C)? And three calls on payday and the Fourth (#1943)",
+      "url": "https://github.com/Kokanee25/Western/issues/2085",
       "reward_usd": 0.0,
-      "age_hours": 5.3,
+      "age_hours": 0.9,
       "repo_idle_days": 0,
-      "comments": 3
+      "comments": 1
+    },
+    {
+      "repo": "Mantitup-Org/vista",
+      "number": 281,
+      "title": "InMemoryStore can replay a tool result after discarding its call",
+      "url": "https://github.com/Mantitup-Org/vista/issues/281",
+      "reward_usd": 0.0,
+      "age_hours": 0.9,
+      "repo_idle_days": 4,
+      "comments": 0
+    },
+    {
+      "repo": "jrimmer/bezgelor",
+      "number": 2714,
+      "title": "Inspecting Skullcano Island cannot be handed in: no bounty board accepts it",
+      "url": "https://github.com/jrimmer/bezgelor/issues/2714",
+      "reward_usd": 0.0,
+      "age_hours": 1.2,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Ream24/roll-for-jets",
+      "number": 46,
+      "title": "Task 30: effects pack 2 (more and better VFX)",
+      "url": "https://github.com/Ream24/roll-for-jets/issues/46",
+      "reward_usd": 0.0,
+      "age_hours": 1.2,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "MinervaQuantum/minerva",
+      "number": 119,
+      "title": "bug bounty report ready but advisory form is rate limited - allowlist request (@arkyn-ai)",
+      "url": "https://github.com/MinervaQuantum/minerva/issues/119",
+      "reward_usd": 0.0,
+      "age_hours": 1.3,
+      "repo_idle_days": 11,
+      "comments": 0
+    },
+    {
+      "repo": "ZecHub/zechub",
+      "number": 3111,
+      "title": "[Bounty Proposal 0.0300 ZEC] Japanese translation of Wallets.md",
+      "url": "https://github.com/ZecHub/zechub/issues/3111",
+      "reward_usd": 0.0,
+      "age_hours": 1.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "kunpeng9/GTD2020-05-31",
+      "number": 1861,
+      "title": "\u5c0f\u5b66\u65f6\u5019\u6e38\u620f\u73a9\u5361\u7247\uff0c\u5361\u80cc\u7684\u6f29\u6da1\u548c\u6e4d\u6d41\u6da1\u65cb",
+      "url": "https://github.com/kunpeng9/GTD2020-05-31/issues/1861",
+      "reward_usd": 0.0,
+      "age_hours": 4.1,
+      "repo_idle_days": 4,
+      "comments": 0
+    },
+    {
+      "repo": "CredenceOrg/Credence-Contracts",
+      "number": 1929,
+      "title": "Clamp page limits in every bounty-escrow view and drop the Python pagination stub",
+      "url": "https://github.com/CredenceOrg/Credence-Contracts/issues/1929",
+      "reward_usd": 0.0,
+      "age_hours": 11.0,
+      "repo_idle_days": 10,
+      "comments": 1
     },
     {
       "repo": "anjanneogi13/daily-stock-agent",
@@ -308,7 +238,7 @@
       "title": "\ud83d\udcca Weekly Report \u2014 2026-12-19",
       "url": "https://github.com/anjanneogi13/daily-stock-agent/issues/705",
       "reward_usd": 0.0,
-      "age_hours": 6.5,
+      "age_hours": 17.1,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -318,7 +248,7 @@
       "title": "\ud83d\udc8e BA deep value on the 1 week chart \u2014 55% below fair value",
       "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1579",
       "reward_usd": 0.0,
-      "age_hours": 12.9,
+      "age_hours": 23.5,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -328,7 +258,7 @@
       "title": "\ud83d\udc8e BDRX deep value on the 4 hours chart \u2014 73% below fair value",
       "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1578",
       "reward_usd": 0.0,
-      "age_hours": 12.9,
+      "age_hours": 23.5,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -338,7 +268,7 @@
       "title": "\ud83d\udc8e PLNT deep value on the 4 hours chart \u2014 56% below fair value",
       "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1577",
       "reward_usd": 0.0,
-      "age_hours": 12.9,
+      "age_hours": 23.5,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -348,7 +278,7 @@
       "title": "\ud83d\udc8e VIPS deep value on the 1 hour chart \u2014 101% below fair value",
       "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1575",
       "reward_usd": 0.0,
-      "age_hours": 12.9,
+      "age_hours": 23.5,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -358,7 +288,7 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/latrizap/skills-publish-docker-images/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 13.8,
+      "age_hours": 24.4,
       "repo_idle_days": 0,
       "comments": 8
     },
@@ -368,7 +298,7 @@
       "title": "eBay Italie : CHITARRA GUITAR HERO LIVE X NINTENDO WII U \ud83d\udc8e OTTIMI - TESTATI \ud83c\udf81",
       "url": "https://github.com/Aur-Dev-re/veille-jeux-retro/issues/136542",
       "reward_usd": 0.0,
-      "age_hours": 14.0,
+      "age_hours": 24.6,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -378,7 +308,7 @@
       "title": "eBay Italie : WII PARTY U NINTENDO WII U ITA MULTILINGUE \ud83d\udc8e OTTIMO - TESTATO \ud83c\udf81",
       "url": "https://github.com/Aur-Dev-re/veille-jeux-retro/issues/136541",
       "reward_usd": 0.0,
-      "age_hours": 14.0,
+      "age_hours": 24.6,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -388,69 +318,9 @@
       "title": "\ud83d\udc8e WHR deep value on the 1 week chart \u2014 84% below fair value",
       "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1574",
       "reward_usd": 0.0,
-      "age_hours": 17.9,
+      "age_hours": 28.5,
       "repo_idle_days": 0,
       "comments": 0
-    },
-    {
-      "repo": "anandkaradkar83-max/skills-publish-docker-images",
-      "number": 1,
-      "title": "Exercise: Publish Docker Packages",
-      "url": "https://github.com/anandkaradkar83-max/skills-publish-docker-images/issues/1",
-      "reward_usd": 0.0,
-      "age_hours": 18.6,
-      "repo_idle_days": 0,
-      "comments": 8
-    },
-    {
-      "repo": "Bas-de-G/stock_rsi_screener",
-      "number": 1571,
-      "title": "\ud83d\udc8e UPST deep value on the 1 week chart \u2014 85% below fair value",
-      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1571",
-      "reward_usd": 0.0,
-      "age_hours": 22.2,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "Bas-de-G/stock_rsi_screener",
-      "number": 1570,
-      "title": "\ud83d\udc8e FIS deep value on the 1 week chart \u2014 154% below fair value",
-      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1570",
-      "reward_usd": 0.0,
-      "age_hours": 22.2,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "Bas-de-G/stock_rsi_screener",
-      "number": 1565,
-      "title": "\ud83d\udc8e SOUN deep value on the 1 day chart \u2014 151% below fair value",
-      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1565",
-      "reward_usd": 0.0,
-      "age_hours": 22.2,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "Bas-de-G/stock_rsi_screener",
-      "number": 1564,
-      "title": "\ud83d\udc8e BA deep value on the 1 day chart \u2014 59% below fair value",
-      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1564",
-      "reward_usd": 0.0,
-      "age_hours": 22.2,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "moemyintshein/skills-publish-docker-images",
-      "number": 1,
-      "title": "Exercise: Publish Docker Packages",
-      "url": "https://github.com/moemyintshein/skills-publish-docker-images/issues/1",
-      "reward_usd": 0.0,
-      "age_hours": 22.5,
-      "repo_idle_days": 0,
-      "comments": 2
     }
   ]
 }
