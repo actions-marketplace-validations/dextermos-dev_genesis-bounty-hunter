@@ -393,7 +393,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         list_resp = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
         self.assertEqual(list_resp.status_code, 200)
         tools = list_resp.json()["result"]["tools"]
-        self.assertEqual(tools[0]["name"], "free_gateway_catalog")
+        self.assertEqual(tools[0]["name"], "get_gateway_catalog")
         self.assertEqual(tools[1]["name"], "free_base_gas_pulse")
 
         # 3. MCP tools/call gratuito (free_gateway_catalog & free_base_gas_pulse)
