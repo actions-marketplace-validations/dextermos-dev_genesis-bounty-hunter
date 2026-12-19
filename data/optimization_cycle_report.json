@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-19T01:09:15.571563+00:00",
+  "updated_at": "2026-12-19T07:43:47.383765+00:00",
   "endpoints_live": 33,
   "x402dash_indexed": 33,
   "metrics": {
-    "real_api_and_mcp_hits": 3239,
+    "real_api_and_mcp_hits": 4786,
     "paid_calls": 1,
     "revenue_usd": 0.001,
-    "paid_conversion_pct": 0.0309,
-    "mcp_tools_list": 206,
-    "mcp_tools_call": 20,
-    "mcp_call_ratio_pct": 9.71,
+    "paid_conversion_pct": 0.0209,
+    "mcp_tools_list": 302,
+    "mcp_tools_call": 40,
+    "mcp_call_ratio_pct": 13.25,
     "trial_calls_total": 0,
-    "not_found_hits": 19
+    "not_found_hits": 45
   },
   "gaps": {
     "non_get_query_count": 6,
@@ -19,174 +19,173 @@
       {
         "id": "genesis-x402-gateway.onrender.com/api/v1/webhooks/register",
         "liveness": 97.18,
-        "latency_ms": 1373.28
+        "latency_ms": 1324.45
+      },
+      {
+        "id": "genesis-x402-gateway.onrender.com/api/v1/audit/anchor",
+        "liveness": 97.18,
+        "latency_ms": 1484.93
       },
       {
         "id": "genesis-x402-gateway.onrender.com/api/v1/agent/package-trust",
         "liveness": 95.29,
-        "latency_ms": 1336.95
+        "latency_ms": 1345.01
       },
       {
         "id": "genesis-x402-gateway.onrender.com/api/v1/agent/openapi-to-mcp",
         "liveness": 95.29,
-        "latency_ms": 1356.76
+        "latency_ms": 1403.05
       },
       {
         "id": "genesis-x402-gateway.onrender.com/api/v1/agent/web-search",
         "liveness": 95.29,
-        "latency_ms": 1496.58
+        "latency_ms": 1486.28
       },
       {
-        "id": "genesis-x402-gateway.onrender.com/api/v1/audit/anchor",
+        "id": "genesis-x402-gateway.onrender.com/api/v1/market/dex-quote",
         "liveness": 95.29,
-        "latency_ms": 1517.02
+        "latency_ms": 1490.48
       },
       {
-        "id": "genesis-x402-gateway.onrender.com/api/v1/intel/arb-history",
+        "id": "genesis-x402-gateway.onrender.com/api/v1/market/signals-15m",
         "liveness": 95.29,
-        "latency_ms": 1520.06
+        "latency_ms": 1506.64
+      },
+      {
+        "id": "genesis-x402-gateway.onrender.com/api/v1/base/wallet-age",
+        "liveness": 95.29,
+        "latency_ms": 1545.92
       },
       {
         "id": "genesis-x402-gateway.onrender.com/api/v1/agent/safe-fetch",
         "liveness": 95.29,
-        "latency_ms": 1535.79
+        "latency_ms": 1555.53
+      },
+      {
+        "id": "genesis-x402-gateway.onrender.com/api/v1/market/token-verdict",
+        "liveness": 95.29,
+        "latency_ms": 1562.21
       },
       {
         "id": "genesis-x402-gateway.onrender.com/api/v1/credits/purchase",
         "liveness": 95.29,
-        "latency_ms": 1536.32
+        "latency_ms": 1589.42
       },
       {
-        "id": "genesis-x402-gateway.onrender.com/api/v1/agent/skill-audit",
+        "id": "genesis-x402-gateway.onrender.com/api/v1/shield/threat",
         "liveness": 95.29,
-        "latency_ms": 1618.21
+        "latency_ms": 1591.83
+      },
+      {
+        "id": "genesis-x402-gateway.onrender.com/api/v1/intel/arb-history",
+        "liveness": 95.29,
+        "latency_ms": 1593.42
+      },
+      {
+        "id": "genesis-x402-gateway.onrender.com/api/v1/agent/injection-check",
+        "liveness": 95.29,
+        "latency_ms": 1619.45
+      },
+      {
+        "id": "genesis-x402-gateway.onrender.com/api/v1/market/defi-yield",
+        "liveness": 95.29,
+        "latency_ms": 1624.25
       },
       {
         "id": "genesis-x402-gateway.onrender.com/api/v1/shield/batch-threat",
         "liveness": 95.29,
-        "latency_ms": 1625.82
+        "latency_ms": 1640.77
+      },
+      {
+        "id": "genesis-x402-gateway.onrender.com/api/v1/agent/skill-audit",
+        "liveness": 95.29,
+        "latency_ms": 1650.07
+      },
+      {
+        "id": "genesis-x402-gateway.onrender.com/api/v1/market/funding-board",
+        "liveness": 95.29,
+        "latency_ms": 1656.94
+      },
+      {
+        "id": "genesis-x402-gateway.onrender.com/api/v1/github/repo-audit",
+        "liveness": 95.29,
+        "latency_ms": 1658.69
       },
       {
         "id": "genesis-x402-gateway.onrender.com/api/v1/market/early-protocols",
         "liveness": 95.29,
-        "latency_ms": 1683.72
+        "latency_ms": 1688.96
+      },
+      {
+        "id": "genesis-x402-gateway.onrender.com/api/v1/shield/url",
+        "liveness": 95.29,
+        "latency_ms": 1693.73
       },
       {
         "id": "genesis-x402-gateway.onrender.com/api/v1/base/wallet-intel",
         "liveness": 95.29,
-        "latency_ms": 1727.35
+        "latency_ms": 1713.65
       },
       {
-        "id": "genesis-x402-gateway.onrender.com/api/v1/intel/threat-feed",
+        "id": "genesis-x402-gateway.onrender.com/api/v1/base/tx-preflight",
         "liveness": 95.29,
-        "latency_ms": 1902.23
+        "latency_ms": 1717.48
+      },
+      {
+        "id": "genesis-x402-gateway.onrender.com/api/v1/guard/compress-and-protect",
+        "liveness": 95.29,
+        "latency_ms": 1747.19
+      },
+      {
+        "id": "genesis-x402-gateway.onrender.com/api/v1/agent/extract-structured",
+        "liveness": 95.29,
+        "latency_ms": 2171.94
       },
       {
         "id": "genesis-x402-gateway.onrender.com/api/v1/harness/audit-pr",
         "liveness": 95.24,
-        "latency_ms": 1549.38
+        "latency_ms": 1566.07
       },
       {
         "id": "genesis-x402-gateway.onrender.com/api/v1/x402/ping",
         "liveness": 95.24,
-        "latency_ms": 1688.68
+        "latency_ms": 1687.03
       },
       {
-        "id": "genesis-x402-gateway.onrender.com/api/v1/market/dex-quote",
-        "liveness": 92.94,
-        "latency_ms": 1464.31
-      },
-      {
-        "id": "genesis-x402-gateway.onrender.com/api/v1/market/signals-15m",
-        "liveness": 92.94,
-        "latency_ms": 1493.58
-      },
-      {
-        "id": "genesis-x402-gateway.onrender.com/api/v1/market/token-verdict",
-        "liveness": 92.94,
-        "latency_ms": 1540.11
-      },
-      {
-        "id": "genesis-x402-gateway.onrender.com/api/v1/base/wallet-age",
-        "liveness": 92.94,
-        "latency_ms": 1560.96
-      },
-      {
-        "id": "genesis-x402-gateway.onrender.com/api/v1/shield/threat",
-        "liveness": 92.94,
-        "latency_ms": 1602.51
-      },
-      {
-        "id": "genesis-x402-gateway.onrender.com/api/v1/agent/injection-check",
-        "liveness": 92.94,
-        "latency_ms": 1617.82
-      },
-      {
-        "id": "genesis-x402-gateway.onrender.com/api/v1/market/defi-yield",
-        "liveness": 92.94,
-        "latency_ms": 1634.21
-      },
-      {
-        "id": "genesis-x402-gateway.onrender.com/api/v1/market/funding-board",
-        "liveness": 92.94,
-        "latency_ms": 1647.97
-      },
-      {
-        "id": "genesis-x402-gateway.onrender.com/api/v1/github/repo-audit",
-        "liveness": 92.94,
-        "latency_ms": 1654.88
+        "id": "genesis-x402-gateway.onrender.com/api/v1/market/polymarket-edge",
+        "liveness": 95.24,
+        "latency_ms": 1726.8
       },
       {
         "id": "genesis-x402-gateway.onrender.com/api/v1/agent/domain-enrich",
         "liveness": 92.94,
-        "latency_ms": 1679.5
+        "latency_ms": 1687.97
       },
       {
         "id": "genesis-x402-gateway.onrender.com/api/v1/agent/deep-research",
         "liveness": 92.94,
-        "latency_ms": 1685.36
-      },
-      {
-        "id": "genesis-x402-gateway.onrender.com/api/v1/shield/url",
-        "liveness": 92.94,
-        "latency_ms": 1690.56
-      },
-      {
-        "id": "genesis-x402-gateway.onrender.com/api/v1/guard/compress-and-protect",
-        "liveness": 92.94,
-        "latency_ms": 1690.66
-      },
-      {
-        "id": "genesis-x402-gateway.onrender.com/api/v1/base/tx-preflight",
-        "liveness": 92.94,
-        "latency_ms": 1706.7
+        "latency_ms": 1706.43
       },
       {
         "id": "genesis-x402-gateway.onrender.com/api/v1/mcp/audit-server",
         "liveness": 92.94,
-        "latency_ms": 1708.63
+        "latency_ms": 1718.4
       },
       {
         "id": "genesis-x402-gateway.onrender.com/api/v1/agent/web-extract",
         "liveness": 92.94,
-        "latency_ms": 1754.76
+        "latency_ms": 1750.22
       },
       {
-        "id": "genesis-x402-gateway.onrender.com/api/v1/agent/extract-structured",
+        "id": "genesis-x402-gateway.onrender.com/api/v1/intel/threat-feed",
         "liveness": 92.94,
-        "latency_ms": 2163.96
-      },
-      {
-        "id": "genesis-x402-gateway.onrender.com/api/v1/market/polymarket-edge",
-        "liveness": 92.89,
-        "latency_ms": 1728.74
+        "latency_ms": 1929.05
       }
     ],
     "unindexed_on_x402dash_sample": []
   },
   "recommendations": [
-    "Inspect 19 404 hits in /stats to capture missing discovery/API paths.",
-    "6 x402dash listings still not 'get-query' (verify Bazaar queryParams re-crawl).",
-    "MCP tools/call ratio is 9.71% (20/206); sharpen top tool descriptions."
+    "Inspect 45 404 hits in /stats to capture missing discovery/API paths.",
+    "6 x402dash listings still not 'get-query' (verify Bazaar queryParams re-crawl)."
   ]
 }
