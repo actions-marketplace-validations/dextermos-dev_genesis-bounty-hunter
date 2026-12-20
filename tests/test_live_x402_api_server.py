@@ -1636,6 +1636,25 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(n8n.status_code, 200)
         self.assertEqual(len(n8n.json()["nodes"]), 3)
 
+    def test_30_saas_landing_robots_and_sitemap(self):
+        from fastapi.testclient import TestClient
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+
+        html_page = client.get("/", headers={"Accept": "text/html"})
+        self.assertEqual(html_page.status_code, 200)
+        self.assertIn("targetUrlInput", html_page.text)
+        self.assertIn("application/ld+json", html_page.text)
+
+        rb = client.get("/robots.txt")
+        self.assertEqual(rb.status_code, 200)
+        self.assertIn("GPTBot", rb.text)
+
+        sm = client.get("/sitemap.xml")
+        self.assertEqual(sm.status_code, 200)
+        self.assertIn("<urlset", sm.text)
+
 
 if __name__ == "__main__":
     unittest.main()

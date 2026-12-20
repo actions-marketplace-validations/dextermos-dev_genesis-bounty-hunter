@@ -2963,7 +2963,10 @@ def create_fastapi_app(verify_onchain: bool = True):
             )
             page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Genesis Sovereign x402 Gateway</title>
+<title>Genesis Sovereign x402 Gateway &mdash; AEO Auditor, B2B Enrichment &amp; Web3 Security APIs</title>
+<meta name="description" content="Zero-KYC pay-per-request SaaS & MCP APIs settled in USDC on Base L2: AEO AI-Readiness Auditor, B2B Domain Enrichment, Web3 Security Firewall, and n8n automation.">
+<meta property="og:title" content="Genesis Sovereign x402 Gateway — AEO Auditor & AI Agent APIs">
+<script type="application/ld+json">{{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Genesis Sovereign x402 Gateway","applicationCategory":"DeveloperApplication","operatingSystem":"Web, MCP, n8n","offers":{{"@type":"Offer","price":"0.001","priceCurrency":"USD"}}}}</script>
 <style>
 body{{font-family:system-ui,-apple-system,sans-serif;background:#0b1120;color:#e2e8f0;max-width:920px;margin:40px auto;padding:0 20px;line-height:1.6}}
 h1,h2{{color:#38bdf8}} code,pre{{background:#1e293b;padding:2px 6px;border-radius:6px;font-size:13px}}
@@ -2973,7 +2976,30 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
 </style></head><body>
 <h1>Genesis Sovereign x402 Gateway &mdash; AI Agent Security Firewall</h1>
 <p><span class="badge">RFC-x402 v2</span><span class="badge">Base L2 (eip155:8453)</span><span class="badge">USDC Pay-Per-Request</span><span class="badge">Zero API Keys</span></p>
-<p>Security &amp; Preflight Firewall for AI agents: SSRF + prompt-injection safe web fetch, npm/PyPI package trust, Base L2 tx preflight, MCP server audit, and real-time crypto market intelligence. No account, no API key.</p>
+<p>Security, AEO AI-Readiness &amp; B2B Data APIs for founders, n8n workflows, and AI agents: audit how ChatGPT/Claude/Perplexity read your website, enrich B2B domains, and preflight Base L2 transactions. No account, Zero-KYC.</p>
+<div style="background:#0f172a;border:1px solid #0ea5e9;border-radius:10px;padding:16px;margin:18px 0">
+  <h2 style="margin-top:0;font-size:18px">Instant Free Check &mdash; Test Your Own Website or Domain</h2>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <input id="targetUrlInput" type="text" placeholder="stripe.com or https://yoursite.com" value="stripe.com" style="flex:1;min-width:220px;padding:10px 12px;border-radius:6px;border:1px solid #334155;background:#0b1120;color:#e2e8f0;font-size:14px">
+    <button onclick="runCustomTarget('aeo')" style="background:#0ea5e9;color:#ffffff;border:none;padding:10px 16px;border-radius:6px;font-weight:700;cursor:pointer">Audit AEO Score (?trial=1)</button>
+    <button onclick="runCustomTarget('enrich')" style="background:#14b8a6;color:#0b1120;border:none;padding:10px 16px;border-radius:6px;font-weight:700;cursor:pointer">Enrich B2B Domain (?trial=1)</button>
+  </div>
+  <pre id="customProbe" style="margin-top:12px;margin-bottom:0;min-height:36px">Enter any public domain/URL above and click Audit AEO Score or Enrich B2B Domain...</pre>
+</div>
+<script>
+function runCustomTarget(mode) {{
+  var raw = (document.getElementById('targetUrlInput').value || '').trim();
+  var out = document.getElementById('customProbe');
+  if (!raw) {{ out.textContent = 'Please enter a valid domain or https:// URL.'; return; }}
+  var ep = mode === 'aeo' ? '/api/v1/agent/aeo-audit?trial=1' : '/api/v1/agent/domain-enrich?trial=1';
+  var payload = mode === 'aeo' ? {{url: raw}} : {{domain: raw}};
+  out.textContent = 'Running ' + ep + ' for ' + raw + ' ...';
+  fetch(ep, {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify(payload)}})
+    .then(r => r.json())
+    .then(d => {{ out.textContent = JSON.stringify(d, null, 2); }})
+    .catch(e => {{ out.textContent = 'Error: ' + e; }});
+}}
+</script>
 <p>
   <a href="https://www.x402scan.com/server/05a866f0-b4b8-40ac-b769-7edc7debaa1c">x402scan Catalog</a> &middot;
   <a href="https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway">Glama MCP Connector</a> &middot;
@@ -3355,6 +3381,31 @@ function activatePack() {{
                 "payTo": server_instance.OFFICIAL_SETTLEMENT_WALLET,
             },
         }
+
+    @app.get("/robots.txt", include_in_schema=False)
+    def robots_txt():
+        txt = (
+            "User-agent: *\n"
+            "Allow: /\n\n"
+            "User-agent: GPTBot\n"
+            "Allow: /\n\n"
+            "User-agent: OAI-SearchBot\n"
+            "Allow: /\n\n"
+            "User-agent: ClaudeBot\n"
+            "Allow: /\n\n"
+            "User-agent: PerplexityBot\n"
+            "Allow: /\n\n"
+            "Sitemap: https://genesis-x402-edge.dextermos-485.workers.dev/sitemap.xml\n"
+        )
+        return Response(content=txt, media_type="text/plain")
+
+    @app.get("/sitemap.xml", include_in_schema=False)
+    def sitemap_xml():
+        base = "https://genesis-x402-edge.dextermos-485.workers.dev"
+        urls = ["/", "/openapi.json", "/llms.txt", "/n8n-template.json", "/.well-known/x402", "/.well-known/agent.json", "/.well-known/skill.md"]
+        body = "".join(f"<url><loc>{base}{u}</loc></url>" for u in urls)
+        xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>'
+        return Response(content=xml, media_type="application/xml")
 
     @app.get("/n8n-template.json", include_in_schema=False)
     def n8n_template():
@@ -4154,7 +4205,7 @@ function activatePack() {{
             "Free discovery endpoints (/, /health, /.well-known/x402, /.well-known/agent.json, /llms.txt, /mcp, /favicon.ico) require no payment. "
             "All /api/v1/* endpoints accept Base L2 USDC payments via RFC-x402 v2 (PAYMENT-SIGNATURE EIP-3009 or Base tx_hash)."
         )
-        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/ai-plugin.json", "/.well-known/security.txt", "/security.txt", "/.well-known/skill.md", "/api/v1/discover", "/llms.txt", "/n8n-template.json", "/mcp", "/health", "/api/status", "/favicon.ico"}
+        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/ai-plugin.json", "/.well-known/security.txt", "/security.txt", "/.well-known/skill.md", "/api/v1/discover", "/llms.txt", "/n8n-template.json", "/robots.txt", "/sitemap.xml", "/mcp", "/health", "/api/status", "/favicon.ico"}
         for route_path, path_item in schema.get("paths", {}).items():
             if route_path in free_paths:
                 for op in path_item.values():
