@@ -34,11 +34,13 @@ function isBypassRequest(request, url) {
 
 function isEdgeCacheablePath(pathname) {
   return (
-    pathname === "/" ||
     pathname === "/health" ||
     pathname === "/api/status" ||
     pathname === "/llms.txt" ||
     pathname === "/openapi.json" ||
+    pathname === "/n8n-template.json" ||
+    pathname === "/robots.txt" ||
+    pathname === "/sitemap.xml" ||
     pathname === "/favicon.ico" ||
     pathname.startsWith("/.well-known/") ||
     pathname.startsWith("/api/v1/")
