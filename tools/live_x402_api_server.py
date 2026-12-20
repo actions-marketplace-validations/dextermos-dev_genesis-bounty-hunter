@@ -4540,7 +4540,12 @@ window.addEventListener('DOMContentLoaded', function() {{
         fwd = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
         ip = fwd or (request.client.host if request.client else "unknown")
         cost = float(server_instance.ENDPOINT_PRICING.get(endpoint, 0.0))
-        if endpoint in ("/api/v1/guard/compress-and-protect", "/api/v1/harness/audit-pr"):
+        if endpoint in (
+            "/api/v1/guard/compress-and-protect",
+            "/api/v1/harness/audit-pr",
+            "/api/v1/agent/aeo-audit",
+            "/api/v1/agent/domain-enrich",
+        ):
             daily_limit = 2
             tier_tag = "saas_wedge"
         elif cost >= 0.015:

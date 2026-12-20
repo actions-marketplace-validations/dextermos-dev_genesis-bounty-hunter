@@ -1638,6 +1638,11 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(n8n.status_code, 200)
         self.assertEqual(len(n8n.json()["nodes"]), 3)
 
+        with patch("tools.live_x402_api_server.requests.get", side_effect=fake_get), patch("tools.live_x402_api_server.requests.head", side_effect=fake_head):
+            aeo_http = client.post("/api/v1/agent/aeo-audit?trial=1", json={"url": "https://example.org"})
+            self.assertEqual(aeo_http.status_code, 200)
+            self.assertEqual(aeo_http.json()["data"]["aeo_score"], 100)
+
     def test_30_saas_landing_robots_and_sitemap(self):
         from fastapi.testclient import TestClient
 
