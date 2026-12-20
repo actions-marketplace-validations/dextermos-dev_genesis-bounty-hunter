@@ -3078,7 +3078,7 @@ function activatePack() {{
                     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
                     "currency": "USDC",
                     "payTo": server_instance.OFFICIAL_SETTLEMENT_WALLET,
-                    "facilitator": "https://x402.org/facilitator",
+                    "facilitator": "https://facilitator.payai.network",
                 },
                 {
                     "protocol": "x402",
