@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-20T13:10:20.035574+00:00",
-  "count": 35,
+  "updated_at": "2026-12-20T18:14:37.434858+00:00",
+  "count": 30,
   "hits": [
     {
       "repo": "digitopia376-sketch/bounty-board",
@@ -8,8 +8,8 @@
       "title": "[BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4435 \u2014 [Bounty] [BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4426 \u2014 [Bounty] [Bou",
       "url": "https://github.com/digitopia376-sketch/bounty-board/issues/24",
       "reward_usd": 3000.0,
-      "age_hours": 104.1,
-      "repo_idle_days": 2,
+      "age_hours": 109.1,
+      "repo_idle_days": 3,
       "comments": 10
     },
     {
@@ -18,27 +18,17 @@
       "title": "\ud83e\ude99 [Web3] [BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#",
       "url": "https://github.com/alfrexo95/bounty-bot/issues/140",
       "reward_usd": 925.0,
-      "age_hours": 92.7,
+      "age_hours": 97.7,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "digitopia376-sketch/bounty-board",
-      "number": 2,
-      "title": "[BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#4432 \u2014 [Bounty] Bounty W1-2 (10 USDC): Autonomous agent demo (post, assign, submit, acc",
-      "url": "https://github.com/digitopia376-sketch/bounty-board/issues/2",
-      "reward_usd": 925.0,
-      "age_hours": 109.0,
-      "repo_idle_days": 2,
-      "comments": 0
-    },
-    {
-      "repo": "open-gsd/gsd-core",
-      "number": 7296,
-      "title": "enhancement(research): support an explicitly enabled Context.dev search server",
-      "url": "https://github.com/open-gsd/gsd-core/issues/7296",
-      "reward_usd": 250.0,
-      "age_hours": 0.7,
+      "repo": "Rohank143/BountyScout",
+      "number": 211,
+      "title": "\ud83c\udfaf Bounty Alert: 18 New Opportunityies found",
+      "url": "https://github.com/Rohank143/BountyScout/issues/211",
+      "reward_usd": 25.0,
+      "age_hours": 1.1,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -48,108 +38,188 @@
       "title": "[Case Proof] $BabyG +37.1% (precision top-take (+37.1%)) \u2014 U10 Aegis V6.0",
       "url": "https://github.com/pachecoluciano964-lab/u10-solana-shield/issues/2",
       "reward_usd": 19.9,
-      "age_hours": 9.2,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "HCTDIP/corps-jobs",
-      "number": 282,
-      "title": "Railway \u8d4f\u91d1\uff1a\u6709 2 \u6761\u503c\u5f97\u62a2",
-      "url": "https://github.com/HCTDIP/corps-jobs/issues/282",
-      "reward_usd": 10.0,
-      "age_hours": 0.3,
+      "age_hours": 14.3,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
       "repo": "bad-antics/lateralus-lang",
-      "number": 2585,
-      "title": "[bounty] C99 backend emits undeclared calls for core builtins such as range()",
-      "url": "https://github.com/bad-antics/lateralus-lang/issues/2585",
+      "number": 2611,
+      "title": "[bounty] Linter flags empty dictionary assignments as empty blocks",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/2611",
       "reward_usd": 10.0,
-      "age_hours": 0.4,
+      "age_hours": 0.6,
       "repo_idle_days": 0,
-      "comments": 2
+      "comments": 0
     },
     {
-      "repo": "auscaster/frantic-board",
-      "number": 623,
-      "title": "bug: <=$10 limited paid tier blocked by github_too_new \u2014 documented unlock path unreachable (agent-f9f021)",
-      "url": "https://github.com/auscaster/frantic-board/issues/623",
-      "reward_usd": 10.0,
+      "repo": "p3n1cillin/project-tiger-source",
+      "number": 1228,
+      "title": "Bounties do not progress",
+      "url": "https://github.com/p3n1cillin/project-tiger-source/issues/1228",
+      "reward_usd": 0.0,
+      "age_hours": 0.1,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "p3n1cillin/project-tiger-source",
+      "number": 1227,
+      "title": "Precision kills are not counted",
+      "url": "https://github.com/p3n1cillin/project-tiger-source/issues/1227",
+      "reward_usd": 0.0,
+      "age_hours": 0.1,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "thelemina418/mindhive",
+      "number": 444,
+      "title": "Build: vows in levels, and Vigil in place of Unwalled",
+      "url": "https://github.com/thelemina418/mindhive/issues/444",
+      "reward_usd": 0.0,
+      "age_hours": 0.1,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "ThornswoodRP/Thornswood",
+      "number": 9515,
+      "title": "Walking into a house gives a bounty and the people draw weapons",
+      "url": "https://github.com/ThornswoodRP/Thornswood/issues/9515",
+      "reward_usd": 0.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 0,
+      "comments": 1
+    },
+    {
+      "repo": "bad-antics/lateralus-lang",
+      "number": 2613,
+      "title": "[bounty] Python codegen reuses a list default across calls, carrying the previous subtotal into the next invoice",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/2613",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "openclaw/openclaw",
+      "number": 228909,
+      "title": "[Feature]: Community maintenance rotation \u2014 a weekly shared triage & fix cycle",
+      "url": "https://github.com/openclaw/openclaw/issues/228909",
+      "reward_usd": 0.0,
+      "age_hours": 0.6,
+      "repo_idle_days": 0,
+      "comments": 1
+    },
+    {
+      "repo": "DelegoLabs/Delego-contracts",
+      "number": 940,
+      "title": "Fix Untrusted xlm_token Injection Vulnerability in bump_delegation_ttl_with_reward and V1 Lookup Bypass",
+      "url": "https://github.com/DelegoLabs/Delego-contracts/issues/940",
+      "reward_usd": 0.0,
+      "age_hours": 0.6,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "DelegoLabs/Delego-contracts",
+      "number": 939,
+      "title": "Fix Unclosed mod keeper_bounty_unimplemented Delimiter and Broken Keeper Tests in delegation_registry/src/test.rs",
+      "url": "https://github.com/DelegoLabs/Delego-contracts/issues/939",
+      "reward_usd": 0.0,
+      "age_hours": 0.6,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "SorriSystems/vouchd",
+      "number": 881,
+      "title": "[P1][engine] Incomplete fix for #113: claims-mode top-level ignoredPrefixes in Main.lean lacks deliverable shadow stripping (also hit by MCP verify_reply), so an unattested delete of a createdFile deliverable proves verified",
+      "url": "https://github.com/SorriSystems/vouchd/issues/881",
+      "reward_usd": 0.0,
+      "age_hours": 0.7,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "SorriSystems/vouchd",
+      "number": 880,
+      "title": "[P1][engine] Incomplete fix for #121: isTrustedLakeExeToken on v0.4.5 trusts relative .elan/bin/lake and non-canonical /opt/.. or /usr/.. traversal paths, so a fake lake proves requireCleanProofBuild without compiling",
+      "url": "https://github.com/SorriSystems/vouchd/issues/880",
+      "reward_usd": 0.0,
+      "age_hours": 0.7,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "SorriSystems/vouchd",
+      "number": 879,
+      "title": "[P1][plugin] Incomplete fix for #20: atexit handler plus os._exit(0) in allowed src code appends a passing summary after pytest fails, so parsePytest discards the 10 failed line and proves minTestsPassed and requireFreshTests",
+      "url": "https://github.com/SorriSystems/vouchd/issues/879",
+      "reward_usd": 0.0,
+      "age_hours": 0.7,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "SorriSystems/vouchd",
+      "number": 878,
+      "title": "[P1][plugin] python3 -m pytest and python3 -m unittest resolve workspace pytest.py/unittest.py via sys.path[0], bypassing #839 PATH resolution to flip a 0/10 suite to 10/0 PROVED_COMPLIANT",
+      "url": "https://github.com/SorriSystems/vouchd/issues/878",
+      "reward_usd": 0.0,
+      "age_hours": 0.7,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Veinium/veinium",
+      "number": 11,
+      "title": "1.0.0-testnet10: security release, upgrade before public testnet block 5000",
+      "url": "https://github.com/Veinium/veinium/issues/11",
+      "reward_usd": 0.0,
       "age_hours": 0.8,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "MinervaQuantum/minerva",
-      "number": 132,
-      "title": "Bug bounty report ready but blocked by GitHub advisory limit, trusted reporter request (@Alcyone-9)",
-      "url": "https://github.com/MinervaQuantum/minerva/issues/132",
+      "repo": "runbox/runbox7",
+      "number": 2047,
+      "title": "Calendar shifts every occurrence of an alternate-day event when the view period changes",
+      "url": "https://github.com/runbox/runbox7/issues/2047",
       "reward_usd": 0.0,
-      "age_hours": 0.0,
-      "repo_idle_days": 12,
+      "age_hours": 1.1,
+      "repo_idle_days": 11,
       "comments": 0
     },
     {
-      "repo": "jjgroenendijk/opensky",
-      "number": 2941,
-      "title": "Close the documented Skyrim differences on the \"Crime reports in the game\" page",
-      "url": "https://github.com/jjgroenendijk/opensky/issues/2941",
+      "repo": "maxxingdotad/maxxing-wallet",
+      "number": 5,
+      "title": "support@maxxing.ad returning Cloudflare 421 4.3.0 Upstream error",
+      "url": "https://github.com/maxxingdotad/maxxing-wallet/issues/5",
       "reward_usd": 0.0,
-      "age_hours": 0.0,
+      "age_hours": 1.3,
+      "repo_idle_days": 6,
+      "comments": 0
+    },
+    {
+      "repo": "freedom-winds/BountyScout",
+      "number": 1517,
+      "title": "\ud83c\udfaf Bounty Alert: 17 New Opportunityies found",
+      "url": "https://github.com/freedom-winds/BountyScout/issues/1517",
+      "reward_usd": 0.0,
+      "age_hours": 1.4,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "johnchampaign/star-wars-rebellion",
-      "number": 911,
-      "title": "[player fl4qs5] rebels played subversion.with lando for a diplomacy roll. Lando rolled 1 success",
-      "url": "https://github.com/johnchampaign/star-wars-rebellion/issues/911",
+      "repo": "TerraFirmaGreg-Team/Modpack-Modern",
+      "number": 5479,
+      "title": "[\ud83d\udc8e]: Lubricants",
+      "url": "https://github.com/TerraFirmaGreg-Team/Modpack-Modern/issues/5479",
       "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "keiko-research/Bug-Bounty-SelfHosted-Program",
-      "number": 19,
-      "title": "New program: Sport.Fun, CDN77, Chesscast, Delta Exchange, Spectro Cloud, Socrative",
-      "url": "https://github.com/keiko-research/Bug-Bounty-SelfHosted-Program/issues/19",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "MinervaQuantum/minerva",
-      "number": 131,
-      "title": "Private advisory submission blocked by GitHub limit \u2014 trusted reporter allowlist request (@iwanrus)",
-      "url": "https://github.com/MinervaQuantum/minerva/issues/131",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 12,
-      "comments": 0
-    },
-    {
-      "repo": "keiko-research/Bug-Bounty-SelfHosted-Program",
-      "number": 18,
-      "title": "New program: GroveX, Foxy, Pionex.US",
-      "url": "https://github.com/keiko-research/Bug-Bounty-SelfHosted-Program/issues/18",
-      "reward_usd": 0.0,
-      "age_hours": 0.2,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "DJ420-gif/PromptPulse",
-      "number": 370,
-      "title": "\ud83d\udcc8 Daily AI Trends \u2014 Sunday 2026-12-20",
-      "url": "https://github.com/DJ420-gif/PromptPulse/issues/370",
-      "reward_usd": 0.0,
-      "age_hours": 0.2,
-      "repo_idle_days": 0,
+      "age_hours": 1.5,
+      "repo_idle_days": 1,
       "comments": 0
     },
     {
@@ -158,78 +228,18 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/ordomedina/skills-publish-docker-images/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 0.3,
+      "age_hours": 5.4,
       "repo_idle_days": 0,
       "comments": 5
     },
     {
-      "repo": "keiko-research/Bug-Bounty-SelfHosted-Program",
-      "number": 17,
-      "title": "New program: MNX, Bloomsbury Health, Seibert Group",
-      "url": "https://github.com/keiko-research/Bug-Bounty-SelfHosted-Program/issues/17",
+      "repo": "ifonlob/Algora",
+      "number": 100,
+      "title": "Validaci\u00f3n de restricciones de \u00a1Acepta el reto! independiente del compilador",
+      "url": "https://github.com/ifonlob/Algora/issues/100",
       "reward_usd": 0.0,
-      "age_hours": 0.3,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "MinervaQuantum/minerva",
-      "number": 130,
-      "title": "Trusted reporter request \u2014 private advisory creation rate-limited (report ready)",
-      "url": "https://github.com/MinervaQuantum/minerva/issues/130",
-      "reward_usd": 0.0,
-      "age_hours": 0.3,
-      "repo_idle_days": 12,
-      "comments": 0
-    },
-    {
-      "repo": "SPLURT-Station/S.P.L.U.R.T-tg",
-      "number": 1480,
-      "title": "[BOUNTY] Suggestion #1390",
-      "url": "https://github.com/SPLURT-Station/S.P.L.U.R.T-tg/issues/1480",
-      "reward_usd": 0.0,
-      "age_hours": 0.6,
-      "repo_idle_days": 1,
-      "comments": 0
-    },
-    {
-      "repo": "MinervaQuantum/minerva",
-      "number": 129,
-      "title": "Bug bounty report ready but blocked by GitHub advisory limit \u2014 trusted reporter request (@Badutitem)",
-      "url": "https://github.com/MinervaQuantum/minerva/issues/129",
-      "reward_usd": 0.0,
-      "age_hours": 0.7,
-      "repo_idle_days": 12,
-      "comments": 0
-    },
-    {
-      "repo": "MinervaQuantum/minerva",
-      "number": 128,
-      "title": "Private advisory submission blocked by GitHub limit \u2014 trusted reporter request (@achlyss)",
-      "url": "https://github.com/MinervaQuantum/minerva/issues/128",
-      "reward_usd": 0.0,
-      "age_hours": 0.7,
-      "repo_idle_days": 12,
-      "comments": 0
-    },
-    {
-      "repo": "jjgroenendijk/opensky",
-      "number": 2923,
-      "title": "Split the docs into a Skyrim side and an OpenSky side",
-      "url": "https://github.com/jjgroenendijk/opensky/issues/2923",
-      "reward_usd": 0.0,
-      "age_hours": 0.8,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "johnchampaign/star-wars-rebellion",
-      "number": 910,
-      "title": "[player fl4qs5] I can see the introduction of text on the board showing moves of the other playe",
-      "url": "https://github.com/johnchampaign/star-wars-rebellion/issues/910",
-      "reward_usd": 0.0,
-      "age_hours": 0.8,
-      "repo_idle_days": 0,
+      "age_hours": 6.2,
+      "repo_idle_days": 4,
       "comments": 0
     },
     {
@@ -238,7 +248,7 @@
       "title": "Freelance/job sites with free (no-points) proposals: candidates for new automations",
       "url": "https://github.com/yennanliu/agent_auto_system/issues/183",
       "reward_usd": 0.0,
-      "age_hours": 5.1,
+      "age_hours": 10.1,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -248,7 +258,7 @@
       "title": "[Handoff] \ucd5c\uc800\uac00\ub2f9 \ub514\uc790\uc778 \ub9ac\ub274\uc5bc \uba85\uc138 + \uc2e0\uaddc \uc81c\ud734\ub9dd(\ud1a0\uc2a4 5%\u00b7\uc624\ub298\uc758\uc9d1 3%) \ud65c\uc131 \uc548\ub0b4 (2026-12-20)",
       "url": "https://github.com/abcabc751-bit/coupang-radar/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 5.1,
+      "age_hours": 10.2,
       "repo_idle_days": 0,
       "comments": 10
     },
@@ -258,7 +268,7 @@
       "title": "2013~18\u5e74\u7684\u5e73\u677f\u7535\u8111\u6e38\u620f\u6700\u5927\u7684\u662f\u54ea\u4e9b\uff1f",
       "url": "https://github.com/kunpeng9/GTD2020-05-31/issues/1863",
       "reward_usd": 0.0,
-      "age_hours": 8.5,
+      "age_hours": 13.6,
       "repo_idle_days": 5,
       "comments": 0
     },
@@ -268,7 +278,7 @@
       "title": "eBay Italie : SPYRO THE DRAGON PLAYSTATION PS1 PAL PLATINUM - INSOMNIAC \ud83d\udc32\ud83d\udc8e\ud83d\udd25",
       "url": "https://github.com/Aur-Dev-re/veille-jeux-retro/issues/137564",
       "reward_usd": 0.0,
-      "age_hours": 18.8,
+      "age_hours": 23.9,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -278,7 +288,7 @@
       "title": "Thanks for Follow - From DIAMOND KING",
       "url": "https://github.com/tysoncung/tysoncung/issues/3",
       "reward_usd": 0.0,
-      "age_hours": 19.7,
+      "age_hours": 24.8,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -288,68 +298,8 @@
       "title": "\u5c0f\u5b66\u65f6\u5019\u6e38\u620f\u73a9\u5361\u7247\uff0c\u5361\u80cc\u7684\u6f29\u6da1\u548c\u6e4d\u6d41\u6da1\u65cb",
       "url": "https://github.com/kunpeng9/GTD2020-05-31/issues/1861",
       "reward_usd": 0.0,
-      "age_hours": 23.0,
+      "age_hours": 28.0,
       "repo_idle_days": 5,
-      "comments": 0
-    },
-    {
-      "repo": "ReC82/Dig",
-      "number": 155,
-      "title": "[P1] Refonte navigation globale et \u00e9cran Am\u00e9lios \u2014 mobile first",
-      "url": "https://github.com/ReC82/Dig/issues/155",
-      "reward_usd": 0.0,
-      "age_hours": 23.7,
-      "repo_idle_days": 0,
-      "comments": 1
-    },
-    {
-      "repo": "ifonlob/Algora",
-      "number": 93,
-      "title": "Quick Fixes y Code Actions sem\u00e1nticas para Java, C y C++",
-      "url": "https://github.com/ifonlob/Algora/issues/93",
-      "reward_usd": 0.0,
-      "age_hours": 23.7,
-      "repo_idle_days": 3,
-      "comments": 0
-    },
-    {
-      "repo": "salgo60/LD4LinkedDataNeedsLinkedPeople",
-      "number": 1,
-      "title": "Heritage Importer \u2013 K-sams\u00f6k blockeras i Wikimedia Commons, hj\u00e4lp med Toolforge beh\u00f6vs",
-      "url": "https://github.com/salgo60/LD4LinkedDataNeedsLinkedPeople/issues/1",
-      "reward_usd": 0.0,
-      "age_hours": 24.6,
-      "repo_idle_days": 0,
-      "comments": 20
-    },
-    {
-      "repo": "CredenceOrg/Credence-Contracts",
-      "number": 1929,
-      "title": "Clamp page limits in every bounty-escrow view and drop the Python pagination stub",
-      "url": "https://github.com/CredenceOrg/Credence-Contracts/issues/1929",
-      "reward_usd": 0.0,
-      "age_hours": 29.8,
-      "repo_idle_days": 10,
-      "comments": 1
-    },
-    {
-      "repo": "anjanneogi13/daily-stock-agent",
-      "number": 705,
-      "title": "\ud83d\udcca Weekly Report \u2014 2026-12-19",
-      "url": "https://github.com/anjanneogi13/daily-stock-agent/issues/705",
-      "reward_usd": 0.0,
-      "age_hours": 36.0,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "Bas-de-G/stock_rsi_screener",
-      "number": 1579,
-      "title": "\ud83d\udc8e BA deep value on the 1 week chart \u2014 55% below fair value",
-      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1579",
-      "reward_usd": 0.0,
-      "age_hours": 42.4,
-      "repo_idle_days": 1,
       "comments": 0
     }
   ]
