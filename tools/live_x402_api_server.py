@@ -2954,7 +2954,7 @@ def create_fastapi_app(verify_onchain: bool = True):
     @app.get("/")
     def root(request: Request):
         accept = request.headers.get("accept", "").lower()
-        if "text/html" in accept and "application/json" not in accept:
+        if "application/json" not in accept or "text/html" in accept:
             rows_html = "".join(
                 f"<tr><td><code>{html.escape(ep)}</code></td>"
                 f"<td><strong>${html.escape(meta['price'])}</strong></td>"
