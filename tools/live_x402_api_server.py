@@ -3138,6 +3138,7 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
         <option value="webhook_relay_pro">Webhook Relay Pro ($10 USDC · 10,000 calls)</option>
       </select>
       <input id="tx_in" placeholder="Paste Base 0x... / Solana signature / Nano hash" />
+      <button class="btn btn-emerald" onclick="payWithBaseWallet()">Pay with Wallet (Base USDC)</button>
       <button class="btn btn-primary" onclick="activatePack()">Activate X-Genesis-Key</button>
     </div>
     <pre id="key_out" style="display:none;margin-top:10px"></pre>
@@ -3191,7 +3192,8 @@ function runCustomTarget(mode) {{
       var data = d.data || d;
       if (mode === 'aeo' && data.aeo_score !== undefined) {{
         var recs = (data.recommendations || []).map(x => '<li>' + x + '</li>').join('') || '<li>All core AI-Readiness checks passed!</li>';
-        vis.innerHTML = '<div class="score-row"><div class="score-badge">' + data.aeo_score + '/100 &middot; Grade ' + (data.grade || '-') + '</div><div><strong>' + (data.target || raw) + '</strong><div style="font-size:12px;color:var(--muted)">AEO AI-Readiness Score</div></div></div><ul style="margin:6px 0 8px;padding-left:18px;font-size:13px">' + recs + '</ul><details><summary style="font-size:12px">Raw JSON</summary><pre>' + JSON.stringify(d, null, 2) + '</pre></details>';
+        var shareUrl = window.location.origin + '/?url=' + encodeURIComponent(data.target || raw);
+        vis.innerHTML = '<div class="score-row"><div class="score-badge">' + data.aeo_score + '/100 &middot; Grade ' + (data.grade || '-') + '</div><div><strong>' + (data.target || raw) + '</strong><div style="font-size:12px;color:var(--muted)">AEO AI-Readiness Score &middot; <button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(\'' + shareUrl + '\');this.textContent=\'Copied!\'">Copy Shareable Link</button></div></div></div><ul style="margin:6px 0 8px;padding-left:18px;font-size:13px">' + recs + '</ul><details><summary style="font-size:12px">Raw JSON</summary><pre>' + JSON.stringify(d, null, 2) + '</pre></details>';
       }} else {{
         vis.innerHTML = '<pre style="margin:0">' + JSON.stringify(d, null, 2) + '</pre>';
       }}
@@ -3217,6 +3219,36 @@ function activatePack() {{
     .then(r => r.json()).then(d => {{ out.textContent = JSON.stringify(d, null, 2); }})
     .catch(e => {{ out.textContent = 'Error: ' + e; }});
 }}
+async function payWithBaseWallet() {{
+  var out = document.getElementById('key_out');
+  out.style.display = 'block';
+  if (!window.ethereum) {{ out.textContent = 'No browser wallet detected (install MetaMask, Coinbase Wallet, or Rabby) or send USDC manually and paste tx_hash.'; return; }}
+  var amounts = {{x402_micro_100:250000, team_5k:29000000, pro_25k:99000000, pr_harness_pro:19000000, token_guard_pro:15000000, webhook_relay_pro:10000000}};
+  var plan = document.getElementById('plan_sel').value;
+  var units = amounts[plan] || 250000;
+  try {{
+    out.textContent = 'Connecting wallet & switching to Base Mainnet (8453)...';
+    var accs = await window.ethereum.request({{method:'eth_requestAccounts'}});
+    try {{ await window.ethereum.request({{method:'wallet_switchEthereumChain', params:[{{chainId:'0x2105'}}]}}); }} catch (e) {{}}
+    var toPad = '{server_instance.OFFICIAL_SETTLEMENT_WALLET}'.toLowerCase().replace('0x','').padStart(64,'0');
+    var amtPad = units.toString(16).padStart(64,'0');
+    var data = '0xa9059cbb' + toPad + amtPad;
+    out.textContent = 'Confirm Base USDC transfer in your wallet...';
+    var txHash = await window.ethereum.request({{method:'eth_sendTransaction', params:[{{from:accs[0], to:'0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', data:data}}]}});
+    document.getElementById('tx_in').value = txHash;
+    out.textContent = 'Tx sent: ' + txHash + ' — waiting 6s for Base block confirmation...';
+    setTimeout(activatePack, 6000);
+  }} catch (err) {{
+    out.textContent = 'Wallet payment cancelled or failed: ' + (err.message || err);
+  }}
+}}
+window.addEventListener('DOMContentLoaded', function() {{
+  var qs = new URLSearchParams(window.location.search);
+  var u = qs.get('url');
+  var d = qs.get('domain');
+  if (u) {{ document.getElementById('targetUrlInput').value = u; runCustomTarget('aeo'); }}
+  else if (d) {{ document.getElementById('targetUrlInput').value = d; runCustomTarget('enrich'); }}
+}});
 </script>
 </body></html>"""
             return HTMLResponse(content=page, status_code=200)

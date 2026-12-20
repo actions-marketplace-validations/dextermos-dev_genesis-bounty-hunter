@@ -1646,6 +1646,8 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(html_page.status_code, 200)
         self.assertIn("targetUrlInput", html_page.text)
         self.assertIn("application/ld+json", html_page.text)
+        self.assertIn("payWithBaseWallet", html_page.text)
+        self.assertIn("Copy Shareable Link", html_page.text)
 
         rb = client.get("/robots.txt")
         self.assertEqual(rb.status_code, 200)
