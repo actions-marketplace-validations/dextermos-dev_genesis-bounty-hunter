@@ -974,14 +974,28 @@ class LiveX402MicroServiceServer:
         checks: Dict[str, Any] = {}
         recommendations: List[str] = []
 
-        # 1. Homepage meta + JSON-LD + canonical
+        # 1. Homepage meta + JSON-LD + non-JS plain text
+        site_title = parsed.netloc
+        site_desc = f"Official website and documentation for {parsed.netloc}."
+        plain_text_chars = 0
         try:
             home = requests.get(origin, headers=headers, timeout=6, allow_redirects=True)
             html_head = home.text[:80_000]
-            has_title = bool(re.search(r"<title[^>]*>[^<]{3,}</title>", html_head, re.I))
-            has_meta_desc = bool(re.search(r'<meta[^>]+name=["\']description["\']', html_head, re.I))
+            tm = re.search(r"<title[^>]*>(.*?)</title>", html_head, re.I | re.S)
+            if tm and len(tm.group(1).strip()) >= 3:
+                site_title = re.sub(r"\s+", " ", html.unescape(tm.group(1))).strip()[:140]
+            dm = re.search(r'<meta[^>]+name=["\']description["\'][^>]+content=["\']([^"\']+)["\']', html_head, re.I)
+            if not dm:
+                dm = re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+name=["\']description["\']', html_head, re.I)
+            if dm and dm.group(1).strip():
+                site_desc = re.sub(r"\s+", " ", html.unescape(dm.group(1))).strip()[:240]
+            has_title = bool(tm and len(tm.group(1).strip()) >= 3)
+            has_meta_desc = bool(dm and dm.group(1).strip())
             has_og = bool(re.search(r'<meta[^>]+property=["\']og:title["\']', html_head, re.I))
             json_ld_count = len(re.findall(r'application/ld\+json', html_head, re.I))
+            stripped = re.sub(r"<(script|style|noscript)[^>]*>[\s\S]*?</\1>", " ", html_head, flags=re.I)
+            stripped = re.sub(r"<[^>]+>", " ", stripped)
+            plain_text_chars = len(re.sub(r"\s+", " ", stripped).strip())
             if has_title and has_meta_desc:
                 score += 20
             else:
@@ -990,12 +1004,15 @@ class LiveX402MicroServiceServer:
                 score += 20
             else:
                 recommendations.append("Embed Schema.org JSON-LD (<script type='application/ld+json'>) for entity clarity.")
+            if plain_text_chars < 200:
+                recommendations.append("Ensure core copy renders server-side (plain_text_chars < 200; AI bots skip client JS).")
             checks["homepage"] = {
                 "status_code": home.status_code,
                 "has_title": has_title,
                 "has_meta_description": has_meta_desc,
                 "has_og_title": has_og,
                 "json_ld_blocks": json_ld_count,
+                "plain_text_chars": plain_text_chars,
             }
         except Exception as exc:
             checks["homepage"] = {"error": str(exc)}
@@ -1055,12 +1072,41 @@ class LiveX402MicroServiceServer:
         checks["discovery_manifests"] = manifests
 
         grade = "A" if score >= 85 else ("B" if score >= 70 else ("C" if score >= 50 else "D"))
+        generated_llms = (
+            f"# {site_title}\n\n"
+            f"> {site_desc}\n\n"
+            f"## Key Pages\n"
+            f"- [Homepage]({origin}/)\n"
+            f"- [Sitemap]({origin}/sitemap.xml)\n\n"
+            f"## AI Crawler Policy\n"
+            f"Generated via Genesis Sovereign AEO Auditor (https://genesis-x402-edge.dextermos-485.workers.dev/)\n"
+        )
+        generated_robots = (
+            "User-agent: *\nAllow: /\n\n"
+            "User-agent: GPTBot\nAllow: /\n\n"
+            "User-agent: OAI-SearchBot\nAllow: /\n\n"
+            "User-agent: ClaudeBot\nAllow: /\n\n"
+            "User-agent: PerplexityBot\nAllow: /\n\n"
+            f"Sitemap: {origin}/sitemap.xml\n"
+        )
+        generated_json_ld = json.dumps({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": site_title,
+            "url": origin,
+            "description": site_desc,
+        }, indent=2)
         return {
             "target": origin,
             "aeo_score": min(100, score),
             "grade": grade,
             "checks": checks,
             "recommendations": recommendations,
+            "generated_fixes": {
+                "llms_txt": generated_llms,
+                "robots_txt": generated_robots,
+                "json_ld": generated_json_ld,
+            },
         }
 
     def _fetch_dex_quote(self, payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -2954,7 +3000,7 @@ def create_fastapi_app(verify_onchain: bool = True):
     @app.get("/")
     def root(request: Request):
         accept = request.headers.get("accept", "").lower()
-        if "text/html" in accept and "application/json" not in accept:
+        if "application/json" not in accept or "text/html" in accept:
             rows_html = "".join(
                 f"<tr><td><code>{html.escape(ep)}</code></td>"
                 f"<td><strong>${html.escape(meta['price'])}</strong></td>"
@@ -3138,6 +3184,7 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
         <option value="webhook_relay_pro">Webhook Relay Pro ($10 USDC · 10,000 calls)</option>
       </select>
       <input id="tx_in" placeholder="Paste Base 0x... / Solana signature / Nano hash" />
+      <button class="btn btn-emerald" onclick="payWithBaseWallet()">Pay with Wallet (Base USDC)</button>
       <button class="btn btn-primary" onclick="activatePack()">Activate X-Genesis-Key</button>
     </div>
     <pre id="key_out" style="display:none;margin-top:10px"></pre>
@@ -3190,8 +3237,12 @@ function runCustomTarget(mode) {{
     .then(d => {{
       var data = d.data || d;
       if (mode === 'aeo' && data.aeo_score !== undefined) {{
+        window.__lastGeneratedLlms = (data.generated_fixes && data.generated_fixes.llms_txt) || '';
         var recs = (data.recommendations || []).map(x => '<li>' + x + '</li>').join('') || '<li>All core AI-Readiness checks passed!</li>';
-        vis.innerHTML = '<div class="score-row"><div class="score-badge">' + data.aeo_score + '/100 &middot; Grade ' + (data.grade || '-') + '</div><div><strong>' + (data.target || raw) + '</strong><div style="font-size:12px;color:var(--muted)">AEO AI-Readiness Score</div></div></div><ul style="margin:6px 0 8px;padding-left:18px;font-size:13px">' + recs + '</ul><details><summary style="font-size:12px">Raw JSON</summary><pre>' + JSON.stringify(d, null, 2) + '</pre></details>';
+        var shareUrl = window.location.origin + '/?url=' + encodeURIComponent(data.target || raw);
+        var badgeMd = '[![AEO Score](' + window.location.origin + '/badge/aeo?score=' + data.aeo_score + '&grade=' + encodeURIComponent(data.grade || 'A') + ')](' + shareUrl + ')';
+        window.__lastBadgeMd = badgeMd;
+        vis.innerHTML = '<div class="score-row"><div class="score-badge">' + data.aeo_score + '/100 &middot; Grade ' + (data.grade || '-') + '</div><div><strong>' + (data.target || raw) + '</strong><div style="font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(\'' + shareUrl + '\');this.textContent=\'Copied Link!\'">Copy Shareable Link</button><button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(window.__lastGeneratedLlms);this.textContent=\'Copied /llms.txt!\'">Copy Generated /llms.txt</button><button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(window.__lastBadgeMd);this.textContent=\'Copied Badge!\'">Copy Embeddable Badge</button></div></div></div><ul style="margin:6px 0 8px;padding-left:18px;font-size:13px">' + recs + '</ul><details><summary style="font-size:12px">Raw JSON &amp; Generated Fixes</summary><pre>' + JSON.stringify(d, null, 2) + '</pre></details>';
       }} else {{
         vis.innerHTML = '<pre style="margin:0">' + JSON.stringify(d, null, 2) + '</pre>';
       }}
@@ -3217,6 +3268,36 @@ function activatePack() {{
     .then(r => r.json()).then(d => {{ out.textContent = JSON.stringify(d, null, 2); }})
     .catch(e => {{ out.textContent = 'Error: ' + e; }});
 }}
+async function payWithBaseWallet() {{
+  var out = document.getElementById('key_out');
+  out.style.display = 'block';
+  if (!window.ethereum) {{ out.textContent = 'No browser wallet detected (install MetaMask, Coinbase Wallet, or Rabby) or send USDC manually and paste tx_hash.'; return; }}
+  var amounts = {{x402_micro_100:250000, team_5k:29000000, pro_25k:99000000, pr_harness_pro:19000000, token_guard_pro:15000000, webhook_relay_pro:10000000}};
+  var plan = document.getElementById('plan_sel').value;
+  var units = amounts[plan] || 250000;
+  try {{
+    out.textContent = 'Connecting wallet & switching to Base Mainnet (8453)...';
+    var accs = await window.ethereum.request({{method:'eth_requestAccounts'}});
+    try {{ await window.ethereum.request({{method:'wallet_switchEthereumChain', params:[{{chainId:'0x2105'}}]}}); }} catch (e) {{}}
+    var toPad = '{server_instance.OFFICIAL_SETTLEMENT_WALLET}'.toLowerCase().replace('0x','').padStart(64,'0');
+    var amtPad = units.toString(16).padStart(64,'0');
+    var data = '0xa9059cbb' + toPad + amtPad;
+    out.textContent = 'Confirm Base USDC transfer in your wallet...';
+    var txHash = await window.ethereum.request({{method:'eth_sendTransaction', params:[{{from:accs[0], to:'0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', data:data}}]}});
+    document.getElementById('tx_in').value = txHash;
+    out.textContent = 'Tx sent: ' + txHash + ' — waiting 6s for Base block confirmation...';
+    setTimeout(activatePack, 6000);
+  }} catch (err) {{
+    out.textContent = 'Wallet payment cancelled or failed: ' + (err.message || err);
+  }}
+}}
+window.addEventListener('DOMContentLoaded', function() {{
+  var qs = new URLSearchParams(window.location.search);
+  var u = qs.get('url');
+  var d = qs.get('domain');
+  if (u) {{ document.getElementById('targetUrlInput').value = u; runCustomTarget('aeo'); }}
+  else if (d) {{ document.getElementById('targetUrlInput').value = d; runCustomTarget('enrich'); }}
+}});
 </script>
 </body></html>"""
             return HTMLResponse(content=page, status_code=200)
@@ -3518,6 +3599,22 @@ function activatePack() {{
                 "payTo": server_instance.OFFICIAL_SETTLEMENT_WALLET,
             },
         }
+
+    @app.get("/badge/aeo", include_in_schema=False)
+    def badge_aeo(score: int = 100, grade: str = "A"):
+        sc = max(0, min(100, int(score)))
+        gr = html.escape(str(grade)[:2])
+        color = "#10b981" if sc >= 85 else ("#0ea5e9" if sc >= 70 else ("#f59e0b" if sc >= 50 else "#ef4444"))
+        svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="168" height="20" role="img">'
+            '<rect width="78" height="20" rx="3" fill="#0f172a"/>'
+            f'<rect x="78" width="90" height="20" rx="3" fill="{color}"/>'
+            '<g fill="#fff" text-anchor="middle" font-family="Verdana,sans-serif" font-size="11">'
+            '<text x="39" y="14">AEO Ready</text>'
+            f'<text x="123" y="14">{sc}/100 ({gr})</text>'
+            '</g></svg>'
+        )
+        return Response(content=svg, media_type="image/svg+xml")
 
     @app.get("/robots.txt", include_in_schema=False)
     def robots_txt():
@@ -4342,7 +4439,7 @@ function activatePack() {{
             "Free discovery endpoints (/, /health, /.well-known/x402, /.well-known/agent.json, /llms.txt, /mcp, /favicon.ico) require no payment. "
             "All /api/v1/* endpoints accept Base L2 USDC payments via RFC-x402 v2 (PAYMENT-SIGNATURE EIP-3009 or Base tx_hash)."
         )
-        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/ai-plugin.json", "/.well-known/security.txt", "/security.txt", "/.well-known/skill.md", "/api/v1/discover", "/llms.txt", "/n8n-template.json", "/robots.txt", "/sitemap.xml", "/mcp", "/health", "/api/status", "/favicon.ico"}
+        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/ai-plugin.json", "/.well-known/security.txt", "/security.txt", "/.well-known/skill.md", "/api/v1/discover", "/llms.txt", "/n8n-template.json", "/badge/aeo", "/robots.txt", "/sitemap.xml", "/mcp", "/health", "/api/status", "/favicon.ico"}
         for route_path, path_item in schema.get("paths", {}).items():
             if route_path in free_paths:
                 for op in path_item.values():
@@ -4443,7 +4540,12 @@ function activatePack() {{
         fwd = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
         ip = fwd or (request.client.host if request.client else "unknown")
         cost = float(server_instance.ENDPOINT_PRICING.get(endpoint, 0.0))
-        if endpoint in ("/api/v1/guard/compress-and-protect", "/api/v1/harness/audit-pr"):
+        if endpoint in (
+            "/api/v1/guard/compress-and-protect",
+            "/api/v1/harness/audit-pr",
+            "/api/v1/agent/aeo-audit",
+            "/api/v1/agent/domain-enrich",
+        ):
             daily_limit = 2
             tier_tag = "saas_wedge"
         elif cost >= 0.015:
@@ -4560,6 +4662,22 @@ function activatePack() {{
             "top_paths": top_paths,
             "recent_user_agents": traffic_stats["recent_user_agents"],
         }
+
+    @app.get("/badge/aeo", include_in_schema=False)
+    def badge_aeo(score: int = 100, grade: str = "A"):
+        sc = max(0, min(100, int(score)))
+        gr = html.escape(str(grade)[:2])
+        color = "#10b981" if sc >= 85 else ("#0ea5e9" if sc >= 70 else ("#f59e0b" if sc >= 50 else "#ef4444"))
+        svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="168" height="20" role="img">'
+            '<rect width="78" height="20" rx="3" fill="#0f172a"/>'
+            f'<rect x="78" width="90" height="20" rx="3" fill="{color}"/>'
+            '<g fill="#fff" text-anchor="middle" font-family="Verdana,sans-serif" font-size="11">'
+            '<text x="39" y="14">AEO Ready</text>'
+            f'<text x="123" y="14">{sc}/100 ({gr})</text>'
+            '</g></svg>'
+        )
+        return Response(content=svg, media_type="image/svg+xml")
 
     @app.get("/robots.txt", include_in_schema=False)
     def robots_txt():

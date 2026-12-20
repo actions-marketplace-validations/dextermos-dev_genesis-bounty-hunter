@@ -352,16 +352,108 @@ function renderTrack1Gateway() {
     <div class="table-card-container" style="padding:16px;margin-bottom:16px;">
       <div style="font-weight:700;margin-bottom:10px;">Canales Activos de Distribución (Coste $0)</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        <a href="${esc(gw.url || "https://genesis-x402-gateway.onrender.com")}" target="_blank" class="action-btn primary">Gateway Live ↗</a>
+        <a href="https://genesis-x402-edge.dextermos-485.workers.dev/" target="_blank" class="action-btn primary">🌐 Landing SaaS (Edge) ↗</a>
+        <a href="${esc(gw.url || "https://genesis-x402-gateway.onrender.com")}" target="_blank" class="action-btn">Gateway Origin ↗</a>
+        <a href="https://genesis-x402-edge.dextermos-485.workers.dev/n8n-template.json" target="_blank" class="action-btn">n8n Workflow ↗</a>
+        <a href="https://satohub.ai/resources/genesis-sovereign-x402" target="_blank" class="action-btn">SatoHub #9 ↗</a>
         <a href="${esc(gw.npm_url || "https://www.npmjs.com/package/genesis-x402-mcp")}" target="_blank" class="action-btn">npm v3.0.2 ↗</a>
         <a href="https://glama.ai/mcp/servers/dextermos-dev/genesis-bounty-hunter" target="_blank" class="action-btn">Glama (Nota B) ↗</a>
         <a href="${esc(gw.tensorblock_url || "https://tensorblock.co/mcp/servers/github-dextermos-dev-genesis-bounty-hunter-19e5ddb1")}" target="_blank" class="action-btn">TensorBlock Index ↗</a>
         <a href="${esc(gw.registry_url || "https://registry.modelcontextprotocol.io/v0/servers?search=genesis-x402")}" target="_blank" class="action-btn">MCP Registry ↗</a>
+        <a href="https://github.com/PayAINetwork/payai-website/issues/164" target="_blank" class="action-btn">PayAI #164 ↗</a>
+        <a href="https://github.com/chatmcp/mcpso/issues/10152" target="_blank" class="action-btn">MCP.so #10152 ↗</a>
+        <a href="https://github.com/Drudley/indexagentica/issues/124" target="_blank" class="action-btn">IndexAgentica #124 ↗</a>
         <a href="https://github.com/punkpeye/awesome-mcp-servers/pull/22480" target="_blank" class="action-btn">PR awesome-mcp #22480 ↗</a>
         <a href="${esc(gw.awesome_remote_mcp_pr || "https://github.com/punkpeye/awesome-remote-mcp-servers/pull/7837")}" target="_blank" class="action-btn">PR awesome-remote #7837 ↗</a>
         <a href="https://github.com/X402blockchains/awesome-x402/pull/49" target="_blank" class="action-btn">PR awesome-x402 #49 ↗</a>
       </div>
     </div>
+
+    ${(() => {
+      const ha = globalData.hermes_activity || {};
+      const entries = Array.isArray(ha.entries) ? ha.entries : [];
+      if (!entries.length) return "";
+      const latest = entries[0];
+      const older = entries.slice(1, 20);
+      const toBullets = (txt) => {
+        const clean = String(txt || "").trim();
+        if (!clean || clean === "-") return "<li>—</li>";
+        const parts = clean.split(/(?:\.\s+|\;\s+|\n+)/).map((s) => s.trim().replace(/\.$/, "")).filter(Boolean);
+        return parts.slice(0, 4).map((p) => `<li style="margin-bottom:3px;">${esc(p)}</li>`).join("");
+      };
+      const jobBadge = (job) => {
+        const j = String(job || "").toLowerCase();
+        if (j.includes("x402")) return `<span style="background:rgba(56,189,248,0.16);color:#38bdf8;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:700;">⚡ x402</span>`;
+        if (j.includes("self") || j.includes("mejora")) return `<span style="background:rgba(168,85,247,0.16);color:#c084fc;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:700;">🧠 Auto-Mejora</span>`;
+        if (j.includes("bounty") || j.includes("hourly")) return `<span style="background:rgba(245,158,11,0.16);color:#fbbf24;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:700;">🎯 Bounties</span>`;
+        return `<span style="background:rgba(148,163,184,0.16);color:#cbd5e1;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:700;">⚙️ Sistema</span>`;
+      };
+      const formatLocalDateTime = (iso) => {
+        if (!iso) return "—";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return String(iso);
+        return d.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" }) +
+          " · " +
+          d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+      };
+      const renderEntry = (e) => {
+        const needsUser = e.user_action_required && !/^ninguna/i.test(e.user_action_required.trim());
+        const artifacts = Array.isArray(e.created_artifacts) ? e.created_artifacts : [];
+        const kpis = String(e.kpi_snapshot || "").split("|").map((s) => s.trim()).filter(Boolean);
+        return `
+        <div style="padding:12px 14px;border-radius:10px;background:rgba(15,23,42,0.62);border:1px solid rgba(148,163,184,0.16);font-size:0.82rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              ${jobBadge(e.job)}
+              <span style="color:#e2e8f0;font-size:0.8rem;font-weight:600;">🕒 ${esc(formatLocalDateTime(e.timestamp))}</span>
+            </div>
+            <span style="font-weight:600;font-size:0.78rem;color:${needsUser ? "#fbbf24" : "#34d399"};">
+              ${needsUser ? "⚠️ " + esc(e.user_action_required) : "✓ Autónomo"}
+            </span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:8px;">
+            <div style="background:rgba(30,41,59,0.55);padding:8px 10px;border-radius:8px;">
+              <div style="color:#94a3b8;font-weight:700;font-size:0.75rem;margin-bottom:4px;">🔍 QUÉ REVISÓ</div>
+              <ul style="margin:0;padding-left:16px;color:#e2e8f0;line-height:1.35;">${toBullets(e.analyzed)}</ul>
+            </div>
+            <div style="background:rgba(30,41,59,0.55);padding:8px 10px;border-radius:8px;">
+              <div style="color:#34d399;font-weight:700;font-size:0.75rem;margin-bottom:4px;">🛠️ QUÉ MEJORÓ / IMPLANTÓ</div>
+              <ul style="margin:0;padding-left:16px;color:#e2e8f0;line-height:1.35;">${toBullets(e.improved_or_implemented)}</ul>
+            </div>
+          </div>
+          ${artifacts.length ? `
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;">
+              <span style="color:#94a3b8;font-size:0.75rem;font-weight:700;">📦 Entregables:</span>
+              ${artifacts.map((a) => `<span style="background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.22);color:#bae6fd;padding:2px 8px;border-radius:6px;font-size:0.75rem;">${esc(a)}</span>`).join("")}
+            </div>` : ""}
+          ${kpis.length ? `
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-top:6px;border-top:1px solid rgba(148,163,184,0.12);">
+              ${kpis.map((k) => `<span style="background:rgba(16,185,129,0.1);color:#a7f3d0;padding:2px 8px;border-radius:6px;font-size:0.75rem;">${esc(k)}</span>`).join("")}
+            </div>` : ""}
+        </div>`;
+      };
+      return `
+      <div class="table-card-container" style="padding:16px;margin-bottom:16px;border-left:3px solid #10b981;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;">🤖 Actividad Autónoma de Hermes (24/7 · ${esc(ha.provider || "FreeLLMAPI")})</div>
+            <div style="font-size:0.76rem;color:#94a3b8;margin-top:2px;">Cadencia (0 tokens): 🔥 Keep-Alive 10m · ⚡ Ciclo Completo x402 + Competencia + Bounties cada 30m</div>
+          </div>
+          <span class="badge-pill" style="background:rgba(16,185,129,0.14);color:#34d399;">Ciclo continuo · ${entries.length} rondas</span>
+        </div>
+        ${renderEntry(latest)}
+        ${older.length ? `
+          <details style="margin-top:10px;">
+            <summary style="cursor:pointer;color:#94a3b8;font-size:0.82rem;font-weight:600;user-select:none;">
+              Ver historial anterior (${older.length} rondas más)
+            </summary>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;max-height:280px;overflow-y:auto;padding-right:4px;">
+              ${older.map((e) => renderEntry(e)).join("")}
+            </div>
+          </details>
+        ` : ""}
+      </div>`;
+    })()}
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:16px;">
       <div class="table-card-container" style="padding:16px;">

@@ -1629,12 +1629,19 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             self.assertEqual(res["status"], 200)
             self.assertEqual(res["data"]["aeo_score"], 100)
             self.assertEqual(res["data"]["grade"], "A")
+            self.assertIn("llms_txt", res["data"]["generated_fixes"])
+            self.assertIn("Example SaaS", res["data"]["generated_fixes"]["llms_txt"])
 
         app = create_fastapi_app(verify_onchain=False)
         client = TestClient(app)
         n8n = client.get("/n8n-template.json")
         self.assertEqual(n8n.status_code, 200)
         self.assertEqual(len(n8n.json()["nodes"]), 3)
+
+        with patch("tools.live_x402_api_server.requests.get", side_effect=fake_get), patch("tools.live_x402_api_server.requests.head", side_effect=fake_head):
+            aeo_http = client.post("/api/v1/agent/aeo-audit?trial=1", json={"url": "https://example.org"})
+            self.assertEqual(aeo_http.status_code, 200)
+            self.assertEqual(aeo_http.json()["data"]["aeo_score"], 100)
 
     def test_30_saas_landing_robots_and_sitemap(self):
         from fastapi.testclient import TestClient
@@ -1646,6 +1653,8 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(html_page.status_code, 200)
         self.assertIn("targetUrlInput", html_page.text)
         self.assertIn("application/ld+json", html_page.text)
+        self.assertIn("payWithBaseWallet", html_page.text)
+        self.assertIn("Copy Shareable Link", html_page.text)
 
         rb = client.get("/robots.txt")
         self.assertEqual(rb.status_code, 200)
@@ -1654,6 +1663,11 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         sm = client.get("/sitemap.xml")
         self.assertEqual(sm.status_code, 200)
         self.assertIn("<urlset", sm.text)
+
+        bg = client.get("/badge/aeo?score=92&grade=A")
+        self.assertEqual(bg.status_code, 200)
+        self.assertIn("AEO Ready", bg.text)
+        self.assertIn("92/100 (A)", bg.text)
 
 
 if __name__ == "__main__":
