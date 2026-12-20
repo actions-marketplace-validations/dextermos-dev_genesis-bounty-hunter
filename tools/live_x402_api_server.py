@@ -77,6 +77,7 @@ class LiveX402MicroServiceServer:
         "/api/v1/shield/batch-threat": "Batch Multichain Circle USDC Compliance & Threat Screener: screens up to 20 EVM addresses in 1 call for USDC isBlacklisted (5 chains) & drainer risk (GET ?addresses=0x...,0x... or POST JSON).",
         "/api/v1/market/dex-quote": "Real-Time On-Chain DEX Swap Quote (Base & Solana): live liquidity, estimated output, price impact & pool routing via Jupiter / DexScreener (GET ?chain=base&sell_token=USDC&buy_token=ETH&amount=100).",
         "/api/v1/agent/domain-enrich": "B2B Domain & Company Intelligence Enricher: DNS/MX email provider, SPF/DMARC security, tech-stack, social links & GitHub org discovery (GET ?domain=example.com).",
+        "/api/v1/agent/aeo-audit": "AEO & AI-Readiness Auditor (ChatGPT/Claude/Perplexity): scores robots.txt AI-crawler access, /llms.txt, JSON-LD Schema.org, meta tags & /.well-known/x402 (GET ?url=https://example.com).",
         "/api/v1/base/tx-preflight": "Base L2 Transaction Preflight & Approval Guard: inspects calldata for unlimited ERC-20 approvals, Permit2 signatures & drainer selectors (GET ?to=0x...&data=0x...).",
         "/api/v1/base/wallet-age": "Base L2 Wallet Age & Anti-Sybil Activity Scorer: checks nonce, ETH/USDC balance, contract status & activity tier (GET ?address=0x...).",
         "/api/v1/market/defi-yield": "Live DeFi Yield & Pool Finder (Base & Solana): ranks highest-APY/TVL DefiLlama pools by token & chain (GET ?chain=base&token=USDC).",
@@ -113,6 +114,7 @@ class LiveX402MicroServiceServer:
         "/api/v1/shield/batch-threat": {"addresses": "Comma-separated EVM addresses (up to 20)", "chain": "base|ethereum"},
         "/api/v1/market/dex-quote": {"chain": "base|solana", "sell_token": "Input token symbol or address", "buy_token": "Output token symbol or address", "amount": "Input amount"},
         "/api/v1/agent/domain-enrich": {"domain": "Domain name (e.g. stripe.com)"},
+        "/api/v1/agent/aeo-audit": {"url": "Public website URL or domain to audit for AI Answer Engine Optimization (e.g. https://stripe.com)"},
         "/api/v1/base/tx-preflight": {"to": "Target EVM contract address (0x...)", "data": "Hex calldata (0x...)"},
         "/api/v1/base/wallet-age": {"address": "Base L2 wallet address (0x...)"},
         "/api/v1/market/defi-yield": {"chain": "base|solana|ethereum", "token": "Underlying token symbol (e.g. USDC, ETH)"},
@@ -149,6 +151,7 @@ class LiveX402MicroServiceServer:
         "/api/v1/base/wallet-intel": 0.004,
         "/api/v1/github/repo-audit": 0.005,
         "/api/v1/agent/domain-enrich": 0.004,
+        "/api/v1/agent/aeo-audit": 0.015,
         "/api/v1/base/tx-preflight": 0.005,
         "/api/v1/agent/package-trust": 0.004,
         "/api/v1/mcp/audit-server": 0.005,
@@ -951,6 +954,113 @@ class LiveX402MicroServiceServer:
             "mx_records": mx_records,
             "email_security": email_security,
             "http": http_info,
+        }
+
+    def _audit_aeo_readiness(self, url_or_domain: str) -> Dict[str, Any]:
+        """Audit how well a public website is optimized for AI Answer Engines (ChatGPT, Claude, Perplexity)."""
+        raw = (url_or_domain or "").strip()
+        if not raw:
+            return {"error": "Missing url or domain parameter"}
+        if not raw.startswith(("http://", "https://")):
+            raw = f"https://{raw}"
+        if not self._is_public_http_url(raw):
+            return {"error": "Blocked unsafe or non-public target URL", "url": raw}
+        from urllib.parse import urlparse
+        parsed = urlparse(raw)
+
+        origin = f"{parsed.scheme}://{parsed.netloc}"
+        headers = {"User-Agent": "Genesis-x402-AEO-Auditor/3.0"}
+        score = 0
+        checks: Dict[str, Any] = {}
+        recommendations: List[str] = []
+
+        # 1. Homepage meta + JSON-LD + canonical
+        try:
+            home = requests.get(origin, headers=headers, timeout=6, allow_redirects=True)
+            html_head = home.text[:80_000]
+            has_title = bool(re.search(r"<title[^>]*>[^<]{3,}</title>", html_head, re.I))
+            has_meta_desc = bool(re.search(r'<meta[^>]+name=["\']description["\']', html_head, re.I))
+            has_og = bool(re.search(r'<meta[^>]+property=["\']og:title["\']', html_head, re.I))
+            json_ld_count = len(re.findall(r'application/ld\+json', html_head, re.I))
+            if has_title and has_meta_desc:
+                score += 20
+            else:
+                recommendations.append("Add descriptive <title> and <meta name='description'> tags on the homepage.")
+            if json_ld_count > 0:
+                score += 20
+            else:
+                recommendations.append("Embed Schema.org JSON-LD (<script type='application/ld+json'>) for entity clarity.")
+            checks["homepage"] = {
+                "status_code": home.status_code,
+                "has_title": has_title,
+                "has_meta_description": has_meta_desc,
+                "has_og_title": has_og,
+                "json_ld_blocks": json_ld_count,
+            }
+        except Exception as exc:
+            checks["homepage"] = {"error": str(exc)}
+            recommendations.append("Ensure the homepage responds quickly over HTTPS without bot-blocking.")
+
+        # 2. robots.txt AI crawler access
+        ai_bots = ["GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Google-Extended"]
+        blocked_bots: List[str] = []
+        try:
+            rb = requests.get(f"{origin}/robots.txt", headers=headers, timeout=5)
+            if rb.status_code == 200:
+                txt = rb.text
+                for bot in ai_bots:
+                    if re.search(rf"User-agent:\s*{bot}[\s\S]{{0,120}}Disallow:\s*/\s*$", txt, re.I | re.M):
+                        blocked_bots.append(bot)
+                score += 20 if not blocked_bots else 5
+                checks["robots_txt"] = {"present": True, "blocked_ai_bots": blocked_bots}
+                if blocked_bots:
+                    recommendations.append(f"Unblock AI search crawlers in robots.txt: {', '.join(blocked_bots)}.")
+            else:
+                score += 10
+                checks["robots_txt"] = {"present": False, "status_code": rb.status_code}
+                recommendations.append("Publish /robots.txt explicitly welcoming GPTBot, ClaudeBot, and PerplexityBot.")
+        except Exception as exc:
+            checks["robots_txt"] = {"error": str(exc)}
+
+        # 3. /llms.txt presence & markdown links
+        try:
+            llms = requests.get(f"{origin}/llms.txt", headers=headers, timeout=5)
+            ok_llms = llms.status_code == 200 and len(llms.text.strip()) >= 80
+            if ok_llms:
+                score += 25
+            else:
+                recommendations.append("Publish /llms.txt with product summary, pricing, and markdown links for LLMs.")
+            checks["llms_txt"] = {
+                "present": ok_llms,
+                "status_code": llms.status_code,
+                "char_count": len(llms.text) if llms.status_code == 200 else 0,
+            }
+        except Exception as exc:
+            checks["llms_txt"] = {"present": False, "error": str(exc)}
+
+        # 4. Agentic & Machine Discovery manifests
+        manifests = {}
+        for mpath in ("/.well-known/x402", "/.well-known/agent.json", "/sitemap.xml"):
+            try:
+                mr = requests.head(f"{origin}{mpath}", headers=headers, timeout=4, allow_redirects=True)
+                manifests[mpath] = mr.status_code == 200
+            except Exception:
+                manifests[mpath] = False
+        if manifests.get("/sitemap.xml"):
+            score += 10
+        else:
+            recommendations.append("Publish /sitemap.xml so AI search engines index all product & docs pages.")
+        if manifests.get("/.well-known/x402") or manifests.get("/.well-known/agent.json"):
+            score += 5
+        checks["discovery_manifests"] = manifests
+
+        grade = "A" if score >= 85 else ("B" if score >= 70 else ("C" if score >= 50 else "D"))
+        return {
+            "target": origin,
+            "aeo_score": min(100, score),
+            "grade": grade,
+            "checks": checks,
+            "recommendations": recommendations,
         }
 
     def _fetch_dex_quote(self, payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -2213,6 +2323,9 @@ class LiveX402MicroServiceServer:
         elif endpoint == "/api/v1/agent/domain-enrich":
             dom = str(payload.get("domain", payload.get("url", "")))
             result = self._get_cached(f"domain:{dom.lower()}", lambda: self._fetch_domain_enrich(dom))
+        elif endpoint == "/api/v1/agent/aeo-audit":
+            target_u = str(payload.get("url", payload.get("domain", "")))
+            result = self._get_cached(f"aeo:{target_u.lower()}", lambda: self._audit_aeo_readiness(target_u))
         elif endpoint == "/api/v1/base/tx-preflight":
             result = self._preflight_base_tx(payload)
         elif endpoint == "/api/v1/agent/package-trust":
@@ -2593,6 +2706,16 @@ def create_fastapi_app(verify_onchain: bool = True):
                 "required": ["domain"],
             },
         },
+        "/api/v1/agent/aeo-audit": {
+            "summary": "AEO & AI-Readiness Auditor for ChatGPT/Claude/Perplexity ($0.015)",
+            "description": "{ url } in -> { target, aeo_score, grade, checks, recommendations[] } out. Scores robots.txt AI-crawler access, /llms.txt, JSON-LD Schema.org, meta tags & /.well-known/x402 readiness.",
+            "price": "0.015",
+            "schema": {
+                "type": "object",
+                "properties": {"url": {"type": "string", "description": "Public website URL or domain (e.g. https://stripe.com)"}},
+                "required": ["url"],
+            },
+        },
         "/api/v1/base/tx-preflight": {
             "summary": "Base L2 Tx Preflight & Approval Risk ($0.005)",
             "description": "Decode calldata, simulate eth_call on Base L2, and check GoPlus address security before signing.",
@@ -2857,6 +2980,7 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
   <a href="https://tryponcho.com/m/genesis-x402-gateway.onrender.com">Merchant Checkout</a> &middot;
   <a href="/openapi.json">OpenAPI 3.1</a> &middot;
   <a href="/llms.txt">llms.txt</a> &middot;
+  <a href="/n8n-template.json">n8n B2B Workflow</a> &middot;
   <a href="/.well-known/skill.md">SKILL.md</a> &middot;
   <a href="/.well-known/agent.json">agent.json</a>
 </p>
@@ -2872,6 +2996,8 @@ th,td{{text-align:left;padding:10px;border-bottom:1px solid #1e293b}} a{{color:#
 <pre>{{"mcpServers":{{"genesis-x402":{{"command":"npx","args":["-y","genesis-x402-mcp"]}}}}}}</pre>
 <h2>Live Playground (No Wallet Required · 1–2 Free Calls/Day)</h2>
 <p style="display:flex;flex-wrap:wrap;gap:8px">
+  <button onclick="runTrial('/api/v1/agent/aeo-audit?trial=1', {{url:'https://example.org'}})" style="background:#0ea5e9;color:#ffffff;border:none;padding:9px 14px;border-radius:6px;font-weight:700;cursor:pointer">Try AEO AI-Readiness Audit (?trial=1)</button>
+  <button onclick="runTrial('/api/v1/agent/domain-enrich?trial=1', {{domain:'stripe.com'}})" style="background:#14b8a6;color:#0b1120;border:none;padding:9px 14px;border-radius:6px;font-weight:700;cursor:pointer">Try B2B Domain Enrich (?trial=1)</button>
   <button onclick="runTrial('/api/v1/guard/compress-and-protect?trial=1', {{content:'<html><body><div>Hello    world</div><script>bad()</script></body></html>', session_id:'demo'}})" style="background:#10b981;color:#0b1120;border:none;padding:9px 14px;border-radius:6px;font-weight:700;cursor:pointer">Try Token Guard (?trial=1)</button>
   <button onclick="runTrial('/api/v1/harness/audit-pr?trial=1', {{diff:'+++ b/app.py\\n+print(42)\\n'}})" style="background:#eab308;color:#0b1120;border:none;padding:9px 14px;border-radius:6px;font-weight:700;cursor:pointer">Try Pre-PR Harness (?trial=1)</button>
   <button onclick="runTrial('/api/v1/webhooks/register?trial=1', {{target_url:'https://example.org/webhook'}})" style="background:#6366f1;color:#ffffff;border:none;padding:9px 14px;border-radius:6px;font-weight:700;cursor:pointer">Try Webhook Relay (?trial=1)</button>
@@ -2968,6 +3094,10 @@ function activatePack() {{
         "/api/v1/base/tx-preflight": {
             "input": {"to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "data": "0x"},
             "output": {"safe": True, "risk_score": 0, "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "gas_estimate": 21000, "warnings": []},
+        },
+        "/api/v1/agent/aeo-audit": {
+            "input": {"url": "https://stripe.com"},
+            "output": {"target": "https://stripe.com", "aeo_score": 85, "grade": "A", "checks": {"llms_txt": {"present": True}}, "recommendations": []},
         },
     }
 
@@ -3224,6 +3354,50 @@ function activatePack() {{
                 "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
                 "payTo": server_instance.OFFICIAL_SETTLEMENT_WALLET,
             },
+        }
+
+    @app.get("/n8n-template.json", include_in_schema=False)
+    def n8n_template():
+        return {
+            "name": "Genesis B2B Domain Enrich + AEO Audit (x402 / X-Genesis-Key)",
+            "nodes": [
+                {
+                    "parameters": {"rule": {"interval": [{"field": "days", "daysInterval": 1}]}},
+                    "name": "Daily Schedule",
+                    "type": "n8n-nodes-base.scheduleTrigger",
+                    "typeVersion": 1,
+                    "position": [240, 300],
+                },
+                {
+                    "parameters": {
+                        "method": "POST",
+                        "url": "https://genesis-x402-edge.dextermos-485.workers.dev/api/v1/agent/domain-enrich",
+                        "sendHeaders": True,
+                        "headerParameters": {"parameters": [{"name": "X-Genesis-Key", "value": "YOUR_GENESIS_KEY"}]},
+                        "sendBody": True,
+                        "bodyParameters": {"parameters": [{"name": "domain", "value": "stripe.com"}]},
+                    },
+                    "name": "B2B Domain Enrich",
+                    "type": "n8n-nodes-base.httpRequest",
+                    "typeVersion": 4,
+                    "position": [480, 220],
+                },
+                {
+                    "parameters": {
+                        "method": "POST",
+                        "url": "https://genesis-x402-edge.dextermos-485.workers.dev/api/v1/agent/aeo-audit",
+                        "sendHeaders": True,
+                        "headerParameters": {"parameters": [{"name": "X-Genesis-Key", "value": "YOUR_GENESIS_KEY"}]},
+                        "sendBody": True,
+                        "bodyParameters": {"parameters": [{"name": "url", "value": "https://stripe.com"}]},
+                    },
+                    "name": "AEO AI-Readiness Audit",
+                    "type": "n8n-nodes-base.httpRequest",
+                    "typeVersion": 4,
+                    "position": [480, 380],
+                },
+            ],
+            "connections": {"Daily Schedule": {"main": [[{"node": "B2B Domain Enrich", "type": "main", "index": 0}, {"node": "AEO AI-Readiness Audit", "type": "main", "index": 0}]]}},
         }
 
     @app.get("/.well-known/openapi.json", include_in_schema=False)
@@ -3980,7 +4154,7 @@ function activatePack() {{
             "Free discovery endpoints (/, /health, /.well-known/x402, /.well-known/agent.json, /llms.txt, /mcp, /favicon.ico) require no payment. "
             "All /api/v1/* endpoints accept Base L2 USDC payments via RFC-x402 v2 (PAYMENT-SIGNATURE EIP-3009 or Base tx_hash)."
         )
-        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/ai-plugin.json", "/.well-known/security.txt", "/security.txt", "/.well-known/skill.md", "/api/v1/discover", "/llms.txt", "/mcp", "/health", "/api/status", "/favicon.ico"}
+        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/ai-plugin.json", "/.well-known/security.txt", "/security.txt", "/.well-known/skill.md", "/api/v1/discover", "/llms.txt", "/n8n-template.json", "/mcp", "/health", "/api/status", "/favicon.ico"}
         for route_path, path_item in schema.get("paths", {}).items():
             if route_path in free_paths:
                 for op in path_item.values():

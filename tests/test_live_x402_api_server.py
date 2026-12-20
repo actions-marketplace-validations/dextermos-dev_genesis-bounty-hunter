@@ -98,7 +98,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         wk = client.get("/.well-known/x402")
         self.assertEqual(wk.status_code, 200)
-        self.assertEqual(len(wk.json()["resources"]), 33)
+        self.assertEqual(len(wk.json()["resources"]), 34)
         wk_json = client.get("/.well-known/x402.json")
         self.assertEqual(wk_json.status_code, 200)
 
@@ -111,7 +111,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         ag = client.get("/.well-known/agent.json")
         self.assertEqual(ag.status_code, 200)
-        self.assertEqual(len(ag.json()["skills"]), 33)
+        self.assertEqual(len(ag.json()["skills"]), 34)
 
         g402 = client.get("/api/v1/market/funding-board")
         self.assertEqual(g402.status_code, 402)
@@ -532,7 +532,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         ac_resp = client.get("/.well-known/agent-card.json")
         self.assertEqual(ac_resp.status_code, 200)
-        self.assertEqual(len(ac_resp.json()["skills"]), 33)
+        self.assertEqual(len(ac_resp.json()["skills"]), 34)
 
         opr_resp = client.get("/.well-known/oauth-protected-resource/mcp")
         self.assertEqual(opr_resp.status_code, 200)
@@ -1605,6 +1605,36 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             self.assertIn(p, paths)
             ex = paths[p]["post"]["responses"]["200"]["content"]["application/json"]["example"]
             self.assertTrue(isinstance(ex, dict) and len(ex) > 0)
+
+    def test_29_aeo_audit_and_n8n_template(self):
+        from fastapi.testclient import TestClient
+
+        class FakeResp:
+            def __init__(self, status_code=200, text=""):
+                self.status_code = status_code
+                self.text = text
+
+        def fake_get(url, **kwargs):
+            if url.endswith("/robots.txt"):
+                return FakeResp(200, "User-agent: *\nAllow: /\n")
+            if url.endswith("/llms.txt"):
+                return FakeResp(200, "# Example\n" + "x" * 100)
+            return FakeResp(200, '<html><head><title>Example SaaS</title><meta name="description" content="AI tools"><script type="application/ld+json">{}</script></head></html>')
+
+        def fake_head(url, **kwargs):
+            return FakeResp(200, "")
+
+        with patch("tools.live_x402_api_server.requests.get", side_effect=fake_get), patch("tools.live_x402_api_server.requests.head", side_effect=fake_head):
+            res = self.server.handle_request("/api/v1/agent/aeo-audit", {"url": "https://example.org"}, allow_free_trial=True)
+            self.assertEqual(res["status"], 200)
+            self.assertEqual(res["data"]["aeo_score"], 100)
+            self.assertEqual(res["data"]["grade"], "A")
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+        n8n = client.get("/n8n-template.json")
+        self.assertEqual(n8n.status_code, 200)
+        self.assertEqual(len(n8n.json()["nodes"]), 3)
 
 
 if __name__ == "__main__":
