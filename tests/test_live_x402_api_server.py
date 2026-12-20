@@ -1629,6 +1629,8 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             self.assertEqual(res["status"], 200)
             self.assertEqual(res["data"]["aeo_score"], 100)
             self.assertEqual(res["data"]["grade"], "A")
+            self.assertIn("llms_txt", res["data"]["generated_fixes"])
+            self.assertIn("Example SaaS", res["data"]["generated_fixes"]["llms_txt"])
 
         app = create_fastapi_app(verify_onchain=False)
         client = TestClient(app)
@@ -1656,6 +1658,11 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         sm = client.get("/sitemap.xml")
         self.assertEqual(sm.status_code, 200)
         self.assertIn("<urlset", sm.text)
+
+        bg = client.get("/badge/aeo?score=92&grade=A")
+        self.assertEqual(bg.status_code, 200)
+        self.assertIn("AEO Ready", bg.text)
+        self.assertIn("92/100 (A)", bg.text)
 
 
 if __name__ == "__main__":
