@@ -20,12 +20,18 @@ def run_optimization_cycle() -> Dict[str, Any]:
     health = requests.get(f"{GATEWAY_BASE}/health", timeout=12).json()
 
     xd_items: List[Dict[str, Any]] = []
-    try:
-        xd_resp = requests.get("https://api.x402dash.com/v1/endpoints?q=genesis-x402-gateway", timeout=12)
-        if xd_resp.status_code == 200:
-            xd_items = xd_resp.json().get("items", [])
-    except Exception:
-        pass
+    seen_ids = set()
+    for q_host in ("genesis-x402-gateway", "genesis-x402-edge"):
+        try:
+            xd_resp = requests.get(f"https://api.x402dash.com/v1/endpoints?q={q_host}&limit=50", timeout=12)
+            if xd_resp.status_code == 200:
+                for it in xd_resp.json().get("items", []):
+                    eid = it.get("id") or it.get("url")
+                    if eid and eid not in seen_ids:
+                        seen_ids.add(eid)
+                        xd_items.append(it)
+        except Exception:
+            pass
 
     real_hits = int(stats.get("real_api_and_mcp_hits", 0))
     paid_calls = int(stats.get("total_paid_calls", 0))
@@ -38,10 +44,11 @@ def run_optimization_cycle() -> Dict[str, Any]:
     paid_conv_pct = round((paid_calls / real_hits) * 100.0, 4) if real_hits > 0 else 0.0
     mcp_call_ratio_pct = round((tools_call_cnt / tools_list_cnt) * 100.0, 2) if tools_list_cnt > 0 else 0.0
 
-    indexed_urls = {str(it.get("url", "")).rstrip("/") for it in xd_items}
+    from urllib.parse import urlparse
+    indexed_paths = {urlparse(str(it.get("url", ""))).path.rstrip("/") for it in xd_items}
     all_endpoints = list((health.get("pricing") or {}).keys())
     unindexed_on_x402dash = [
-        ep for ep in all_endpoints if f"{GATEWAY_BASE}{ep}" not in indexed_urls
+        ep for ep in all_endpoints if ep.rstrip("/") not in indexed_paths
     ]
     non_get_query = [
         it.get("id") for it in xd_items if it.get("request_shape") != "get-query"

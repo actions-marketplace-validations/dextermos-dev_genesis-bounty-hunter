@@ -82,6 +82,7 @@ class LiveX402MicroServiceServer:
         "/api/v1/base/tx-preflight": "Base L2 Transaction Preflight & Approval Guard: inspects calldata for unlimited ERC-20 approvals, Permit2 signatures & drainer selectors (GET ?to=0x...&data=0x...).",
         "/api/v1/base/wallet-age": "Base L2 Wallet Age & Anti-Sybil Activity Scorer: checks nonce, ETH/USDC balance, contract status & activity tier (GET ?address=0x...).",
         "/api/v1/market/defi-yield": "Live DeFi Yield & Pool Finder (Base & Solana): ranks highest-APY/TVL DefiLlama pools by token & chain (GET ?chain=base&token=USDC).",
+        "/api/v1/market/llm-compute-index": "Live LLM & AI Compute Price Arbitrage Index ($0.005): ranks 200+ live LLM models by $/1M tokens, context window & task fit to cut agent token spend (GET ?task=coding&min_context=32000).",
         "/api/v1/x402/ping": "Multi-rail x402 v2 smoke-test & echo endpoint (Base USDC, Solana USDC SPL & Nano XNO).",
         "/api/v1/agent/injection-check": "Prompt Injection & Jailbreak Firewall: detects direct/indirect prompt injection, system-prompt extraction & credential exfiltration in untrusted text (GET ?text=... or POST JSON).",
         "/api/v1/agent/web-search": "Live Web & Developer Intelligence Search API: returns clean structured JSON search snippets & URLs for AI agents (GET ?query=...&limit=8 or POST JSON).",
@@ -120,6 +121,7 @@ class LiveX402MicroServiceServer:
         "/api/v1/base/tx-preflight": {"to": "Target EVM contract address (0x...)", "data": "Hex calldata (0x...)"},
         "/api/v1/base/wallet-age": {"address": "Base L2 wallet address (0x...)"},
         "/api/v1/market/defi-yield": {"chain": "base|solana|ethereum", "token": "Underlying token symbol (e.g. USDC, ETH)"},
+        "/api/v1/market/llm-compute-index": {"task": "general|coding|reasoning|fast", "min_context": "Minimum context window tokens (default 32000)", "max_price_per_1m": "Max input USD per 1M tokens (optional)"},
         "/api/v1/x402/ping": {"ping": "Optional ping message (default ok)"},
         "/api/v1/shield/url": {"url": "Public URL to check for Web3 phishing or drainer patterns"},
         "/api/v1/agent/injection-check": {"text": "Untrusted text/HTML/prompt to scan for injection or secret exfiltration"},
@@ -145,6 +147,7 @@ class LiveX402MicroServiceServer:
         "/api/v1/market/dex-quote": 0.005,
         "/api/v1/base/wallet-age": 0.003,
         "/api/v1/market/defi-yield": 0.004,
+        "/api/v1/market/llm-compute-index": 0.005,
         "/api/v1/market/early-protocols": 0.005,
         "/api/v1/market/funding-board": 0.008,
         "/api/v1/market/signals-15m": 0.010,
@@ -1141,6 +1144,74 @@ class LiveX402MicroServiceServer:
         base_audit["generated_fixes"]["llms_txt"] = full_llms
         base_audit["pack_tier"] = "multi_page_aeo_bundle"
         return base_audit
+
+    def _fetch_llm_compute_index(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Rank live LLM models by $/1M token cost and context window for agent cost arbitrage."""
+        task = str(payload.get("task") or "general").strip().lower()
+        min_ctx = max(0, int(payload.get("min_context") or 32000))
+        max_price = payload.get("max_price_per_1m")
+        max_p = float(max_price) if max_price not in (None, "") else None
+
+        def _load_models() -> List[Dict[str, Any]]:
+            r = requests.get("https://openrouter.ai/api/v1/models", timeout=8)
+            r.raise_for_status()
+            return (r.json() or {}).get("data") or []
+
+        raw_models = self._get_cached("openrouter_models_index", _load_models)
+        ranked: List[Dict[str, Any]] = []
+        for m in raw_models:
+            mid = str(m.get("id") or "")
+            ctx = int(m.get("context_length") or 0)
+            pricing = m.get("pricing") or {}
+            try:
+                in_1m = round(float(pricing.get("prompt") or 0.0) * 1_000_000, 4)
+                out_1m = round(float(pricing.get("completion") or 0.0) * 1_000_000, 4)
+            except (TypeError, ValueError):
+                continue
+            if ctx < min_ctx or in_1m <= 0:
+                continue
+            if max_p is not None and in_1m > max_p:
+                continue
+            mid_l = mid.lower()
+            if task == "coding" and not any(k in mid_l for k in ("coder", "code", "claude", "deepseek", "qwen", "gpt")):
+                continue
+            if task == "reasoning" and not any(k in mid_l for k in ("r1", "o1", "o3", "o4", "thinking", "reason", "claude", "gemini")):
+                continue
+            ranked.append({
+                "model_id": mid,
+                "name": m.get("name") or mid,
+                "context_length": ctx,
+                "input_usd_per_1m": in_1m,
+                "output_usd_per_1m": out_1m,
+                "blended_usd_per_1m": round((in_1m + out_1m * 2.0) / 3.0, 4),
+            })
+        ranked.sort(key=lambda x: (x["blended_usd_per_1m"], -x["context_length"]))
+        top = ranked[:10]
+        return {
+            "task": task,
+            "min_context": min_ctx,
+            "matched_count": len(ranked),
+            "cheapest_recommended": top[0] if top else None,
+            "top_models": top,
+        }
+
+    def _build_audit_receipt(self, endpoint: str, payload: Dict[str, Any], result: Any, receipt_obj: Dict[str, Any]) -> Dict[str, Any]:
+        """Build a deterministic SHA-256 + HMAC-SHA256 execution receipt for compliance & agent audit logs."""
+        in_hash = hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode("utf-8")).hexdigest()
+        out_hash = hashlib.sha256(json.dumps(result, sort_keys=True, default=str).encode("utf-8")).hexdigest()
+        ts = int(receipt_obj.get("timestamp") or time.time())
+        canonical = f"{endpoint}|{in_hash}|{out_hash}|{ts}|{self.OFFICIAL_SETTLEMENT_WALLET}"
+        signing_key = os.getenv("GENESIS_RECEIPT_SECRET", self.OFFICIAL_SETTLEMENT_WALLET).encode("utf-8")
+        sig = hmac.new(signing_key, canonical.encode("utf-8"), hashlib.sha256).hexdigest()
+        return {
+            "receipt_id": f"rcpt_{sig[:16]}",
+            "endpoint": endpoint,
+            "input_sha256": in_hash,
+            "output_sha256": out_hash,
+            "hmac_sha256": sig,
+            "timestamp_utc": ts,
+            "issuer_wallet": self.OFFICIAL_SETTLEMENT_WALLET,
+        }
 
     def _fetch_dex_quote(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         chain = str(payload.get("chain") or "base").strip().lower()
@@ -2568,6 +2639,8 @@ class LiveX402MicroServiceServer:
                 matched.sort(key=lambda x: x["apy_pct"], reverse=True)
                 return {"chain": chain_f, "token": tok_f or "ALL", "pools_count": len(matched[:15]), "top_pools": matched[:15]}
             result = self._get_cached(f"yields:{chain_f}:{tok_f}", _fetch_yields)
+        elif endpoint == "/api/v1/market/llm-compute-index":
+            result = self._fetch_llm_compute_index(payload)
         else:
             result = {"status": "SUCCESS"}
 
@@ -2593,10 +2666,14 @@ class LiveX402MicroServiceServer:
                 "timestamp": int(time.time()),
             }
 
+        audit_rcpt = self._build_audit_receipt(endpoint, payload, result, receipt_obj)
+        receipt_obj["audit_receipt"] = audit_rcpt
+
         out: Dict[str, Any] = {
             "status": 200,
             "data": result,
             "receipt": receipt_obj,
+            "audit_receipt": audit_rcpt,
         }
         if settlement_response is not None:
             out["settlement_response"] = settlement_response
@@ -2806,6 +2883,18 @@ def create_fastapi_app(verify_onchain: bool = True):
                 "type": "object",
                 "properties": {"url": {"type": "string", "description": "Public website URL or domain (e.g. https://stripe.com)"}},
                 "required": ["url"],
+            },
+        },
+        "/api/v1/market/llm-compute-index": {
+            "summary": "Live LLM & AI Compute Price Arbitrage Index ($0.005)",
+            "description": "{ task, min_context, max_price_per_1m } in -> { cheapest_recommended, top_models[] } out with live $/1M token pricing & context windows.",
+            "price": "0.005",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "task": {"type": "string", "description": "general|coding|reasoning|fast"},
+                    "min_context": {"type": "integer", "description": "Minimum context window tokens (default 32000)"},
+                },
             },
         },
         "/api/v1/base/tx-preflight": {
@@ -3126,7 +3215,7 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
       <span class="pill">Zero-KYC</span>
       <span class="pill">USDC on Base &amp; Solana</span>
       <span class="pill">RFC-x402 v2</span>
-      <span class="pill">19 MCP Tools · 34 Endpoints</span>
+      <span class="pill">19 MCP Tools · {len(endpoint_specs)} Endpoints · SHA-256 Audit Receipts</span>
     </div>
     <h1>Is Your Site Invisible to ChatGPT, Claude &amp; Perplexity?</h1>
     <p>Run an instant AEO AI-Readiness Audit, enrich B2B domains for n8n/outbound, or protect AI agents from prompt injection &amp; drainer transactions. Pay per call or grab a 100-call starter pack for $0.25 USDC.</p>
@@ -3181,7 +3270,7 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
         <div style="font-weight:700;color:var(--muted)">MICRO STARTER</div>
         <div class="price">$0.25 <span>USDC · 100 calls</span></div>
         <ul>
-          <li>Access all 34 endpoints &amp; 19 MCP tools</li>
+          <li>Access all {len(endpoint_specs)} endpoints &amp; 19 MCP tools</li>
           <li>Instant activation via <code>/api/v1/credits/purchase</code></li>
           <li>Ideal for testing AEO &amp; n8n workflows</li>
         </ul>
@@ -3219,7 +3308,9 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
     <div style="margin-bottom:10px">
       <span class="wallet-pill"><strong>Base USDC:</strong> <code>{server_instance.OFFICIAL_SETTLEMENT_WALLET}</code> <button class="btn btn-ghost" onclick="copyText('{server_instance.OFFICIAL_SETTLEMENT_WALLET}')">Copy</button></span>
       <span class="wallet-pill"><strong>Solana USDC:</strong> <code>{server_instance.OFFICIAL_SOLANA_WALLET}</code> <button class="btn btn-ghost" onclick="copyText('{server_instance.OFFICIAL_SOLANA_WALLET}')">Copy</button></span>
+      <span class="wallet-pill"><strong>Nano (XNO · 0 fees):</strong> <code>{server_instance.OFFICIAL_NANO_WALLET}</code> <button class="btn btn-ghost" onclick="copyText('{server_instance.OFFICIAL_NANO_WALLET}')">Copy</button></span>
     </div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Only have ETH or another token? <a href="https://app.uniswap.org/swap?chain=base&amp;outputCurrency=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener" style="color:var(--accent)">Swap to Base USDC in 10s (Uniswap) &rarr;</a></div>
     <div class="input-row">
       <select id="plan_sel" style="background:#070d19;color:#e2e8f0;border:1px solid rgba(148,163,184,0.25);padding:11px 12px;border-radius:10px">
         <option value="x402_micro_100">Micro 100 ($0.25 USDC · 100 calls)</option>
@@ -3286,7 +3377,7 @@ function runCustomTarget(mode) {{
       var d = res.body || {{}};
       var data = d.data || d;
       if (res.status === 402 || d.status === 402 || d.error === 'payment_required') {{
-        vis.innerHTML = '<div style="padding:14px;border-radius:10px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.45)"><div style="font-weight:700;font-size:15px;margin-bottom:6px">Daily Free Trial Limit Reached (2/day)</div><div style="font-size:13px;color:var(--muted);margin-bottom:10px">Unlock <strong>100 calls across all 34 endpoints</strong> for <strong>$0.25 USDC</strong> on Base/Solana — zero account, zero KYC, instant <code>X-Genesis-Key</code>.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-emerald" onclick="selectPack(\'x402_micro_100\');payWithBaseWallet();">Pay $0.25 USDC (1-Click Base Wallet)</button><button class="btn btn-primary" onclick="selectPack(\'team_5k\')">Get Team 5K ($29)</button><button class="btn btn-ghost" onclick="selectPack(\'x402_micro_100\')">Paste TX Hash</button></div></div>';
+        vis.innerHTML = '<div style="padding:14px;border-radius:10px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.45)"><div style="font-weight:700;font-size:15px;margin-bottom:6px">Daily Free Trial Limit Reached (2/day)</div><div style="font-size:13px;color:var(--muted);margin-bottom:10px">Unlock <strong>100 calls across all {len(endpoint_specs)} endpoints</strong> for <strong>$0.25 USDC</strong> on Base/Solana — zero account, zero KYC, instant <code>X-Genesis-Key</code>.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-emerald" onclick="selectPack(\'x402_micro_100\');payWithBaseWallet();">Pay $0.25 USDC (1-Click Base Wallet)</button><button class="btn btn-primary" onclick="selectPack(\'team_5k\')">Get Team 5K ($29)</button><button class="btn btn-ghost" onclick="selectPack(\'x402_micro_100\')">Paste TX Hash</button></div></div>';
         return;
       }}
       if (mode === 'aeo' && data.aeo_score !== undefined) {{
@@ -3325,7 +3416,7 @@ function togglePayQr() {{
   box.style.display = 'block';
   box.innerHTML = '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center"><div><div style="font-size:12px;font-weight:700;margin-bottom:4px">Base L2 USDC ($' + amt + ')</div><img src="' + qrBase + '" alt="Base USDC QR" style="border-radius:8px;background:#fff;padding:4px" /><div style="margin-top:4px"><a href="' + eip681 + '" style="color:var(--accent);font-size:12px">Open Mobile Wallet</a></div></div><div><div style="font-size:12px;font-weight:700;margin-bottom:4px">Solana USDC SPL ($' + amt + ')</div><img src="' + qrSol + '" alt="Solana USDC QR" style="border-radius:8px;background:#fff;padding:4px" /><div style="margin-top:4px"><a href="' + solPay + '" style="color:var(--accent);font-size:12px">Open Solana Pay</a></div></div><div style="flex:1;min-width:200px;font-size:12px;color:var(--muted)">Scan with Coinbase Wallet, MetaMask Mobile, or Phantom to send <strong>$' + amt + ' USDC</strong>, then paste the transaction hash above to activate your <code>X-Genesis-Key</code> immediately.</div></div>';
 }}
-function activatePack() {{
+function activatePack(retriesLeft) {{
   var out = document.getElementById('key_out');
   var plan = document.getElementById('plan_sel').value;
   var tx = document.getElementById('tx_in').value.trim();
@@ -3333,28 +3424,48 @@ function activatePack() {{
   if (!tx) {{ out.textContent = 'Please paste your USDC/Nano transaction hash.'; return; }}
   out.textContent = 'Verifying on-chain...';
   fetch('/api/v1/billing/activate-key', {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify({{plan:plan, tx_hash:tx}})}})
-    .then(r => r.json()).then(d => {{ out.textContent = JSON.stringify(d, null, 2); }})
+    .then(r => r.json())
+    .then(d => {{
+      if (!d.ok && retriesLeft > 0 && /not found/i.test(d.error || '')) {{
+        out.textContent = 'Waiting for Base block confirmation (retrying in 4s)...';
+        setTimeout(function() {{ activatePack(retriesLeft - 1); }}, 4000);
+        return;
+      }}
+      if (d.api_key) {{
+        out.innerHTML = '<div style="color:#34d399;font-weight:700;margin-bottom:6px">X-Genesis-Key Activated (' + (d.credits_remaining || '') + ' calls)</div><code>' + d.api_key + '</code> <button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(\'' + d.api_key + '\');this.textContent=\'Copied!\'">Copy Key</button><pre style="margin-top:8px">' + JSON.stringify(d, null, 2) + '</pre>';
+        return;
+      }}
+      out.textContent = JSON.stringify(d, null, 2);
+    }})
     .catch(e => {{ out.textContent = 'Error: ' + e; }});
 }}
 async function payWithBaseWallet() {{
   var out = document.getElementById('key_out');
   out.style.display = 'block';
-  if (!window.ethereum) {{ out.textContent = 'No browser wallet detected (install MetaMask, Coinbase Wallet, or Rabby) or send USDC manually and paste tx_hash.'; return; }}
+  if (!window.ethereum) {{ out.textContent = 'No browser wallet detected (install MetaMask, Coinbase Wallet, or Rabby) or scan Mobile QR / paste tx_hash.'; return; }}
   var amounts = {{x402_micro_100:250000, team_5k:29000000, pro_25k:99000000, pr_harness_pro:19000000, token_guard_pro:15000000, webhook_relay_pro:10000000}};
   var plan = document.getElementById('plan_sel').value;
   var units = amounts[plan] || 250000;
   try {{
     out.textContent = 'Connecting wallet & switching to Base Mainnet (8453)...';
     var accs = await window.ethereum.request({{method:'eth_requestAccounts'}});
-    try {{ await window.ethereum.request({{method:'wallet_switchEthereumChain', params:[{{chainId:'0x2105'}}]}}); }} catch (e) {{}}
+    try {{
+      await window.ethereum.request({{method:'wallet_switchEthereumChain', params:[{{chainId:'0x2105'}}]}});
+    }} catch (swErr) {{
+      if (swErr && swErr.code === 4902) {{
+        await window.ethereum.request({{method:'wallet_addEthereumChain', params:[{{chainId:'0x2105', chainName:'Base', nativeCurrency:{{name:'Ether', symbol:'ETH', decimals:18}}, rpcUrls:['https://mainnet.base.org'], blockExplorerUrls:['https://basescan.org']}}]}});
+      }} else {{
+        throw swErr;
+      }}
+    }}
     var toPad = '{server_instance.OFFICIAL_SETTLEMENT_WALLET}'.toLowerCase().replace('0x','').padStart(64,'0');
     var amtPad = units.toString(16).padStart(64,'0');
     var data = '0xa9059cbb' + toPad + amtPad;
     out.textContent = 'Confirm Base USDC transfer in your wallet...';
     var txHash = await window.ethereum.request({{method:'eth_sendTransaction', params:[{{from:accs[0], to:'0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', data:data}}]}});
     document.getElementById('tx_in').value = txHash;
-    out.textContent = 'Tx sent: ' + txHash + ' — waiting 6s for Base block confirmation...';
-    setTimeout(activatePack, 6000);
+    out.textContent = 'Tx sent: ' + txHash + ' — waiting 5s for Base block confirmation...';
+    setTimeout(function() {{ activatePack(3); }}, 5000);
   }} catch (err) {{
     out.textContent = 'Wallet payment cancelled or failed: ' + (err.message || err);
   }}
@@ -3376,8 +3487,9 @@ window.addEventListener('DOMContentLoaded', function() {{
             "verify_onchain": server_instance.verify_onchain,
             "settlement_wallet": server_instance.OFFICIAL_SETTLEMENT_WALLET,
             "glama_connector": "https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway",
+            "base_url": "https://genesis-x402-edge.dextermos-485.workers.dev",
             "endpoints": [
-                {"path": k, "method": "POST", "cost_usdc": v}
+                {"path": k, "methods": ["GET", "POST"], "cost_usdc": v}
                 for k, v in server_instance.ENDPOINT_PRICING.items()
             ],
         }
@@ -3414,6 +3526,10 @@ window.addEventListener('DOMContentLoaded', function() {{
         "/api/v1/agent/aeo-pack": {
             "input": {"url": "https://stripe.com"},
             "output": {"target": "https://stripe.com", "aeo_score": 85, "discovered_pages": [{"path": "/", "status": 200}], "pack_tier": "multi_page_aeo_bundle"},
+        },
+        "/api/v1/market/llm-compute-index": {
+            "input": {"task": "coding", "min_context": 32000},
+            "output": {"task": "coding", "cheapest_recommended": {"model_id": "deepseek/deepseek-chat", "input_usd_per_1m": 0.14}, "matched_count": 25},
         },
     }
 
@@ -3597,6 +3713,14 @@ window.addEventListener('DOMContentLoaded', function() {{
             lines.append(f"- `{ep}` (${meta['price']} USDC): {meta['summary']} — {meta['description']}")
         return Response(content="\n".join(lines) + "\n", media_type="text/plain; charset=utf-8")
 
+    @app.get("/llms-full.txt", include_in_schema=False)
+    def llms_full_txt():
+        return llms_txt()
+
+    @app.get("/.well-known/jwks.json", include_in_schema=False)
+    def well_known_jwks():
+        return {"keys": []}
+
     @app.get("/.well-known/skill.md")
     @app.get("/skill.md", include_in_schema=False)
     def well_known_skill_md():
@@ -3609,6 +3733,7 @@ window.addEventListener('DOMContentLoaded', function() {{
     @app.get("/.well-known/agent.json")
     @app.get("/.well-known/agent-card.json")
     @app.get("/.well-known/ard.json", include_in_schema=False)
+    @app.get("/a2a", include_in_schema=False)
     def well_known_agent():
         return {
             "name": "Genesis Sovereign x402 Data & Security Gateway",
@@ -4031,6 +4156,7 @@ window.addEventListener('DOMContentLoaded', function() {{
 
     @app.post("/mcp")
     @app.post("/api/v1/mcp", include_in_schema=False)
+    @app.post("/a2a/rpc", include_in_schema=False)
     async def mcp_endpoint(request: Request):
         json_err = False
         try:
@@ -4529,7 +4655,7 @@ window.addEventListener('DOMContentLoaded', function() {{
             "Free discovery endpoints (/, /health, /.well-known/x402, /.well-known/agent.json, /llms.txt, /mcp, /favicon.ico) require no payment. "
             "All /api/v1/* endpoints accept Base L2 USDC payments via RFC-x402 v2 (PAYMENT-SIGNATURE EIP-3009 or Base tx_hash)."
         )
-        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/ard.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/ai-plugin.json", "/.well-known/security.txt", "/security.txt", "/.well-known/skill.md", "/skill.md", "/api/v1/discover", "/llms.txt", "/n8n-template.json", "/badge/aeo", "/robots.txt", "/sitemap.xml", "/mcp", "/api/v1/mcp", "/sse", "/api/v1/mcp/sse", "/health", "/api/status", "/favicon.ico"}
+        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/ard.json", "/.well-known/jwks.json", "/a2a", "/a2a/rpc", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/ai-plugin.json", "/.well-known/security.txt", "/security.txt", "/.well-known/skill.md", "/skill.md", "/api/v1/discover", "/llms.txt", "/llms-full.txt", "/n8n-template.json", "/badge/aeo", "/robots.txt", "/sitemap.xml", "/mcp", "/api/v1/mcp", "/sse", "/api/v1/mcp/sse", "/health", "/api/status", "/favicon.ico"}
         for route_path, path_item in schema.get("paths", {}).items():
             if route_path in free_paths:
                 for op in path_item.values():
