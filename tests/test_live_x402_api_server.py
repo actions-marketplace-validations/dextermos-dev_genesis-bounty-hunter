@@ -98,7 +98,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         wk = client.get("/.well-known/x402")
         self.assertEqual(wk.status_code, 200)
-        self.assertEqual(len(wk.json()["resources"]), 34)
+        self.assertEqual(len(wk.json()["resources"]), 35)
         wk_json = client.get("/.well-known/x402.json")
         self.assertEqual(wk_json.status_code, 200)
 
@@ -111,7 +111,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         ag = client.get("/.well-known/agent.json")
         self.assertEqual(ag.status_code, 200)
-        self.assertEqual(len(ag.json()["skills"]), 34)
+        self.assertEqual(len(ag.json()["skills"]), 35)
 
         g402 = client.get("/api/v1/market/funding-board")
         self.assertEqual(g402.status_code, 402)
@@ -532,7 +532,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         ac_resp = client.get("/.well-known/agent-card.json")
         self.assertEqual(ac_resp.status_code, 200)
-        self.assertEqual(len(ac_resp.json()["skills"]), 34)
+        self.assertEqual(len(ac_resp.json()["skills"]), 35)
 
         opr_resp = client.get("/.well-known/oauth-protected-resource/mcp")
         self.assertEqual(opr_resp.status_code, 200)
@@ -1668,6 +1668,34 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertEqual(bg.status_code, 200)
         self.assertIn("AEO Ready", bg.text)
         self.assertIn("92/100 (A)", bg.text)
+
+    def test_31_aeo_pack_and_discovery_aliases(self):
+        from fastapi.testclient import TestClient
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+
+        self.assertIn("togglePayQr", client.get("/", headers={"Accept": "text/html"}).text)
+        self.assertEqual(client.get("/skill.md").status_code, 200)
+        self.assertEqual(client.get("/.well-known/ard.json").status_code, 200)
+
+        sse = client.get("/sse")
+        self.assertEqual(sse.status_code, 200)
+        self.assertIn("data: /mcp", sse.text)
+        self.assertEqual(client.get("/api/v1/mcp/sse").status_code, 200)
+
+        mcp_alias = client.post("/api/v1/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "ping"})
+        self.assertEqual(mcp_alias.status_code, 200)
+        self.assertEqual(mcp_alias.json()["result"], {})
+
+        fake_home = MagicMock(status_code=200, text="<html><head><title>Example</title></head><body>ok</body></html>")
+        fake_sub = MagicMock(status_code=200, text="<html><head><title>Pricing</title></head><body>$10</body></html>")
+        with patch.object(self.server, "_audit_aeo_readiness", return_value={"target": "https://example.com", "aeo_score": 80, "grade": "B", "checks": {}, "recommendations": [], "generated_fixes": {}}):
+            with patch("tools.live_x402_api_server.requests.get", side_effect=[fake_sub, fake_home, fake_home, fake_home]):
+                pack = self.server.handle_request("/api/v1/agent/aeo-pack", {"url": "https://example.com"}, allow_free_trial=True)
+                self.assertEqual(pack["status"], 200)
+                self.assertEqual(pack["data"]["pack_tier"], "multi_page_aeo_bundle")
+                self.assertGreaterEqual(len(pack["data"]["discovered_pages"]), 2)
 
 
 if __name__ == "__main__":
