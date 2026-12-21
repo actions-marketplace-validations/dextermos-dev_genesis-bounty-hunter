@@ -3215,7 +3215,7 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
       <span class="pill">Zero-KYC</span>
       <span class="pill">USDC on Base &amp; Solana</span>
       <span class="pill">RFC-x402 v2</span>
-      <span class="pill">19 MCP Tools · 34 Endpoints</span>
+      <span class="pill">19 MCP Tools · {len(endpoint_specs)} Endpoints · SHA-256 Audit Receipts</span>
     </div>
     <h1>Is Your Site Invisible to ChatGPT, Claude &amp; Perplexity?</h1>
     <p>Run an instant AEO AI-Readiness Audit, enrich B2B domains for n8n/outbound, or protect AI agents from prompt injection &amp; drainer transactions. Pay per call or grab a 100-call starter pack for $0.25 USDC.</p>
@@ -3270,7 +3270,7 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
         <div style="font-weight:700;color:var(--muted)">MICRO STARTER</div>
         <div class="price">$0.25 <span>USDC · 100 calls</span></div>
         <ul>
-          <li>Access all 34 endpoints &amp; 19 MCP tools</li>
+          <li>Access all {len(endpoint_specs)} endpoints &amp; 19 MCP tools</li>
           <li>Instant activation via <code>/api/v1/credits/purchase</code></li>
           <li>Ideal for testing AEO &amp; n8n workflows</li>
         </ul>
@@ -3375,7 +3375,7 @@ function runCustomTarget(mode) {{
       var d = res.body || {{}};
       var data = d.data || d;
       if (res.status === 402 || d.status === 402 || d.error === 'payment_required') {{
-        vis.innerHTML = '<div style="padding:14px;border-radius:10px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.45)"><div style="font-weight:700;font-size:15px;margin-bottom:6px">Daily Free Trial Limit Reached (2/day)</div><div style="font-size:13px;color:var(--muted);margin-bottom:10px">Unlock <strong>100 calls across all 34 endpoints</strong> for <strong>$0.25 USDC</strong> on Base/Solana — zero account, zero KYC, instant <code>X-Genesis-Key</code>.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-emerald" onclick="selectPack(\'x402_micro_100\');payWithBaseWallet();">Pay $0.25 USDC (1-Click Base Wallet)</button><button class="btn btn-primary" onclick="selectPack(\'team_5k\')">Get Team 5K ($29)</button><button class="btn btn-ghost" onclick="selectPack(\'x402_micro_100\')">Paste TX Hash</button></div></div>';
+        vis.innerHTML = '<div style="padding:14px;border-radius:10px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.45)"><div style="font-weight:700;font-size:15px;margin-bottom:6px">Daily Free Trial Limit Reached (2/day)</div><div style="font-size:13px;color:var(--muted);margin-bottom:10px">Unlock <strong>100 calls across all {len(endpoint_specs)} endpoints</strong> for <strong>$0.25 USDC</strong> on Base/Solana — zero account, zero KYC, instant <code>X-Genesis-Key</code>.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-emerald" onclick="selectPack(\'x402_micro_100\');payWithBaseWallet();">Pay $0.25 USDC (1-Click Base Wallet)</button><button class="btn btn-primary" onclick="selectPack(\'team_5k\')">Get Team 5K ($29)</button><button class="btn btn-ghost" onclick="selectPack(\'x402_micro_100\')">Paste TX Hash</button></div></div>';
         return;
       }}
       if (mode === 'aeo' && data.aeo_score !== undefined) {{
