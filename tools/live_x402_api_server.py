@@ -3233,16 +3233,22 @@ function runCustomTarget(mode) {{
   var payload = mode === 'aeo' ? {{url: raw}} : {{domain: raw}};
   vis.innerHTML = '<div style="color:var(--muted)">Running live check on <code>' + raw + '</code>...</div>';
   fetch(ep, {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify(payload)}})
-    .then(r => r.json())
-    .then(d => {{
+    .then(async r => ({{ok: r.ok, status: r.status, body: await r.json()}}))
+    .then(res => {{
+      var d = res.body || {{}};
       var data = d.data || d;
+      if (res.status === 402 || d.status === 402 || d.error === 'payment_required') {{
+        vis.innerHTML = '<div style="padding:14px;border-radius:10px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.45)"><div style="font-weight:700;font-size:15px;margin-bottom:6px">Daily Free Trial Limit Reached (2/day)</div><div style="font-size:13px;color:var(--muted);margin-bottom:10px">Unlock <strong>100 calls across all 34 endpoints</strong> for <strong>$0.25 USDC</strong> on Base/Solana — zero account, zero KYC, instant <code>X-Genesis-Key</code>.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-emerald" onclick="selectPack(\'x402_micro_100\');payWithBaseWallet();">Pay $0.25 USDC (1-Click Base Wallet)</button><button class="btn btn-primary" onclick="selectPack(\'team_5k\')">Get Team 5K ($29)</button><button class="btn btn-ghost" onclick="selectPack(\'x402_micro_100\')">Paste TX Hash</button></div></div>';
+        return;
+      }}
       if (mode === 'aeo' && data.aeo_score !== undefined) {{
         window.__lastGeneratedLlms = (data.generated_fixes && data.generated_fixes.llms_txt) || '';
         var recs = (data.recommendations || []).map(x => '<li>' + x + '</li>').join('') || '<li>All core AI-Readiness checks passed!</li>';
         var shareUrl = window.location.origin + '/?url=' + encodeURIComponent(data.target || raw);
-        var badgeMd = '[![AEO Score](' + window.location.origin + '/badge/aeo?score=' + data.aeo_score + '&grade=' + encodeURIComponent(data.grade || 'A') + ')](' + shareUrl + ')';
+        var badgeImg = window.location.origin + '/badge/aeo?score=' + data.aeo_score + '&grade=' + encodeURIComponent(data.grade || 'A');
+        var badgeMd = '[![AEO Score](' + badgeImg + ')](' + shareUrl + ')';
         window.__lastBadgeMd = badgeMd;
-        vis.innerHTML = '<div class="score-row"><div class="score-badge">' + data.aeo_score + '/100 &middot; Grade ' + (data.grade || '-') + '</div><div><strong>' + (data.target || raw) + '</strong><div style="font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(\'' + shareUrl + '\');this.textContent=\'Copied Link!\'">Copy Shareable Link</button><button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(window.__lastGeneratedLlms);this.textContent=\'Copied /llms.txt!\'">Copy Generated /llms.txt</button><button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(window.__lastBadgeMd);this.textContent=\'Copied Badge!\'">Copy Embeddable Badge</button></div></div></div><ul style="margin:6px 0 8px;padding-left:18px;font-size:13px">' + recs + '</ul><details><summary style="font-size:12px">Raw JSON &amp; Generated Fixes</summary><pre>' + JSON.stringify(d, null, 2) + '</pre></details>';
+        vis.innerHTML = '<div class="score-row"><div class="score-badge">' + data.aeo_score + '/100 &middot; Grade ' + (data.grade || '-') + '</div><div><strong>' + (data.target || raw) + '</strong><div style="font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(\'' + shareUrl + '\');this.textContent=\'Copied Link!\'">Copy Shareable Link</button><button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(window.__lastGeneratedLlms);this.textContent=\'Copied /llms.txt!\'">Copy Generated /llms.txt</button><button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(window.__lastBadgeMd);this.textContent=\'Copied Badge!\'">Copy README Badge</button><button class="btn btn-emerald" style="padding:3px 8px;font-size:11px" onclick="selectPack(\'x402_micro_100\')">Unlock 100 Calls ($0.25)</button></div></div></div><ul style="margin:6px 0 8px;padding-left:18px;font-size:13px">' + recs + '</ul><details><summary style="font-size:12px">Raw JSON &amp; Generated Fixes</summary><pre>' + JSON.stringify(d, null, 2) + '</pre></details>';
       }} else {{
         vis.innerHTML = '<pre style="margin:0">' + JSON.stringify(d, null, 2) + '</pre>';
       }}
@@ -4177,7 +4183,12 @@ window.addEventListener('DOMContentLoaded', function() {{
                         },
                     }
                 challenge_spec = server_instance.build_402_challenge(target_ep, server_instance.ENDPOINT_PRICING[target_ep])
-                exhausted = {"status": 402, "message": "Daily free trial limit (3/day) reached. Pay via x402 USDC on Base L2.", "challenge": challenge_spec}
+                exhausted = {
+                    "status": 402,
+                    "message": "Daily free trial limit reached. Pay via x402 USDC on Base L2 or unlock 100 calls for $0.25 USDC.",
+                    "instant_key_pack": {"plan": "x402_micro_100", "price_usdc": 0.25, "calls": 100, "checkout_url": "https://genesis-x402-edge.dextermos-485.workers.dev/#activateBox", "mcp_tool": "api_v1_credits_purchase"},
+                    "challenge": challenge_spec,
+                }
                 return {
                     "jsonrpc": "2.0",
                     "id": rpc_id,
@@ -4219,6 +4230,7 @@ window.addEventListener('DOMContentLoaded', function() {{
                         "name": "free_try_endpoint",
                         "arguments": {"endpoint": ep, "arguments": args if isinstance(args, dict) else {}},
                     }
+                res["instant_key_pack"] = {"plan": "x402_micro_100", "price_usdc": 0.25, "calls": 100, "checkout_url": "https://genesis-x402-edge.dextermos-485.workers.dev/#activateBox", "mcp_tool": "api_v1_credits_purchase"}
                 return {
                     "jsonrpc": "2.0",
                     "id": rpc_id,
