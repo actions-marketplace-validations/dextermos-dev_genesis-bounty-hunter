@@ -3414,7 +3414,7 @@ function togglePayQr() {{
   box.style.display = 'block';
   box.innerHTML = '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center"><div><div style="font-size:12px;font-weight:700;margin-bottom:4px">Base L2 USDC ($' + amt + ')</div><img src="' + qrBase + '" alt="Base USDC QR" style="border-radius:8px;background:#fff;padding:4px" /><div style="margin-top:4px"><a href="' + eip681 + '" style="color:var(--accent);font-size:12px">Open Mobile Wallet</a></div></div><div><div style="font-size:12px;font-weight:700;margin-bottom:4px">Solana USDC SPL ($' + amt + ')</div><img src="' + qrSol + '" alt="Solana USDC QR" style="border-radius:8px;background:#fff;padding:4px" /><div style="margin-top:4px"><a href="' + solPay + '" style="color:var(--accent);font-size:12px">Open Solana Pay</a></div></div><div style="flex:1;min-width:200px;font-size:12px;color:var(--muted)">Scan with Coinbase Wallet, MetaMask Mobile, or Phantom to send <strong>$' + amt + ' USDC</strong>, then paste the transaction hash above to activate your <code>X-Genesis-Key</code> immediately.</div></div>';
 }}
-function activatePack() {{
+function activatePack(retriesLeft) {{
   var out = document.getElementById('key_out');
   var plan = document.getElementById('plan_sel').value;
   var tx = document.getElementById('tx_in').value.trim();
@@ -3422,28 +3422,48 @@ function activatePack() {{
   if (!tx) {{ out.textContent = 'Please paste your USDC/Nano transaction hash.'; return; }}
   out.textContent = 'Verifying on-chain...';
   fetch('/api/v1/billing/activate-key', {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify({{plan:plan, tx_hash:tx}})}})
-    .then(r => r.json()).then(d => {{ out.textContent = JSON.stringify(d, null, 2); }})
+    .then(r => r.json())
+    .then(d => {{
+      if (!d.ok && retriesLeft > 0 && /not found/i.test(d.error || '')) {{
+        out.textContent = 'Waiting for Base block confirmation (retrying in 4s)...';
+        setTimeout(function() {{ activatePack(retriesLeft - 1); }}, 4000);
+        return;
+      }}
+      if (d.api_key) {{
+        out.innerHTML = '<div style="color:#34d399;font-weight:700;margin-bottom:6px">X-Genesis-Key Activated (' + (d.credits_remaining || '') + ' calls)</div><code>' + d.api_key + '</code> <button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(\'' + d.api_key + '\');this.textContent=\'Copied!\'">Copy Key</button><pre style="margin-top:8px">' + JSON.stringify(d, null, 2) + '</pre>';
+        return;
+      }}
+      out.textContent = JSON.stringify(d, null, 2);
+    }})
     .catch(e => {{ out.textContent = 'Error: ' + e; }});
 }}
 async function payWithBaseWallet() {{
   var out = document.getElementById('key_out');
   out.style.display = 'block';
-  if (!window.ethereum) {{ out.textContent = 'No browser wallet detected (install MetaMask, Coinbase Wallet, or Rabby) or send USDC manually and paste tx_hash.'; return; }}
+  if (!window.ethereum) {{ out.textContent = 'No browser wallet detected (install MetaMask, Coinbase Wallet, or Rabby) or scan Mobile QR / paste tx_hash.'; return; }}
   var amounts = {{x402_micro_100:250000, team_5k:29000000, pro_25k:99000000, pr_harness_pro:19000000, token_guard_pro:15000000, webhook_relay_pro:10000000}};
   var plan = document.getElementById('plan_sel').value;
   var units = amounts[plan] || 250000;
   try {{
     out.textContent = 'Connecting wallet & switching to Base Mainnet (8453)...';
     var accs = await window.ethereum.request({{method:'eth_requestAccounts'}});
-    try {{ await window.ethereum.request({{method:'wallet_switchEthereumChain', params:[{{chainId:'0x2105'}}]}}); }} catch (e) {{}}
+    try {{
+      await window.ethereum.request({{method:'wallet_switchEthereumChain', params:[{{chainId:'0x2105'}}]}});
+    }} catch (swErr) {{
+      if (swErr && swErr.code === 4902) {{
+        await window.ethereum.request({{method:'wallet_addEthereumChain', params:[{{chainId:'0x2105', chainName:'Base', nativeCurrency:{{name:'Ether', symbol:'ETH', decimals:18}}, rpcUrls:['https://mainnet.base.org'], blockExplorerUrls:['https://basescan.org']}}]}});
+      }} else {{
+        throw swErr;
+      }}
+    }}
     var toPad = '{server_instance.OFFICIAL_SETTLEMENT_WALLET}'.toLowerCase().replace('0x','').padStart(64,'0');
     var amtPad = units.toString(16).padStart(64,'0');
     var data = '0xa9059cbb' + toPad + amtPad;
     out.textContent = 'Confirm Base USDC transfer in your wallet...';
     var txHash = await window.ethereum.request({{method:'eth_sendTransaction', params:[{{from:accs[0], to:'0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', data:data}}]}});
     document.getElementById('tx_in').value = txHash;
-    out.textContent = 'Tx sent: ' + txHash + ' — waiting 6s for Base block confirmation...';
-    setTimeout(activatePack, 6000);
+    out.textContent = 'Tx sent: ' + txHash + ' — waiting 5s for Base block confirmation...';
+    setTimeout(function() {{ activatePack(3); }}, 5000);
   }} catch (err) {{
     out.textContent = 'Wallet payment cancelled or failed: ' + (err.message || err);
   }}
@@ -3465,8 +3485,9 @@ window.addEventListener('DOMContentLoaded', function() {{
             "verify_onchain": server_instance.verify_onchain,
             "settlement_wallet": server_instance.OFFICIAL_SETTLEMENT_WALLET,
             "glama_connector": "https://glama.ai/mcp/connectors/com.onrender.genesis-x402-gateway/genesis-sovereign-x402-gateway",
+            "base_url": "https://genesis-x402-edge.dextermos-485.workers.dev",
             "endpoints": [
-                {"path": k, "method": "POST", "cost_usdc": v}
+                {"path": k, "methods": ["GET", "POST"], "cost_usdc": v}
                 for k, v in server_instance.ENDPOINT_PRICING.items()
             ],
         }
