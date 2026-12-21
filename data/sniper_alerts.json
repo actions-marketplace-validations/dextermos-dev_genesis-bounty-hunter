@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-21T01:57:59.037622+00:00",
-  "count": 30,
+  "updated_at": "2026-12-21T08:44:38.174849+00:00",
+  "count": 37,
   "hits": [
     {
       "repo": "digitopia376-sketch/bounty-board",
@@ -8,17 +8,17 @@
       "title": "[BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4435 \u2014 [Bounty] [BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4426 \u2014 [Bounty] [Bou",
       "url": "https://github.com/digitopia376-sketch/bounty-board/issues/24",
       "reward_usd": 3000.0,
-      "age_hours": 116.9,
+      "age_hours": 123.6,
       "repo_idle_days": 3,
       "comments": 10
     },
     {
-      "repo": "Chain-Love/chain-love",
-      "number": 7147,
-      "title": "[DBIP] Record whether an explorer API answers without a key",
-      "url": "https://github.com/Chain-Love/chain-love/issues/7147",
-      "reward_usd": 1995.0,
-      "age_hours": 1.1,
+      "repo": "pachecoluciano964-lab/u10-solana-shield",
+      "number": 7,
+      "title": "[Case Proof] $Anthropic +42.6% (dodged -76% rug) \u2014 U10 Aegis V6.0",
+      "url": "https://github.com/pachecoluciano964-lab/u10-solana-shield/issues/7",
+      "reward_usd": 1791.0,
+      "age_hours": 0.7,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -28,38 +28,18 @@
       "title": "\ud83e\ude99 [Web3] [BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#",
       "url": "https://github.com/alfrexo95/bounty-bot/issues/140",
       "reward_usd": 925.0,
-      "age_hours": 105.5,
+      "age_hours": 112.2,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "Rohank143/BountyScout",
-      "number": 213,
-      "title": "\ud83c\udfaf Bounty Alert: 7 New Opportunityies found",
-      "url": "https://github.com/Rohank143/BountyScout/issues/213",
-      "reward_usd": 100.0,
-      "age_hours": 1.0,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "JakebotLabs/assertgate",
-      "number": 2,
-      "title": "research: Fleet Intelligence Brief (Pantheon + Grok CoS) - AI-PR slop archaeology, competitor gaps, and top 20 OSS benchmark targets",
-      "url": "https://github.com/JakebotLabs/assertgate/issues/2",
-      "reward_usd": 100.0,
-      "age_hours": 1.3,
-      "repo_idle_days": 0,
-      "comments": 4
-    },
-    {
-      "repo": "pon07118/ai-opportunities-korea",
-      "number": 1,
-      "title": "\ud655\uc778\ud560 \uac83",
-      "url": "https://github.com/pon07118/ai-opportunities-korea/issues/1",
-      "reward_usd": 25.0,
-      "age_hours": 0.3,
-      "repo_idle_days": 0,
+      "repo": "runbox/runbox7",
+      "number": 2049,
+      "title": "Contacts: Adding a category on vCard import drops values from later CATEGORIES lines",
+      "url": "https://github.com/runbox/runbox7/issues/2049",
+      "reward_usd": 150.0,
+      "age_hours": 0.1,
+      "repo_idle_days": 11,
       "comments": 0
     },
     {
@@ -68,149 +48,249 @@
       "title": "[Case Proof] $BabyG +37.1% (precision top-take (+37.1%)) \u2014 U10 Aegis V6.0",
       "url": "https://github.com/pachecoluciano964-lab/u10-solana-shield/issues/2",
       "reward_usd": 19.9,
-      "age_hours": 22.0,
+      "age_hours": 28.8,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "HCTDIP/corps-jobs",
-      "number": 284,
-      "title": "Railway \u8d4f\u91d1\uff1a\u6709 3 \u6761\u503c\u5f97\u62a2",
-      "url": "https://github.com/HCTDIP/corps-jobs/issues/284",
+      "repo": "bad-antics/lateralus-lang",
+      "number": 2631,
+      "title": "[bounty] Markup benchmark suite returns no results for 1 to 4 iterations",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/2631",
       "reward_usd": 10.0,
-      "age_hours": 1.2,
+      "age_hours": 0.3,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "anthropics/claude-code",
-      "number": 119145,
-      "title": "[Bug] Cyber safeguard falsely blocks authorized CVP pentesting work on curl/endpoint testing",
-      "url": "https://github.com/anthropics/claude-code/issues/119145",
+      "repo": "vjeux/slean",
+      "number": 18,
+      "title": "`BlockTc::whnf` runs with `self.query == false`, applying structure-eta before `whnf(major)` during `add_inductive` and emitting an invalid `RecursorVal` in `.olean` that official `leanchecker` rejects",
+      "url": "https://github.com/vjeux/slean/issues/18",
       "reward_usd": 0.0,
-      "age_hours": 0.0,
-      "repo_idle_days": 1,
-      "comments": 0
-    },
-    {
-      "repo": "MinervaQuantum/minerva",
-      "number": 139,
-      "title": "Bug bounty report ready but blocked by GitHub advisory limit \u2014 trusted reporter allowlist request",
-      "url": "https://github.com/MinervaQuantum/minerva/issues/139",
-      "reward_usd": 0.0,
-      "age_hours": 0.2,
-      "repo_idle_days": 13,
-      "comments": 0
-    },
-    {
-      "repo": "Mal-akai/Eternia",
-      "number": 10,
-      "title": "Claude handoff: legacy mod inventory and native replacement references",
-      "url": "https://github.com/Mal-akai/Eternia/issues/10",
-      "reward_usd": 0.0,
-      "age_hours": 0.5,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "Mal-akai/Eternia",
-      "number": 1,
-      "title": "Eternia master development backlog \u2014 next tasks, dependencies & canon gates",
-      "url": "https://github.com/Mal-akai/Eternia/issues/1",
-      "reward_usd": 0.0,
-      "age_hours": 0.5,
-      "repo_idle_days": 0,
-      "comments": 13
-    },
-    {
-      "repo": "Solizardking/Crust",
-      "number": 102,
-      "title": "Solana builders: help shape Crust \ud83e\udd9e",
-      "url": "https://github.com/Solizardking/Crust/issues/102",
-      "reward_usd": 0.0,
-      "age_hours": 0.7,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "huangchengsir/pipewright",
-      "number": 265,
-      "title": "Security contact question: can we report a finding privately?",
-      "url": "https://github.com/huangchengsir/pipewright/issues/265",
-      "reward_usd": 0.0,
-      "age_hours": 0.8,
+      "age_hours": 0.1,
       "repo_idle_days": 0,
       "comments": 1
     },
     {
-      "repo": "filippolmt/skills",
-      "number": 1107,
-      "title": "Upstream descriptions changed since review",
-      "url": "https://github.com/filippolmt/skills/issues/1107",
+      "repo": "vjeux/slean",
+      "number": 17,
+      "title": "`BlockTc::whnf` strips `MData` via `eval.rs:321` during `add_inductive`, emitting an invalid `RecursorVal` in `.olean` that official `leanchecker` rejects",
+      "url": "https://github.com/vjeux/slean/issues/17",
       "reward_usd": 0.0,
-      "age_hours": 1.2,
+      "age_hours": 0.1,
       "repo_idle_days": 0,
-      "comments": 0
+      "comments": 1
     },
     {
-      "repo": "LoneWonderer1976/argo",
-      "number": 28,
-      "title": "Argo bounty: 21\u201327 Dec 2026, proposed",
-      "url": "https://github.com/LoneWonderer1976/argo/issues/28",
+      "repo": "DepRadarOrg/DepRadar",
+      "number": 658,
+      "title": "[docs] Update the contract error reference and threat model",
+      "url": "https://github.com/DepRadarOrg/DepRadar/issues/658",
       "reward_usd": 0.0,
-      "age_hours": 1.3,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "LoneWonderer1976/argo",
-      "number": 27,
-      "title": "Argo statement: 14\u201320 Dec 2026 \u2014 \u00a34.09",
-      "url": "https://github.com/LoneWonderer1976/argo/issues/27",
-      "reward_usd": 0.0,
-      "age_hours": 1.3,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "freedom-winds/BountyScout",
-      "number": 1519,
-      "title": "\ud83c\udfaf Bounty Alert: 6 New Opportunityies found",
-      "url": "https://github.com/freedom-winds/BountyScout/issues/1519",
-      "reward_usd": 0.0,
-      "age_hours": 1.8,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "vBaustad/Grudgekeeper",
-      "number": 119,
-      "title": "Adding standing kill orders against Guild",
-      "url": "https://github.com/vBaustad/Grudgekeeper/issues/119",
-      "reward_usd": 0.0,
-      "age_hours": 2.0,
+      "age_hours": 0.2,
       "repo_idle_days": 2,
       "comments": 0
     },
     {
-      "repo": "mautic/mautic",
-      "number": 18750,
-      "title": "Mautic 7.3.0 upgrade: Form submissions fail with HTTP 500 when Global Privacy Control is enabled (ip_id NOT NULL)",
-      "url": "https://github.com/mautic/mautic/issues/18750",
+      "repo": "DepRadarOrg/DepRadar",
+      "number": 656,
+      "title": "[client] Fix CSV output and the missing exports",
+      "url": "https://github.com/DepRadarOrg/DepRadar/issues/656",
       "reward_usd": 0.0,
-      "age_hours": 2.2,
-      "repo_idle_days": 0,
-      "comments": 1
+      "age_hours": 0.2,
+      "repo_idle_days": 2,
+      "comments": 0
     },
     {
-      "repo": "jalfern/retrogames",
-      "number": 9484,
-      "title": "QA \u2014 BUBBLE BOBBLE: polish pass",
-      "url": "https://github.com/jalfern/retrogames/issues/9484",
+      "repo": "DepRadarOrg/DepRadar",
+      "number": 655,
+      "title": "[frontend] Activity feed is missing several contract events",
+      "url": "https://github.com/DepRadarOrg/DepRadar/issues/655",
       "reward_usd": 0.0,
-      "age_hours": 2.2,
-      "repo_idle_days": 0,
+      "age_hours": 0.2,
+      "repo_idle_days": 2,
+      "comments": 0
+    },
+    {
+      "repo": "DepRadarOrg/DepRadar",
+      "number": 654,
+      "title": "[frontend] New bounty form: fix the maximum date and add missing fields",
+      "url": "https://github.com/DepRadarOrg/DepRadar/issues/654",
+      "reward_usd": 0.0,
+      "age_hours": 0.2,
+      "repo_idle_days": 2,
+      "comments": 0
+    },
+    {
+      "repo": "DepRadarOrg/DepRadar",
+      "number": 651,
+      "title": "[frontend] Leaderboard totals are wrong",
+      "url": "https://github.com/DepRadarOrg/DepRadar/issues/651",
+      "reward_usd": 0.0,
+      "age_hours": 0.2,
+      "repo_idle_days": 2,
+      "comments": 0
+    },
+    {
+      "repo": "DepRadarOrg/DepRadar",
+      "number": 647,
+      "title": "[frontend] Fix the \"Copy link\" and tutorial URLs",
+      "url": "https://github.com/DepRadarOrg/DepRadar/issues/647",
+      "reward_usd": 0.0,
+      "age_hours": 0.2,
+      "repo_idle_days": 2,
+      "comments": 0
+    },
+    {
+      "repo": "DepRadarOrg/DepRadar",
+      "number": 619,
+      "title": "[contract] Let a claimant claim again after withdrawing",
+      "url": "https://github.com/DepRadarOrg/DepRadar/issues/619",
+      "reward_usd": 0.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 2,
+      "comments": 0
+    },
+    {
+      "repo": "DepRadarOrg/DepRadar",
+      "number": 618,
+      "title": "[contract] Add a getter for bounties by creator",
+      "url": "https://github.com/DepRadarOrg/DepRadar/issues/618",
+      "reward_usd": 0.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 2,
+      "comments": 0
+    },
+    {
+      "repo": "DepRadarOrg/DepRadar",
+      "number": 617,
+      "title": "[contract] Add missing checks to `fund_bounty` and `deposit_to_pool`",
+      "url": "https://github.com/DepRadarOrg/DepRadar/issues/617",
+      "reward_usd": 0.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 2,
+      "comments": 0
+    },
+    {
+      "repo": "DepRadarOrg/DepRadar",
+      "number": 614,
+      "title": "[contract] A reviewer can release a bounty to themselves",
+      "url": "https://github.com/DepRadarOrg/DepRadar/issues/614",
+      "reward_usd": 0.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 2,
+      "comments": 0
+    },
+    {
+      "repo": "DepRadarOrg/DepRadar",
+      "number": 613,
+      "title": "[contract] `release_split` skips the Drips share, pause and approval checks",
+      "url": "https://github.com/DepRadarOrg/DepRadar/issues/613",
+      "reward_usd": 0.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 2,
+      "comments": 0
+    },
+    {
+      "repo": "DepRadarOrg/DepRadar",
+      "number": 612,
+      "title": "[contract] `expire_bounty` ignores the configured review window",
+      "url": "https://github.com/DepRadarOrg/DepRadar/issues/612",
+      "reward_usd": 0.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 2,
       "comments": 6
+    },
+    {
+      "repo": "DepRadarOrg/DepRadar",
+      "number": 609,
+      "title": "[contract] Contract does not compile: undefined variables in `approve_claim`",
+      "url": "https://github.com/DepRadarOrg/DepRadar/issues/609",
+      "reward_usd": 0.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 2,
+      "comments": 2
+    },
+    {
+      "repo": "Sour-Dev-Home/metaphor-accessibility",
+      "number": 2435,
+      "title": "Quests: the turn-in of 8 side-dungeon quests",
+      "url": "https://github.com/Sour-Dev-Home/metaphor-accessibility/issues/2435",
+      "reward_usd": 0.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Sour-Dev-Home/metaphor-accessibility",
+      "number": 2434,
+      "title": "Side dungeons: where the 5 floors with no boss door end",
+      "url": "https://github.com/Sour-Dev-Home/metaphor-accessibility/issues/2434",
+      "reward_usd": 0.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "ericparadar/skills-publish-docker-images",
+      "number": 1,
+      "title": "Exercise: Publish Docker Packages",
+      "url": "https://github.com/ericparadar/skills-publish-docker-images/issues/1",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 2
+    },
+    {
+      "repo": "AugurProject/statoblast",
+      "number": 2116,
+      "title": "[Low] PR #2091: a question that resolves after the adverse price still counts as demand in a takeover, so a keeper can take a whole pledge that live demand does not need (incomplete fix of #2078)",
+      "url": "https://github.com/AugurProject/statoblast/issues/2116",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Ilhamzjr/hackathon-scout-agent",
+      "number": 2,
+      "title": "\ud83e\udd9e Hackathon Scout \u2014 week of 2026-12-21",
+      "url": "https://github.com/Ilhamzjr/hackathon-scout-agent/issues/2",
+      "reward_usd": 0.0,
+      "age_hours": 0.5,
+      "repo_idle_days": 1,
+      "comments": 0
+    },
+    {
+      "repo": "InferMatrixLab/InferRSI",
+      "number": 1765,
+      "title": "[Draft RFC] InfraRSI-Bench v0.2\uff1a\u9762\u5411\u5168\u6808\u63a8\u7406 RSI \u6846\u67b6\u7684\u901a\u7528\u7aef\u5230\u7aef\u4e0e\u8de8\u9898\u81ea\u6f14\u8fdb\u8bc4\u6d4b\u57fa\u51c6",
+      "url": "https://github.com/InferMatrixLab/InferRSI/issues/1765",
+      "reward_usd": 0.0,
+      "age_hours": 0.5,
+      "repo_idle_days": 0,
+      "comments": 2
+    },
+    {
+      "repo": "bad-antics/lateralus-lang",
+      "number": 2628,
+      "title": "[bounty] Python backend defines a block lambda inside the loop that needs it in the header",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/2628",
+      "reward_usd": 0.0,
+      "age_hours": 0.6,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "adarsh00445-ux/skills-publish-docker-images",
+      "number": 1,
+      "title": "Exercise: Publish Docker Packages",
+      "url": "https://github.com/adarsh00445-ux/skills-publish-docker-images/issues/1",
+      "reward_usd": 0.0,
+      "age_hours": 1.0,
+      "repo_idle_days": 0,
+      "comments": 5
     },
     {
       "repo": "Planeshiffhter/agentic-human",
@@ -218,9 +298,19 @@
       "title": "Agentic-Human: 81-Branch Isolated PR Package, Honest Feature-by-Feature Review & Wave 3 Handoff Guide",
       "url": "https://github.com/Planeshiffhter/agentic-human/issues/84",
       "reward_usd": 0.0,
-      "age_hours": 3.4,
-      "repo_idle_days": 11,
+      "age_hours": 10.2,
+      "repo_idle_days": 12,
       "comments": 0
+    },
+    {
+      "repo": "justlovemaki/AIClient2API",
+      "number": 774,
+      "title": "[Feature] Add BullModel OpenAI & Anthropic compatible upstream provider preset",
+      "url": "https://github.com/justlovemaki/AIClient2API/issues/774",
+      "reward_usd": 0.0,
+      "age_hours": 13.6,
+      "repo_idle_days": 9,
+      "comments": 2
     },
     {
       "repo": "TerraFirmaGreg-Team/Modpack-Modern",
@@ -228,7 +318,7 @@
       "title": "[\ud83d\udc8e]: Lubricants",
       "url": "https://github.com/TerraFirmaGreg-Team/Modpack-Modern/issues/5479",
       "reward_usd": 0.0,
-      "age_hours": 9.2,
+      "age_hours": 16.0,
       "repo_idle_days": 0,
       "comments": 1
     },
@@ -238,7 +328,7 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/ordomedina/skills-publish-docker-images/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 13.1,
+      "age_hours": 19.9,
       "repo_idle_days": 0,
       "comments": 5
     },
@@ -248,7 +338,7 @@
       "title": "Validaci\u00f3n de restricciones de \u00a1Acepta el reto! independiente del compilador",
       "url": "https://github.com/ifonlob/Algora/issues/100",
       "reward_usd": 0.0,
-      "age_hours": 13.9,
+      "age_hours": 20.7,
       "repo_idle_days": 4,
       "comments": 0
     },
@@ -258,7 +348,7 @@
       "title": "Freelance/job sites with free (no-points) proposals: candidates for new automations",
       "url": "https://github.com/yennanliu/agent_auto_system/issues/183",
       "reward_usd": 0.0,
-      "age_hours": 17.8,
+      "age_hours": 24.6,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -268,9 +358,9 @@
       "title": "[Handoff] \ucd5c\uc800\uac00\ub2f9 \ub514\uc790\uc778 \ub9ac\ub274\uc5bc \uba85\uc138 + \uc2e0\uaddc \uc81c\ud734\ub9dd(\ud1a0\uc2a4 5%\u00b7\uc624\ub298\uc758\uc9d1 3%) \ud65c\uc131 \uc548\ub0b4 (2026-12-20)",
       "url": "https://github.com/abcabc751-bit/coupang-radar/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 17.9,
+      "age_hours": 24.7,
       "repo_idle_days": 0,
-      "comments": 13
+      "comments": 20
     },
     {
       "repo": "kunpeng9/GTD2020-05-31",
@@ -278,27 +368,7 @@
       "title": "2013~18\u5e74\u7684\u5e73\u677f\u7535\u8111\u6e38\u620f\u6700\u5927\u7684\u662f\u54ea\u4e9b\uff1f",
       "url": "https://github.com/kunpeng9/GTD2020-05-31/issues/1863",
       "reward_usd": 0.0,
-      "age_hours": 21.3,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "Aur-Dev-re/veille-jeux-retro",
-      "number": 137564,
-      "title": "eBay Italie : SPYRO THE DRAGON PLAYSTATION PS1 PAL PLATINUM - INSOMNIAC \ud83d\udc32\ud83d\udc8e\ud83d\udd25",
-      "url": "https://github.com/Aur-Dev-re/veille-jeux-retro/issues/137564",
-      "reward_usd": 0.0,
-      "age_hours": 31.6,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "tysoncung/tysoncung",
-      "number": 3,
-      "title": "Thanks for Follow - From DIAMOND KING",
-      "url": "https://github.com/tysoncung/tysoncung/issues/3",
-      "reward_usd": 0.0,
-      "age_hours": 32.5,
+      "age_hours": 28.1,
       "repo_idle_days": 0,
       "comments": 0
     }
