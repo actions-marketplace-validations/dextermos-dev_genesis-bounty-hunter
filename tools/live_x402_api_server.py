@@ -3308,7 +3308,9 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
     <div style="margin-bottom:10px">
       <span class="wallet-pill"><strong>Base USDC:</strong> <code>{server_instance.OFFICIAL_SETTLEMENT_WALLET}</code> <button class="btn btn-ghost" onclick="copyText('{server_instance.OFFICIAL_SETTLEMENT_WALLET}')">Copy</button></span>
       <span class="wallet-pill"><strong>Solana USDC:</strong> <code>{server_instance.OFFICIAL_SOLANA_WALLET}</code> <button class="btn btn-ghost" onclick="copyText('{server_instance.OFFICIAL_SOLANA_WALLET}')">Copy</button></span>
+      <span class="wallet-pill"><strong>Nano (XNO · 0 fees):</strong> <code>{server_instance.OFFICIAL_NANO_WALLET}</code> <button class="btn btn-ghost" onclick="copyText('{server_instance.OFFICIAL_NANO_WALLET}')">Copy</button></span>
     </div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Only have ETH or another token? <a href="https://app.uniswap.org/swap?chain=base&amp;outputCurrency=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener" style="color:var(--accent)">Swap to Base USDC in 10s (Uniswap) &rarr;</a></div>
     <div class="input-row">
       <select id="plan_sel" style="background:#070d19;color:#e2e8f0;border:1px solid rgba(148,163,184,0.25);padding:11px 12px;border-radius:10px">
         <option value="x402_micro_100">Micro 100 ($0.25 USDC · 100 calls)</option>
@@ -3711,6 +3713,14 @@ window.addEventListener('DOMContentLoaded', function() {{
             lines.append(f"- `{ep}` (${meta['price']} USDC): {meta['summary']} — {meta['description']}")
         return Response(content="\n".join(lines) + "\n", media_type="text/plain; charset=utf-8")
 
+    @app.get("/llms-full.txt", include_in_schema=False)
+    def llms_full_txt():
+        return llms_txt()
+
+    @app.get("/.well-known/jwks.json", include_in_schema=False)
+    def well_known_jwks():
+        return {"keys": []}
+
     @app.get("/.well-known/skill.md")
     @app.get("/skill.md", include_in_schema=False)
     def well_known_skill_md():
@@ -3723,6 +3733,7 @@ window.addEventListener('DOMContentLoaded', function() {{
     @app.get("/.well-known/agent.json")
     @app.get("/.well-known/agent-card.json")
     @app.get("/.well-known/ard.json", include_in_schema=False)
+    @app.get("/a2a", include_in_schema=False)
     def well_known_agent():
         return {
             "name": "Genesis Sovereign x402 Data & Security Gateway",
@@ -4145,6 +4156,7 @@ window.addEventListener('DOMContentLoaded', function() {{
 
     @app.post("/mcp")
     @app.post("/api/v1/mcp", include_in_schema=False)
+    @app.post("/a2a/rpc", include_in_schema=False)
     async def mcp_endpoint(request: Request):
         json_err = False
         try:
@@ -4643,7 +4655,7 @@ window.addEventListener('DOMContentLoaded', function() {{
             "Free discovery endpoints (/, /health, /.well-known/x402, /.well-known/agent.json, /llms.txt, /mcp, /favicon.ico) require no payment. "
             "All /api/v1/* endpoints accept Base L2 USDC payments via RFC-x402 v2 (PAYMENT-SIGNATURE EIP-3009 or Base tx_hash)."
         )
-        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/ard.json", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/ai-plugin.json", "/.well-known/security.txt", "/security.txt", "/.well-known/skill.md", "/skill.md", "/api/v1/discover", "/llms.txt", "/n8n-template.json", "/badge/aeo", "/robots.txt", "/sitemap.xml", "/mcp", "/api/v1/mcp", "/sse", "/api/v1/mcp/sse", "/health", "/api/status", "/favicon.ico"}
+        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/ard.json", "/.well-known/jwks.json", "/a2a", "/a2a/rpc", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/ai-plugin.json", "/.well-known/security.txt", "/security.txt", "/.well-known/skill.md", "/skill.md", "/api/v1/discover", "/llms.txt", "/llms-full.txt", "/n8n-template.json", "/badge/aeo", "/robots.txt", "/sitemap.xml", "/mcp", "/api/v1/mcp", "/sse", "/api/v1/mcp/sse", "/health", "/api/status", "/favicon.ico"}
         for route_path, path_item in schema.get("paths", {}).items():
             if route_path in free_paths:
                 for op in path_item.values():

@@ -1720,6 +1720,22 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             self.assertEqual(idx["data"]["cheapest_recommended"]["model_id"], "deepseek/deepseek-coder")
             self.assertIn("audit_receipt", idx)
 
+    def test_33_a2a_jwks_and_llms_full(self):
+        from fastapi.testclient import TestClient
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+
+        self.assertEqual(client.get("/llms-full.txt").status_code, 200)
+        self.assertEqual(client.get("/.well-known/jwks.json").json(), {"keys": []})
+        self.assertEqual(client.get("/a2a").status_code, 200)
+        a2a_rpc = client.post("/a2a/rpc", json={"jsonrpc": "2.0", "id": 1, "method": "ping"})
+        self.assertEqual(a2a_rpc.status_code, 200)
+        self.assertEqual(a2a_rpc.json()["result"], {})
+        html_page = client.get("/", headers={"Accept": "text/html"}).text
+        self.assertIn("Nano (XNO", html_page)
+        self.assertIn("app.uniswap.org/swap?chain=base", html_page)
+
 
 if __name__ == "__main__":
     unittest.main()
