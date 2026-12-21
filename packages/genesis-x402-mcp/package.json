@@ -1,8 +1,8 @@
 {
   "name": "genesis-x402-mcp",
   "mcpName": "io.github.dextermos-dev/genesis-x402-gateway",
-  "version": "3.3.0",
-  "description": "Zero-key AI Agent Security Firewall & RFC-x402 v2 MCP bridge (Base L2 USDC + 3 free tools)",
+  "version": "3.3.1",
+  "description": "Zero-key AEO AI-Readiness Auditor, LLM Compute Arbitrage, Agent Security Firewall & RFC-x402 v2 MCP bridge (36 Base/Solana USDC endpoints + SHA-256 audit receipts)",
   "bin": {
     "genesis-x402-mcp": "bin/genesis-x402-mcp.js"
   },
@@ -14,13 +14,16 @@
     "ai-agents",
     "crypto",
     "web3",
+    "aeo",
+    "llms-txt",
+    "llm-pricing",
     "security"
   ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dextermos-dev/genesis-bounty-hunter.git"
   },
-  "homepage": "https://genesis-x402-gateway.onrender.com",
+  "homepage": "https://genesis-x402-edge.dextermos-485.workers.dev",
   "license": "MIT",
   "engines": {
     "node": ">=18.0.0"
