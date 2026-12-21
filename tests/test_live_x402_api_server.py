@@ -98,7 +98,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         wk = client.get("/.well-known/x402")
         self.assertEqual(wk.status_code, 200)
-        self.assertEqual(len(wk.json()["resources"]), 35)
+        self.assertEqual(len(wk.json()["resources"]), 36)
         wk_json = client.get("/.well-known/x402.json")
         self.assertEqual(wk_json.status_code, 200)
 
@@ -111,7 +111,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         ag = client.get("/.well-known/agent.json")
         self.assertEqual(ag.status_code, 200)
-        self.assertEqual(len(ag.json()["skills"]), 35)
+        self.assertEqual(len(ag.json()["skills"]), 36)
 
         g402 = client.get("/api/v1/market/funding-board")
         self.assertEqual(g402.status_code, 402)
@@ -532,7 +532,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
 
         ac_resp = client.get("/.well-known/agent-card.json")
         self.assertEqual(ac_resp.status_code, 200)
-        self.assertEqual(len(ac_resp.json()["skills"]), 35)
+        self.assertEqual(len(ac_resp.json()["skills"]), 36)
 
         opr_resp = client.get("/.well-known/oauth-protected-resource/mcp")
         self.assertEqual(opr_resp.status_code, 200)
@@ -1696,6 +1696,29 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
                 self.assertEqual(pack["status"], 200)
                 self.assertEqual(pack["data"]["pack_tier"], "multi_page_aeo_bundle")
                 self.assertGreaterEqual(len(pack["data"]["discovered_pages"]), 2)
+
+    def test_32_audit_receipt_and_llm_compute_index(self):
+        ping_res = self.server.handle_request("/api/v1/x402/ping", {"ping": "receipt-check"}, allow_free_trial=True)
+        self.assertEqual(ping_res["status"], 200)
+        rcpt = ping_res.get("audit_receipt")
+        self.assertIsInstance(rcpt, dict)
+        self.assertTrue(rcpt["receipt_id"].startswith("rcpt_"))
+        self.assertEqual(len(rcpt["hmac_sha256"]), 64)
+        self.assertEqual(rcpt["issuer_wallet"], self.server.OFFICIAL_SETTLEMENT_WALLET)
+
+        fake_or = MagicMock()
+        fake_or.raise_for_status.return_value = None
+        fake_or.json.return_value = {
+            "data": [
+                {"id": "deepseek/deepseek-coder", "name": "DeepSeek Coder", "context_length": 64000, "pricing": {"prompt": "0.00000014", "completion": "0.00000028"}},
+                {"id": "anthropic/claude-sonnet-4", "name": "Claude Sonnet", "context_length": 200000, "pricing": {"prompt": "0.000003", "completion": "0.000015"}},
+            ]
+        }
+        with patch("tools.live_x402_api_server.requests.get", return_value=fake_or):
+            idx = self.server.handle_request("/api/v1/market/llm-compute-index", {"task": "coding", "min_context": 32000}, allow_free_trial=True)
+            self.assertEqual(idx["status"], 200)
+            self.assertEqual(idx["data"]["cheapest_recommended"]["model_id"], "deepseek/deepseek-coder")
+            self.assertIn("audit_receipt", idx)
 
 
 if __name__ == "__main__":

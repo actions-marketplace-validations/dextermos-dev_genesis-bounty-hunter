@@ -82,6 +82,7 @@ class LiveX402MicroServiceServer:
         "/api/v1/base/tx-preflight": "Base L2 Transaction Preflight & Approval Guard: inspects calldata for unlimited ERC-20 approvals, Permit2 signatures & drainer selectors (GET ?to=0x...&data=0x...).",
         "/api/v1/base/wallet-age": "Base L2 Wallet Age & Anti-Sybil Activity Scorer: checks nonce, ETH/USDC balance, contract status & activity tier (GET ?address=0x...).",
         "/api/v1/market/defi-yield": "Live DeFi Yield & Pool Finder (Base & Solana): ranks highest-APY/TVL DefiLlama pools by token & chain (GET ?chain=base&token=USDC).",
+        "/api/v1/market/llm-compute-index": "Live LLM & AI Compute Price Arbitrage Index ($0.005): ranks 200+ live LLM models by $/1M tokens, context window & task fit to cut agent token spend (GET ?task=coding&min_context=32000).",
         "/api/v1/x402/ping": "Multi-rail x402 v2 smoke-test & echo endpoint (Base USDC, Solana USDC SPL & Nano XNO).",
         "/api/v1/agent/injection-check": "Prompt Injection & Jailbreak Firewall: detects direct/indirect prompt injection, system-prompt extraction & credential exfiltration in untrusted text (GET ?text=... or POST JSON).",
         "/api/v1/agent/web-search": "Live Web & Developer Intelligence Search API: returns clean structured JSON search snippets & URLs for AI agents (GET ?query=...&limit=8 or POST JSON).",
@@ -120,6 +121,7 @@ class LiveX402MicroServiceServer:
         "/api/v1/base/tx-preflight": {"to": "Target EVM contract address (0x...)", "data": "Hex calldata (0x...)"},
         "/api/v1/base/wallet-age": {"address": "Base L2 wallet address (0x...)"},
         "/api/v1/market/defi-yield": {"chain": "base|solana|ethereum", "token": "Underlying token symbol (e.g. USDC, ETH)"},
+        "/api/v1/market/llm-compute-index": {"task": "general|coding|reasoning|fast", "min_context": "Minimum context window tokens (default 32000)", "max_price_per_1m": "Max input USD per 1M tokens (optional)"},
         "/api/v1/x402/ping": {"ping": "Optional ping message (default ok)"},
         "/api/v1/shield/url": {"url": "Public URL to check for Web3 phishing or drainer patterns"},
         "/api/v1/agent/injection-check": {"text": "Untrusted text/HTML/prompt to scan for injection or secret exfiltration"},
@@ -145,6 +147,7 @@ class LiveX402MicroServiceServer:
         "/api/v1/market/dex-quote": 0.005,
         "/api/v1/base/wallet-age": 0.003,
         "/api/v1/market/defi-yield": 0.004,
+        "/api/v1/market/llm-compute-index": 0.005,
         "/api/v1/market/early-protocols": 0.005,
         "/api/v1/market/funding-board": 0.008,
         "/api/v1/market/signals-15m": 0.010,
@@ -1141,6 +1144,74 @@ class LiveX402MicroServiceServer:
         base_audit["generated_fixes"]["llms_txt"] = full_llms
         base_audit["pack_tier"] = "multi_page_aeo_bundle"
         return base_audit
+
+    def _fetch_llm_compute_index(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Rank live LLM models by $/1M token cost and context window for agent cost arbitrage."""
+        task = str(payload.get("task") or "general").strip().lower()
+        min_ctx = max(0, int(payload.get("min_context") or 32000))
+        max_price = payload.get("max_price_per_1m")
+        max_p = float(max_price) if max_price not in (None, "") else None
+
+        def _load_models() -> List[Dict[str, Any]]:
+            r = requests.get("https://openrouter.ai/api/v1/models", timeout=8)
+            r.raise_for_status()
+            return (r.json() or {}).get("data") or []
+
+        raw_models = self._get_cached("openrouter_models_index", _load_models)
+        ranked: List[Dict[str, Any]] = []
+        for m in raw_models:
+            mid = str(m.get("id") or "")
+            ctx = int(m.get("context_length") or 0)
+            pricing = m.get("pricing") or {}
+            try:
+                in_1m = round(float(pricing.get("prompt") or 0.0) * 1_000_000, 4)
+                out_1m = round(float(pricing.get("completion") or 0.0) * 1_000_000, 4)
+            except (TypeError, ValueError):
+                continue
+            if ctx < min_ctx or in_1m <= 0:
+                continue
+            if max_p is not None and in_1m > max_p:
+                continue
+            mid_l = mid.lower()
+            if task == "coding" and not any(k in mid_l for k in ("coder", "code", "claude", "deepseek", "qwen", "gpt")):
+                continue
+            if task == "reasoning" and not any(k in mid_l for k in ("r1", "o1", "o3", "o4", "thinking", "reason", "claude", "gemini")):
+                continue
+            ranked.append({
+                "model_id": mid,
+                "name": m.get("name") or mid,
+                "context_length": ctx,
+                "input_usd_per_1m": in_1m,
+                "output_usd_per_1m": out_1m,
+                "blended_usd_per_1m": round((in_1m + out_1m * 2.0) / 3.0, 4),
+            })
+        ranked.sort(key=lambda x: (x["blended_usd_per_1m"], -x["context_length"]))
+        top = ranked[:10]
+        return {
+            "task": task,
+            "min_context": min_ctx,
+            "matched_count": len(ranked),
+            "cheapest_recommended": top[0] if top else None,
+            "top_models": top,
+        }
+
+    def _build_audit_receipt(self, endpoint: str, payload: Dict[str, Any], result: Any, receipt_obj: Dict[str, Any]) -> Dict[str, Any]:
+        """Build a deterministic SHA-256 + HMAC-SHA256 execution receipt for compliance & agent audit logs."""
+        in_hash = hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode("utf-8")).hexdigest()
+        out_hash = hashlib.sha256(json.dumps(result, sort_keys=True, default=str).encode("utf-8")).hexdigest()
+        ts = int(receipt_obj.get("timestamp") or time.time())
+        canonical = f"{endpoint}|{in_hash}|{out_hash}|{ts}|{self.OFFICIAL_SETTLEMENT_WALLET}"
+        signing_key = os.getenv("GENESIS_RECEIPT_SECRET", self.OFFICIAL_SETTLEMENT_WALLET).encode("utf-8")
+        sig = hmac.new(signing_key, canonical.encode("utf-8"), hashlib.sha256).hexdigest()
+        return {
+            "receipt_id": f"rcpt_{sig[:16]}",
+            "endpoint": endpoint,
+            "input_sha256": in_hash,
+            "output_sha256": out_hash,
+            "hmac_sha256": sig,
+            "timestamp_utc": ts,
+            "issuer_wallet": self.OFFICIAL_SETTLEMENT_WALLET,
+        }
 
     def _fetch_dex_quote(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         chain = str(payload.get("chain") or "base").strip().lower()
@@ -2568,6 +2639,8 @@ class LiveX402MicroServiceServer:
                 matched.sort(key=lambda x: x["apy_pct"], reverse=True)
                 return {"chain": chain_f, "token": tok_f or "ALL", "pools_count": len(matched[:15]), "top_pools": matched[:15]}
             result = self._get_cached(f"yields:{chain_f}:{tok_f}", _fetch_yields)
+        elif endpoint == "/api/v1/market/llm-compute-index":
+            result = self._fetch_llm_compute_index(payload)
         else:
             result = {"status": "SUCCESS"}
 
@@ -2593,10 +2666,14 @@ class LiveX402MicroServiceServer:
                 "timestamp": int(time.time()),
             }
 
+        audit_rcpt = self._build_audit_receipt(endpoint, payload, result, receipt_obj)
+        receipt_obj["audit_receipt"] = audit_rcpt
+
         out: Dict[str, Any] = {
             "status": 200,
             "data": result,
             "receipt": receipt_obj,
+            "audit_receipt": audit_rcpt,
         }
         if settlement_response is not None:
             out["settlement_response"] = settlement_response
@@ -2806,6 +2883,18 @@ def create_fastapi_app(verify_onchain: bool = True):
                 "type": "object",
                 "properties": {"url": {"type": "string", "description": "Public website URL or domain (e.g. https://stripe.com)"}},
                 "required": ["url"],
+            },
+        },
+        "/api/v1/market/llm-compute-index": {
+            "summary": "Live LLM & AI Compute Price Arbitrage Index ($0.005)",
+            "description": "{ task, min_context, max_price_per_1m } in -> { cheapest_recommended, top_models[] } out with live $/1M token pricing & context windows.",
+            "price": "0.005",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "task": {"type": "string", "description": "general|coding|reasoning|fast"},
+                    "min_context": {"type": "integer", "description": "Minimum context window tokens (default 32000)"},
+                },
             },
         },
         "/api/v1/base/tx-preflight": {
@@ -3414,6 +3503,10 @@ window.addEventListener('DOMContentLoaded', function() {{
         "/api/v1/agent/aeo-pack": {
             "input": {"url": "https://stripe.com"},
             "output": {"target": "https://stripe.com", "aeo_score": 85, "discovered_pages": [{"path": "/", "status": 200}], "pack_tier": "multi_page_aeo_bundle"},
+        },
+        "/api/v1/market/llm-compute-index": {
+            "input": {"task": "coding", "min_context": 32000},
+            "output": {"task": "coding", "cheapest_recommended": {"model_id": "deepseek/deepseek-chat", "input_usd_per_1m": 0.14}, "matched_count": 25},
         },
     }
 
