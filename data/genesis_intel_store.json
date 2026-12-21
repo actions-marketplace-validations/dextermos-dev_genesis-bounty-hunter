@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T08:44:38.036734+00:00",
+  "updated_at": "2026-12-21T18:50:17.623060+00:00",
   "threat_intel": {
     "entries": {
       "npm:express": {
         "target": "npm:express",
         "kind": "npm_package",
         "first_seen": "2026-12-13T07:48:42.337274+00:00",
-        "last_seen": "2026-12-21T08:44:33.346650+00:00",
+        "last_seen": "2026-12-21T18:50:13.200717+00:00",
         "verdict": "TRUSTED",
         "risk_score": 5,
         "content_hash": "3f960d94b6674b7e",
@@ -32,7 +32,7 @@
         "target": "npm:axios",
         "kind": "npm_package",
         "first_seen": "2026-12-13T07:48:42.852184+00:00",
-        "last_seen": "2026-12-21T08:44:33.688782+00:00",
+        "last_seen": "2026-12-21T18:50:13.368899+00:00",
         "verdict": "TRUSTED",
         "risk_score": 5,
         "content_hash": "ad9006cd08b179da",
@@ -57,7 +57,7 @@
         "target": "npm:viem",
         "kind": "npm_package",
         "first_seen": "2026-12-13T07:48:43.383664+00:00",
-        "last_seen": "2026-12-21T08:44:34.057766+00:00",
+        "last_seen": "2026-12-21T18:50:13.803980+00:00",
         "verdict": "TRUSTED",
         "risk_score": 5,
         "content_hash": "359570350b3f2787",
@@ -89,7 +89,7 @@
         "target": "npm:ethers",
         "kind": "npm_package",
         "first_seen": "2026-12-13T07:48:43.771170+00:00",
-        "last_seen": "2026-12-21T08:44:34.260839+00:00",
+        "last_seen": "2026-12-21T18:50:13.998030+00:00",
         "verdict": "TRUSTED",
         "risk_score": 5,
         "content_hash": "03471a4639b79fb2",
@@ -121,7 +121,7 @@
         "target": "npm:langchain",
         "kind": "npm_package",
         "first_seen": "2026-12-13T07:48:44.511348+00:00",
-        "last_seen": "2026-12-21T08:44:34.929885+00:00",
+        "last_seen": "2026-12-21T18:50:14.801890+00:00",
         "verdict": "TRUSTED",
         "risk_score": 5,
         "content_hash": "947be415dda5b584",
@@ -160,7 +160,7 @@
         "target": "npm:@x402/fetch",
         "kind": "npm_package",
         "first_seen": "2026-12-13T07:48:45.177899+00:00",
-        "last_seen": "2026-12-21T08:44:35.102116+00:00",
+        "last_seen": "2026-12-21T18:50:14.974278+00:00",
         "verdict": "TRUSTED",
         "risk_score": 5,
         "content_hash": "bd41acaec90e4cdc",
@@ -199,7 +199,7 @@
         "target": "npm:@x402/evm",
         "kind": "npm_package",
         "first_seen": "2026-12-13T07:48:46.051763+00:00",
-        "last_seen": "2026-12-21T08:44:35.273832+00:00",
+        "last_seen": "2026-12-21T18:50:15.172634+00:00",
         "verdict": "TRUSTED",
         "risk_score": 5,
         "content_hash": "bd41acaec90e4cdc",
@@ -238,7 +238,7 @@
         "target": "github:dextermos-dev/genesis-bounty-hunter",
         "kind": "github_skill",
         "first_seen": "2026-12-13T07:48:48.624416+00:00",
-        "last_seen": "2026-12-21T08:44:36.215142+00:00",
+        "last_seen": "2026-12-21T18:50:16.113571+00:00",
         "verdict": "BLOCK",
         "risk_score": 65,
         "content_hash": "a036b53d7b3c3bf8",
@@ -292,7 +292,7 @@
         "verdict": "BLOCK",
         "risk_score": 65,
         "rug_pull_diff": false,
-        "last_seen": "2026-12-21T08:44:36.215142+00:00"
+        "last_seen": "2026-12-21T18:50:16.113571+00:00"
       }
     ]
   },
