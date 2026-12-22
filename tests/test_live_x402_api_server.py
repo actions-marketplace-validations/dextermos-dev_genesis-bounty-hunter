@@ -1736,6 +1736,22 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertIn("Nano (XNO", html_page)
         self.assertIn("app.uniswap.org/swap?chain=base", html_page)
 
+    def test_34_owners_and_did_discovery(self):
+        from fastapi.testclient import TestClient
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+
+        o1 = client.get("/.well-known/owners.json")
+        o2 = client.get("/mcp/.well-known/owners.json")
+        self.assertEqual(o1.status_code, 200)
+        self.assertEqual(o2.status_code, 200)
+        self.assertEqual(o1.json()["owners"][0]["settlement_wallet_evm"], self.server.OFFICIAL_SETTLEMENT_WALLET)
+
+        did = client.get("/.well-known/did.json")
+        self.assertEqual(did.status_code, 200)
+        self.assertTrue(did.json()["id"].startswith("did:web:"))
+
 
 if __name__ == "__main__":
     unittest.main()

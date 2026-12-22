@@ -3721,6 +3721,33 @@ window.addEventListener('DOMContentLoaded', function() {{
     def well_known_jwks():
         return {"keys": []}
 
+    @app.get("/.well-known/owners.json", include_in_schema=False)
+    @app.get("/mcp/.well-known/owners.json", include_in_schema=False)
+    def well_known_owners():
+        return {
+            "owners": [
+                {
+                    "name": "Genesis Sovereign",
+                    "github": "https://github.com/dextermos-dev/genesis-bounty-hunter",
+                    "settlement_wallet_evm": server_instance.OFFICIAL_SETTLEMENT_WALLET,
+                    "settlement_wallet_solana": server_instance.OFFICIAL_SOLANA_WALLET,
+                    "contact": "ops@genesishunter.ai",
+                }
+            ]
+        }
+
+    @app.get("/.well-known/did.json", include_in_schema=False)
+    def well_known_did():
+        did_id = "did:web:genesis-x402-edge.dextermos-485.workers.dev"
+        return {
+            "@context": ["https://www.w3.org/ns/did/v1"],
+            "id": did_id,
+            "service": [
+                {"id": f"{did_id}#mcp", "type": "MCPServer", "serviceEndpoint": "https://genesis-x402-edge.dextermos-485.workers.dev/mcp"},
+                {"id": f"{did_id}#x402", "type": "x402Gateway", "serviceEndpoint": "https://genesis-x402-edge.dextermos-485.workers.dev/.well-known/x402.json"},
+            ],
+        }
+
     @app.get("/.well-known/skill.md")
     @app.get("/skill.md", include_in_schema=False)
     def well_known_skill_md():
@@ -4655,7 +4682,7 @@ window.addEventListener('DOMContentLoaded', function() {{
             "Free discovery endpoints (/, /health, /.well-known/x402, /.well-known/agent.json, /llms.txt, /mcp, /favicon.ico) require no payment. "
             "All /api/v1/* endpoints accept Base L2 USDC payments via RFC-x402 v2 (PAYMENT-SIGNATURE EIP-3009 or Base tx_hash)."
         )
-        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/ard.json", "/.well-known/jwks.json", "/a2a", "/a2a/rpc", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/ai-plugin.json", "/.well-known/security.txt", "/security.txt", "/.well-known/skill.md", "/skill.md", "/api/v1/discover", "/llms.txt", "/llms-full.txt", "/n8n-template.json", "/badge/aeo", "/robots.txt", "/sitemap.xml", "/mcp", "/api/v1/mcp", "/sse", "/api/v1/mcp/sse", "/health", "/api/status", "/favicon.ico"}
+        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/ard.json", "/.well-known/jwks.json", "/.well-known/owners.json", "/mcp/.well-known/owners.json", "/.well-known/did.json", "/a2a", "/a2a/rpc", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/ai-plugin.json", "/.well-known/security.txt", "/security.txt", "/.well-known/skill.md", "/skill.md", "/api/v1/discover", "/llms.txt", "/llms-full.txt", "/n8n-template.json", "/badge/aeo", "/robots.txt", "/sitemap.xml", "/mcp", "/api/v1/mcp", "/sse", "/api/v1/mcp/sse", "/health", "/api/status", "/favicon.ico"}
         for route_path, path_item in schema.get("paths", {}).items():
             if route_path in free_paths:
                 for op in path_item.values():
