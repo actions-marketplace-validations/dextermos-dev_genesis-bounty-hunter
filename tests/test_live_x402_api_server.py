@@ -1736,6 +1736,58 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         self.assertIn("Nano (XNO", html_page)
         self.assertIn("app.uniswap.org/swap?chain=base", html_page)
 
+    def test_34_owners_and_did_discovery(self):
+        from fastapi.testclient import TestClient
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+
+        o1 = client.get("/.well-known/owners.json")
+        o2 = client.get("/mcp/.well-known/owners.json")
+        self.assertEqual(o1.status_code, 200)
+        self.assertEqual(o2.status_code, 200)
+        self.assertEqual(o1.json()["owners"][0]["settlement_wallet_evm"], self.server.OFFICIAL_SETTLEMENT_WALLET)
+
+        did = client.get("/.well-known/did.json")
+        self.assertEqual(did.status_code, 200)
+        self.assertTrue(did.json()["id"].startswith("did:web:"))
+
+    def test_35_aeo_trial_gating_and_competitor_ui(self):
+        from fastapi.testclient import TestClient
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+
+        html_page = client.get("/", headers={"Accept": "text/html"}).text
+        self.assertIn("competitorUrlInput", html_page)
+        self.assertIn("jumper.exchange", html_page)
+        self.assertIn("runPresetCompare", html_page)
+        self.assertIn("Ready-to-Deploy Fix Pack Generated", html_page)
+
+        with patch.object(
+            self.server,
+            "_audit_aeo_readiness",
+            return_value={
+                "target": "https://example.org",
+                "aeo_score": 65,
+                "grade": "C",
+                "checks": {},
+                "recommendations": ["Add /llms.txt"],
+                "generated_fixes": {
+                    "llms_txt": "# Example SaaS\n\n> Desc\n\n## Key Pages\n- /",
+                    "robots_txt": "User-agent: *\nAllow: /",
+                    "json_ld": "{}",
+                },
+            },
+        ):
+            trial_res = self.server.handle_request("/api/v1/agent/aeo-audit", {"url": "https://example.org"}, allow_free_trial=True)
+            self.assertTrue(trial_res["data"]["generated_fixes"]["locked"])
+            self.assertNotIn("robots_txt", trial_res["data"]["generated_fixes"])
+
+            paid_res = self.server.handle_request("/api/v1/agent/aeo-audit", {"url": "https://example.org"}, auth_payment_header="0x" + "ab" * 32)
+            self.assertNotIn("locked", paid_res["data"]["generated_fixes"])
+            self.assertIn("robots_txt", paid_res["data"]["generated_fixes"])
+
 
 if __name__ == "__main__":
     unittest.main()
