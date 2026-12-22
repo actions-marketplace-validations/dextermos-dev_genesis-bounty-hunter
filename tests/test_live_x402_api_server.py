@@ -1788,6 +1788,34 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             self.assertNotIn("locked", paid_res["data"]["generated_fixes"])
             self.assertIn("robots_txt", paid_res["data"]["generated_fixes"])
 
+    def test_36_engine_matrix_bot_eye_and_report_route(self):
+        from fastapi.testclient import TestClient
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+
+        html_page = client.get("/", headers={"Accept": "text/html"}).text
+        self.assertIn("What AI Bots Actually See (No-JS)", html_page)
+        self.assertIn("For Developers &amp; AI Agents", html_page)
+
+        rep = client.get("/report/stripe.com")
+        self.assertEqual(rep.status_code, 200)
+        self.assertIn("AI Search Readiness (AEO) Report for stripe.com", rep.text)
+
+        home_mock = MagicMock(status_code=200, text="<html><head><title>Test</title><meta name='description' content='Desc'></head><body><p>" + ("word " * 50) + "</p></body></html>")
+        rb_mock = MagicMock(status_code=200, text="User-agent: GPTBot\nDisallow: /\nUser-agent: ClaudeBot\nAllow: /\n")
+        llms_mock = MagicMock(status_code=404, text="")
+        head_mock = MagicMock(status_code=404)
+        with patch.object(self.server, "_is_public_http_url", return_value=True), patch(
+            "tools.live_x402_api_server.requests.get", side_effect=[home_mock, rb_mock, llms_mock]
+        ), patch("tools.live_x402_api_server.requests.head", return_value=head_mock):
+            res = self.server.handle_request("/api/v1/agent/aeo-audit", {"url": "https://demo-aeo.dev"}, allow_free_trial=True)
+            dt = res["data"]
+            self.assertEqual(dt["engine_matrix"]["ChatGPT"], "BLOCKED")
+            self.assertEqual(dt["engine_matrix"]["Claude"], "PARTIAL")
+            self.assertGreaterEqual(dt["bot_eye"]["words_extracted"], 40)
+            self.assertFalse(dt["bot_eye"]["spa_empty_warning"])
+
 
 if __name__ == "__main__":
     unittest.main()
