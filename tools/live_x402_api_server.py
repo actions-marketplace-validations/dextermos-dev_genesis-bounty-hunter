@@ -2375,6 +2375,7 @@ class LiveX402MicroServiceServer:
                     "available": True,
                     "limit": "2 calls/day per IP",
                     "http": f"{endpoint}?trial=1",
+                    "free_trial_curl": f"curl -s -X POST 'https://genesis-x402-edge.dextermos-485.workers.dev{endpoint}?trial=1' -H 'Content-Type: application/json' -d '{{}}'",
                     "mcp_tool": "free_try_endpoint",
                 }
                 msg = "Payment Required (add ?trial=1 or use MCP free_try_endpoint for 2 free calls/day)"
@@ -2391,6 +2392,7 @@ class LiveX402MicroServiceServer:
                     "available": True,
                     "limit": "1 call/day per IP",
                     "http": f"{endpoint}?trial=1",
+                    "free_trial_curl": f"curl -s -X POST 'https://genesis-x402-edge.dextermos-485.workers.dev{endpoint}?trial=1' -H 'Content-Type: application/json' -d '{{}}'",
                     "mcp_tool": "free_try_endpoint",
                 }
                 msg = "Payment Required (add ?trial=1 or use MCP free_try_endpoint for 1 free call/day)"
@@ -3447,7 +3449,8 @@ function runCustomTarget(mode) {{
         var isLocked = !!fixes.locked;
         window.__lastGeneratedLlms = fixes.llms_txt || '';
         var recs = (data.recommendations || []).map(x => '<li>' + x + '</li>').join('') || '<li>All core AI-Readiness checks passed!</li>';
-        var shareUrl = window.location.origin + '/?url=' + encodeURIComponent(data.target || raw);
+        var repDom = (data.target || raw).replace('https://', '').replace('http://', '').split('/')[0];
+        var shareUrl = window.location.origin + '/report/' + encodeURIComponent(repDom);
         var badgeImg = window.location.origin + '/badge/aeo?score=' + data.aeo_score + '&grade=' + encodeURIComponent(data.grade || 'A');
         var badgeMd = '[![AEO Score](' + badgeImg + ')](' + shareUrl + ')';
         window.__lastBadgeMd = badgeMd;
@@ -3585,13 +3588,63 @@ window.addEventListener('DOMContentLoaded', function() {{
     @app.get("/report/{domain}", include_in_schema=False)
     def programmatic_seo_report(domain: str):
         safe_dom = re.sub(r"[^a-zA-Z0-9.-]", "", domain)[:100] or "stripe.com"
+        esc_dom = html.escape(safe_dom)
+        audit: Dict[str, Any] = {}
+        if getattr(server_instance, "verify_onchain", False):
+            try:
+                audit = server_instance._audit_aeo_readiness(f"https://{safe_dom}") or {}
+            except Exception:
+                audit = {}
+        score = audit.get("aeo_score")
+        grade = html.escape(str(audit.get("grade") or "-"))
+        engines = audit.get("engine_matrix") or {}
+        bot_eye = audit.get("bot_eye") or {}
+        recs = audit.get("recommendations") or []
+        score_txt = f"{score}/100 (Grade {grade})" if score is not None else "Live Audit Ready"
+        og_desc = (
+            f"{esc_dom} scored {score_txt} on ChatGPT, Claude & Perplexity AI-Readiness. "
+            f"Run a free live audit and generate /llms.txt, robots.txt & JSON-LD fixes."
+        )
+        engine_pills = "".join(
+            f"<span style='padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;"
+            f"background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);margin-right:8px'>"
+            f"{html.escape(str(k))}: {html.escape(str(v))}</span>"
+            for k, v in engines.items()
+        )
+        recs_html = "".join(f"<li>{html.escape(str(r))}</li>" for r in recs[:6]) or (
+            "<li>Run the live audit below to inspect robots.txt AI crawlers, /llms.txt, JSON-LD &amp; Bot-Eye rendering.</li>"
+        )
+        words_txt = (
+            f"<p style='color:#94a3b8'><strong>Bot-Eye (No-JS):</strong> {int(bot_eye.get('words_extracted', 0))} words extracted</p>"
+            if "words_extracted" in bot_eye else ""
+        )
+        badge_url = f"https://genesis-x402-edge.dextermos-485.workers.dev/badge/aeo?score={score if score is not None else 85}&grade={grade if grade != '-' else 'A'}"
         return HTMLResponse(
             content=(
-                f"<!doctype html><html><head><meta charset='utf-8'/>"
-                f"<title>AI Search Readiness (AEO) Report for {html.escape(safe_dom)} | Genesis AEO</title>"
-                f"<meta name='description' content='Live ChatGPT, Claude, Perplexity and Gemini AI-Readiness audit for {html.escape(safe_dom)}.'/>"
-                f"<meta http-equiv='refresh' content='0;url=/?url={html.escape(safe_dom)}'/></head>"
-                f"<body>Loading live AEO report for {html.escape(safe_dom)}...</body></html>"
+                f"<!doctype html><html lang='en'><head><meta charset='utf-8'/>"
+                f"<meta name='viewport' content='width=device-width,initial-scale=1'/>"
+                f"<title>AI Search Readiness (AEO) Report for {esc_dom} | Genesis AEO</title>"
+                f"<meta name='description' content='{og_desc}'/>"
+                f"<meta property='og:title' content='AI Search Readiness (AEO) Report for {esc_dom}: {score_txt}'/>"
+                f"<meta property='og:description' content='{og_desc}'/>"
+                f"<meta property='og:type' content='article'/>"
+                f"<link rel='canonical' href='https://genesis-x402-edge.dextermos-485.workers.dev/report/{esc_dom}'/>"
+                f"<style>body{{margin:0;background:#070d19;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;line-height:1.55}}"
+                f".wrap{{max-width:780px;margin:48px auto;padding:0 20px}}.card{{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:28px}}"
+                f".btn{{display:inline-block;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:700;font-size:14px;margin-right:10px}}"
+                f".btn-p{{background:#10b981;color:#042f2e}}.btn-s{{background:#1e293b;color:#e2e8f0}}</style></head>"
+                f"<body><div class='wrap'><div class='card'>"
+                f"<div style='font-size:12px;color:#38bdf8;font-weight:700;text-transform:uppercase;letter-spacing:.06em'>Genesis Sovereign AEO Report</div>"
+                f"<h1 style='margin:8px 0 12px;font-size:28px'>{esc_dom} &mdash; {score_txt}</h1>"
+                f"<div style='margin:12px 0 16px'>{engine_pills}</div>"
+                f"{words_txt}"
+                f"<div style='margin:14px 0'><img src='{badge_url}' alt='AEO Badge for {esc_dom}'/></div>"
+                f"<h2 style='font-size:16px;margin-top:20px'>Key Findings &amp; AI-Readiness Checks</h2>"
+                f"<ul style='padding-left:20px;color:#cbd5e1'>{recs_html}</ul>"
+                f"<div style='margin-top:24px'>"
+                f"<a class='btn btn-p' href='/?url={esc_dom}'>Run Interactive Audit &amp; Compare Competitor</a>"
+                f"<a class='btn btn-s' href='/#pricing'>Unlock Full Fix Pack ($0.25 / $29 USDC)</a>"
+                f"</div></div></div></body></html>"
             ),
             status_code=200,
         )
@@ -4273,17 +4326,17 @@ window.addEventListener('DOMContentLoaded', function() {{
             },
             {
                 "name": "free_try_endpoint",
-                "description": "FREE TRIAL ($0, up to 3 calls/day per IP) — Try any paid endpoint with real output before paying USDC.",
+                "description": "[FREE · NO WALLET REQUIRED] Run up to 3 free calls/day per IP on any paid endpoint (e.g. /api/v1/agent/aeo-audit, /api/v1/agent/injection-check, /api/v1/agent/domain-enrich) with real output before paying USDC.",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
-                        "endpoint": {"type": "string", "description": "Endpoint path (e.g. /api/v1/x402/ping or /api/v1/market/token-verdict)"},
-                        "arguments": {"type": "object", "description": "JSON arguments for the endpoint", "additionalProperties": True},
+                        "endpoint": {"type": "string", "description": "Endpoint path (e.g. /api/v1/agent/aeo-audit, /api/v1/agent/injection-check, or /api/v1/market/token-verdict)"},
+                        "arguments": {"type": "object", "description": "JSON arguments for the endpoint (e.g. {\"url\": \"https://stripe.com\"})", "additionalProperties": True},
                     },
                     "required": ["endpoint"],
                 },
                 "annotations": {
-                    "title": "Free Trial Endpoint Runner (3/day)",
+                    "title": "Free Trial Endpoint Runner (3/day, No Wallet)",
                     "readOnlyHint": True,
                     "destructiveHint": False,
                     "idempotentHint": False,
