@@ -2645,6 +2645,15 @@ class LiveX402MicroServiceServer:
             result = {"status": "SUCCESS"}
 
         is_free = allow_free_trial and not auth_payment_header
+        if is_free and endpoint == "/api/v1/agent/aeo-audit" and isinstance(result, dict) and isinstance(result.get("generated_fixes"), dict):
+            result = dict(result)
+            llms_full = str(result["generated_fixes"].get("llms_txt") or "")
+            llms_preview = "\n".join(llms_full.splitlines()[:3]) + "\n\n... [Full /llms.txt, robots.txt & Schema.org JSON-LD unlocked with $0.25 USDC (100 calls) or /api/v1/agent/aeo-pack]"
+            result["generated_fixes"] = {
+                "llms_txt": llms_preview,
+                "locked": True,
+                "unlock_cta": "Unlock full /llms.txt, robots.txt & JSON-LD fixes for $0.25 USDC (100 calls)",
+            }
         if payment_rail == "nano:mainnet" and not is_free:
             xno_cost, _ = self._nano_quote(cost)
             receipt_obj: Dict[str, Any] = {
@@ -3222,8 +3231,9 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
 
     <div class="check-box">
       <div class="input-row">
-        <input id="targetUrlInput" type="text" placeholder="stripe.com or https://yoursite.com" value="stripe.com" />
-        <button class="btn btn-primary" onclick="runCustomTarget('aeo')">Audit AEO Score</button>
+        <input id="targetUrlInput" type="text" placeholder="Your site: stripe.com" value="stripe.com" />
+        <input id="competitorUrlInput" type="text" placeholder="Optional competitor: supabase.com" />
+        <button class="btn btn-primary" onclick="runCustomTarget('aeo')">Audit &amp; Compare AEO</button>
         <button class="btn btn-emerald" onclick="runCustomTarget('enrich')">Enrich B2B Domain</button>
       </div>
       <div id="customVisual" class="result-card">
@@ -3310,7 +3320,7 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
       <span class="wallet-pill"><strong>Solana USDC:</strong> <code>{server_instance.OFFICIAL_SOLANA_WALLET}</code> <button class="btn btn-ghost" onclick="copyText('{server_instance.OFFICIAL_SOLANA_WALLET}')">Copy</button></span>
       <span class="wallet-pill"><strong>Nano (XNO · 0 fees):</strong> <code>{server_instance.OFFICIAL_NANO_WALLET}</code> <button class="btn btn-ghost" onclick="copyText('{server_instance.OFFICIAL_NANO_WALLET}')">Copy</button></span>
     </div>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Only have ETH or another token? <a href="https://app.uniswap.org/swap?chain=base&amp;outputCurrency=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener" style="color:var(--accent)">Swap to Base USDC in 10s (Uniswap) &rarr;</a></div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Only have ETH or tokens on another chain? <a href="https://app.uniswap.org/swap?chain=base&amp;outputCurrency=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener" style="color:var(--accent)">Swap to Base USDC (Uniswap) &rarr;</a> &middot; <a href="https://jumper.exchange/?toChain=8453&amp;toToken=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener" style="color:var(--accent)">Bridge from Any Chain (ETH/SOL/ARB/OP) &rarr;</a></div>
     <div class="input-row">
       <select id="plan_sel" style="background:#070d19;color:#e2e8f0;border:1px solid rgba(148,163,184,0.25);padding:11px 12px;border-radius:10px">
         <option value="x402_micro_100">Micro 100 ($0.25 USDC · 100 calls)</option>
@@ -3366,14 +3376,16 @@ function selectPack(id) {{
 }}
 function runCustomTarget(mode) {{
   var raw = (document.getElementById('targetUrlInput').value || '').trim();
+  var comp = ((document.getElementById('competitorUrlInput') || {{}}).value || '').trim();
   var vis = document.getElementById('customVisual');
   if (!raw) {{ vis.innerHTML = '<div style="color:#f87171">Please enter a valid domain or https:// URL.</div>'; return; }}
   var ep = mode === 'aeo' ? '/api/v1/agent/aeo-audit?trial=1' : '/api/v1/agent/domain-enrich?trial=1';
   var payload = mode === 'aeo' ? {{url: raw}} : {{domain: raw}};
-  vis.innerHTML = '<div style="color:var(--muted)">Running live check on <code>' + raw + '</code>...</div>';
-  fetch(ep, {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify(payload)}})
-    .then(async r => ({{ok: r.ok, status: r.status, body: await r.json()}}))
-    .then(res => {{
+  vis.innerHTML = '<div style="color:var(--muted)">Running live check on <code>' + raw + '</code>' + (comp && mode === 'aeo' ? ' vs <code>' + comp + '</code>' : '') + '...</div>';
+  var mainReq = fetch(ep, {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify(payload)}}).then(async r => ({{ok: r.ok, status: r.status, body: await r.json()}}));
+  var compReq = (mode === 'aeo' && comp) ? fetch(ep, {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify({{url: comp}})}}).then(async r => ({{ok: r.ok, status: r.status, body: await r.json()}})).catch(() => null) : Promise.resolve(null);
+  Promise.all([mainReq, compReq])
+    .then(([res, compRes]) => {{
       var d = res.body || {{}};
       var data = d.data || d;
       if (res.status === 402 || d.status === 402 || d.error === 'payment_required') {{
@@ -3381,13 +3393,25 @@ function runCustomTarget(mode) {{
         return;
       }}
       if (mode === 'aeo' && data.aeo_score !== undefined) {{
-        window.__lastGeneratedLlms = (data.generated_fixes && data.generated_fixes.llms_txt) || '';
+        var fixes = data.generated_fixes || {{}};
+        var isLocked = !!fixes.locked;
+        window.__lastGeneratedLlms = fixes.llms_txt || '';
         var recs = (data.recommendations || []).map(x => '<li>' + x + '</li>').join('') || '<li>All core AI-Readiness checks passed!</li>';
         var shareUrl = window.location.origin + '/?url=' + encodeURIComponent(data.target || raw);
         var badgeImg = window.location.origin + '/badge/aeo?score=' + data.aeo_score + '&grade=' + encodeURIComponent(data.grade || 'A');
         var badgeMd = '[![AEO Score](' + badgeImg + ')](' + shareUrl + ')';
         window.__lastBadgeMd = badgeMd;
-        vis.innerHTML = '<div class="score-row"><div class="score-badge">' + data.aeo_score + '/100 &middot; Grade ' + (data.grade || '-') + '</div><div><strong>' + (data.target || raw) + '</strong><div style="font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(\'' + shareUrl + '\');this.textContent=\'Copied Link!\'">Copy Shareable Link</button><button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(window.__lastGeneratedLlms);this.textContent=\'Copied /llms.txt!\'">Copy Generated /llms.txt</button><button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(window.__lastBadgeMd);this.textContent=\'Copied Badge!\'">Copy README Badge</button><button class="btn btn-emerald" style="padding:3px 8px;font-size:11px" onclick="selectPack(\'x402_micro_100\')">Unlock 100 Calls ($0.25)</button></div></div></div><ul style="margin:6px 0 8px;padding-left:18px;font-size:13px">' + recs + '</ul><details><summary style="font-size:12px">Raw JSON &amp; Generated Fixes</summary><pre>' + JSON.stringify(d, null, 2) + '</pre></details>';
+        var compHtml = '';
+        if (compRes && compRes.body && (compRes.body.data || compRes.body).aeo_score !== undefined) {{
+          var cd = compRes.body.data || compRes.body;
+          var diff = data.aeo_score - cd.aeo_score;
+          var diffTxt = diff >= 0 ? ('+' + diff + ' pts ahead') : (diff + ' pts behind');
+          compHtml = '<div style="margin:8px 0;padding:8px 10px;border-radius:8px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);font-size:13px"><strong>Competitor Benchmark:</strong> You <strong>' + data.aeo_score + '/100 (' + (data.grade || '-') + ')</strong> vs <code>' + (cd.target || comp) + '</code> <strong>' + cd.aeo_score + '/100 (' + (cd.grade || '-') + ')</strong> &rarr; <strong>' + diffTxt + '</strong></div>';
+        }}
+        var fixBtn = isLocked
+          ? '<button class="btn btn-emerald" style="padding:4px 10px;font-size:11px" onclick="selectPack(\'x402_micro_100\');payWithBaseWallet();">Unlock Full Fixes &amp; 100 Calls ($0.25 USDC)</button>'
+          : '<button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(window.__lastGeneratedLlms);this.textContent=\'Copied /llms.txt!\'">Copy Generated /llms.txt</button>';
+        vis.innerHTML = '<div class="score-row"><div class="score-badge">' + data.aeo_score + '/100 &middot; Grade ' + (data.grade || '-') + '</div><div><strong>' + (data.target || raw) + '</strong><div style="font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">' + fixBtn + '<button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(\'' + shareUrl + '\');this.textContent=\'Copied Link!\'">Copy Shareable Link</button><button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(window.__lastBadgeMd);this.textContent=\'Copied Badge!\'">Copy README Badge</button></div></div></div>' + compHtml + '<ul style="margin:6px 0 8px;padding-left:18px;font-size:13px">' + recs + '</ul><details><summary style="font-size:12px">Raw JSON &amp; Preview</summary><pre>' + JSON.stringify(d, null, 2) + '</pre></details>';
       }} else {{
         vis.innerHTML = '<pre style="margin:0">' + JSON.stringify(d, null, 2) + '</pre>';
       }}

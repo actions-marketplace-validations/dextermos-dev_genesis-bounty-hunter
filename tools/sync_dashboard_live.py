@@ -303,6 +303,28 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
     data["recent_onchain_payouts"] = merged[:25]
     data["x402_gateway"] = gateway_metrics
 
+    hermes_path = os.path.join(PROJECT_ROOT, "data", "hermes_activity.json")
+    if os.path.exists(hermes_path):
+        try:
+            with open(hermes_path, "r", encoding="utf-8") as hf:
+                hdata = json.load(hf)
+            now_dt = datetime.now(timezone.utc)
+            for entry in hdata.get("entries", []):
+                ts = str(entry.get("timestamp", ""))
+                try:
+                    dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+                    if dt > now_dt + timedelta(minutes=2):
+                        # LLM escribió hora local con sufijo Z: corregir a hora UTC real
+                        fixed = dt - (datetime.now() - datetime.now(timezone.utc).replace(tzinfo=None))
+                        if fixed > now_dt:
+                            fixed = now_dt
+                        entry["timestamp"] = fixed.strftime("%Y-%m-%dT%H:%M:%SZ")
+                except Exception:
+                    pass
+            data["hermes_activity"] = hdata
+        except Exception:
+            pass
+
     radar_github_opps: list[Dict[str, Any]] = []
     db_path = os.path.join(PROJECT_ROOT, "database", "bounty_hunter_master.sqlite")
     if os.path.exists(db_path):
