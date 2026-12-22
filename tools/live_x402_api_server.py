@@ -3919,6 +3919,49 @@ window.addEventListener('DOMContentLoaded', function() {{
             },
         }
 
+    @app.get("/.mcp.json", include_in_schema=False)
+    @app.get("/claude_desktop_config.json", include_in_schema=False)
+    def mcp_client_config():
+        return {
+            "mcpServers": {
+                "genesis-x402": {
+                    "type": "http",
+                    "url": "https://genesis-x402-edge.dextermos-485.workers.dev/mcp",
+                },
+                "genesis-x402-stdio": {
+                    "command": "npx",
+                    "args": ["-y", "genesis-x402-mcp"],
+                },
+            }
+        }
+
+    @app.get("/manifest.json", include_in_schema=False)
+    def web_manifest():
+        return {
+            "name": "Genesis Sovereign x402 Gateway",
+            "short_name": "Genesis x402",
+            "start_url": "/",
+            "display": "standalone",
+            "description": "Zero-KYC M2M x402 API & MCP Gateway (AEO Audit, B2B Enrich, Web3 & Prompt Firewall).",
+        }
+
+    @app.get("/api/v1/models", include_in_schema=False)
+    @app.get("/api/config", include_in_schema=False)
+    @app.get("/api/v1/config", include_in_schema=False)
+    def agent_runtime_config():
+        return {
+            "object": "list",
+            "data": [
+                {"id": "genesis-aeo-auditor", "object": "model", "owned_by": "genesis-x402"},
+                {"id": "genesis-domain-enricher", "object": "model", "owned_by": "genesis-x402"},
+                {"id": "genesis-prompt-firewall", "object": "model", "owned_by": "genesis-x402"},
+            ],
+            "mcp_endpoint": "https://genesis-x402-edge.dextermos-485.workers.dev/mcp",
+            "x402_discovery": "https://genesis-x402-edge.dextermos-485.workers.dev/.well-known/x402",
+            "free_trial": "Append ?trial=1 to standard endpoints or call MCP free_try_endpoint",
+            "micro_starter_pack": "0.25 USDC for 100 calls via /api/v1/credits/purchase",
+        }
+
     @app.get("/badge/aeo", include_in_schema=False)
     def badge_aeo(score: int = 100, grade: str = "A"):
         sc = max(0, min(100, int(score)))
