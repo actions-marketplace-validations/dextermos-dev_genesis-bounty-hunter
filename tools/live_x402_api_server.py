@@ -3953,7 +3953,12 @@ window.addEventListener('DOMContentLoaded', function() {{
     @app.get("/sitemap.xml", include_in_schema=False)
     def sitemap_xml():
         base = "https://genesis-x402-edge.dextermos-485.workers.dev"
-        urls = ["/", "/openapi.json", "/llms.txt", "/n8n-template.json", "/.well-known/x402", "/.well-known/agent.json", "/.well-known/skill.md"]
+        urls = [
+            "/", "/openapi.json", "/llms.txt", "/llms-full.txt", "/n8n-template.json",
+            "/.well-known/x402", "/.well-known/agent.json", "/.well-known/skill.md",
+            "/report/stripe.com", "/report/supabase.com", "/report/vercel.com",
+            "/report/n8n.io", "/report/coinbase.com", "/report/anthropic.com",
+        ]
         body = "".join(f"<url><loc>{base}{u}</loc></url>" for u in urls)
         xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>'
         return Response(content=xml, media_type="application/xml")

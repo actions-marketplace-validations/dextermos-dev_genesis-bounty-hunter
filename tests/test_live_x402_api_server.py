@@ -1801,6 +1801,7 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         rep = client.get("/report/stripe.com")
         self.assertEqual(rep.status_code, 200)
         self.assertIn("AI Search Readiness (AEO) Report for stripe.com", rep.text)
+        self.assertIn("/report/stripe.com", client.get("/sitemap.xml").text)
 
         home_mock = MagicMock(status_code=200, text="<html><head><title>Test</title><meta name='description' content='Desc'></head><body><p>" + ("word " * 50) + "</p></body></html>")
         rb_mock = MagicMock(status_code=200, text="User-agent: GPTBot\nDisallow: /\nUser-agent: ClaudeBot\nAllow: /\n")
