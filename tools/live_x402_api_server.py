@@ -3417,11 +3417,17 @@ function runPresetCompare(site, comp) {{
   document.getElementById('competitorUrlInput').value = comp;
   runCustomTarget('aeo');
 }}
+function trackFunnel(ev) {{
+  try {{
+    fetch('/api/v1/telemetry/funnel', {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify({{event:ev}}), keepalive:true}}).catch(() => {{}});
+  }} catch(_) {{}}
+}}
 function runCustomTarget(mode) {{
   var raw = (document.getElementById('targetUrlInput').value || '').trim();
   var comp = ((document.getElementById('competitorUrlInput') || {{}}).value || '').trim();
   var vis = document.getElementById('customVisual');
   if (!raw) {{ vis.innerHTML = '<div style="color:#f87171">Please enter a valid domain or https:// URL.</div>'; return; }}
+  trackFunnel('hero_' + mode + '_click');
   var ep = mode === 'aeo' ? '/api/v1/agent/aeo-audit?trial=1' : '/api/v1/agent/domain-enrich?trial=1';
   var payload = mode === 'aeo' ? {{url: raw}} : {{domain: raw}};
   vis.innerHTML = '<div style="color:var(--muted)">Running live check on <code>' + raw + '</code>' + (comp && mode === 'aeo' ? ' vs <code>' + comp + '</code>' : '') + '...</div>';
@@ -3432,6 +3438,7 @@ function runCustomTarget(mode) {{
       var d = res.body || {{}};
       var data = d.data || d;
       if (res.status === 402 || d.status === 402 || d.error === 'payment_required') {{
+        trackFunnel('paywall_402_shown');
         vis.innerHTML = '<div style="padding:14px;border-radius:10px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.45)"><div style="font-weight:700;font-size:15px;margin-bottom:6px">Daily Free Trial Limit Reached (2/day)</div><div style="font-size:13px;color:var(--muted);margin-bottom:10px">Unlock <strong>100 calls across all {len(endpoint_specs)} endpoints</strong> for <strong>$0.25 USDC</strong> on Base/Solana — zero account, zero KYC, instant <code>X-Genesis-Key</code>.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-emerald" onclick="selectPack(\'x402_micro_100\');payWithBaseWallet();">Pay $0.25 USDC (1-Click Base Wallet)</button><button class="btn btn-primary" onclick="selectPack(\'team_5k\')">Get Team 5K ($29)</button><button class="btn btn-ghost" onclick="selectPack(\'x402_micro_100\')">Paste TX Hash</button></div></div>';
         return;
       }}
@@ -3484,6 +3491,7 @@ function runTrial(url, body) {{
 function togglePayQr() {{
   var box = document.getElementById('qr_box');
   if (box.style.display === 'block') {{ box.style.display = 'none'; return; }}
+  trackFunnel('qr_opened');
   var amounts = {{x402_micro_100:0.25, team_5k:29, pro_25k:99, pr_harness_pro:19, token_guard_pro:15, webhook_relay_pro:10}};
   var plan = document.getElementById('plan_sel').value;
   var amt = amounts[plan] || 0.25;
@@ -3501,6 +3509,7 @@ function activatePack(retriesLeft) {{
   var tx = document.getElementById('tx_in').value.trim();
   out.style.display = 'block';
   if (!tx) {{ out.textContent = 'Please paste your USDC/Nano transaction hash.'; return; }}
+  trackFunnel('activate_key_submit');
   out.textContent = 'Verifying on-chain...';
   fetch('/api/v1/billing/activate-key', {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify({{plan:plan, tx_hash:tx}})}})
     .then(r => r.json())
@@ -3898,6 +3907,9 @@ window.addEventListener('DOMContentLoaded', function() {{
 
     @app.get("/.well-known/mcp.json")
     @app.get("/.well-known/mcp/server-card.json")
+    @app.get("/.well-known/mcp-server")
+    @app.get("/.well-known/agent-registration.json")
+    @app.get("/.well-known/agensus.json")
     @app.get("/mcp/server-card")
     def mcp_server_card():
         return {
@@ -4913,6 +4925,7 @@ window.addEventListener('DOMContentLoaded', function() {{
         "mcp_methods": {},
         "mcp_tool_calls": {},
         "mcp_errors": {},
+        "funnel_events": {},
         "path_counts": {},
         "recent_user_agents": [],
     }
@@ -5016,6 +5029,25 @@ window.addEventListener('DOMContentLoaded', function() {{
             traffic_stats["recent_user_agents"] = ([ua] + traffic_stats["recent_user_agents"])[:15]
         return response
 
+    @app.post("/api/v1/telemetry/funnel", include_in_schema=False)
+    async def post_funnel_telemetry(request: Request):
+        try:
+            payload = await request.json()
+        except Exception:
+            payload = {}
+        ev = str((payload or {}).get("event", "")).strip()[:48]
+        allowed = {
+            "hero_aeo_click",
+            "hero_enrich_click",
+            "paywall_402_shown",
+            "qr_opened",
+            "activate_key_submit",
+        }
+        if ev in allowed:
+            fe = traffic_stats["funnel_events"]
+            fe[ev] = fe.get(ev, 0) + 1
+        return {"ok": True}
+
     @app.get("/stats", include_in_schema=False)
     def get_stats():
         top_paths = dict(sorted(traffic_stats["path_counts"].items(), key=lambda kv: kv[1], reverse=True)[:15])
@@ -5040,6 +5072,7 @@ window.addEventListener('DOMContentLoaded', function() {{
             "mcp_methods": dict(sorted(traffic_stats["mcp_methods"].items(), key=lambda kv: kv[1], reverse=True)[:15]),
             "mcp_tool_calls": dict(sorted(traffic_stats["mcp_tool_calls"].items(), key=lambda kv: kv[1], reverse=True)[:15]),
             "mcp_errors": dict(sorted(traffic_stats["mcp_errors"].items(), key=lambda kv: kv[1], reverse=True)[:15]),
+            "funnel_events": traffic_stats["funnel_events"],
             "total_paid_calls": server_instance.total_paid_calls,
             "paid_endpoints": dict(sorted(server_instance.paid_endpoints.items(), key=lambda kv: kv[1], reverse=True)[:15]),
             "revenue_collected_usd": round(server_instance.total_revenue_collected, 6),
