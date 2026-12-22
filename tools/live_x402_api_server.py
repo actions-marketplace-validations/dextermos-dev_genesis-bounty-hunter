@@ -3206,9 +3206,9 @@ body{{font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;backgro
 .pill{{background:rgba(56,189,248,0.08);border:1px solid var(--border);color:#7dd3fc;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600}}
 .hero h1{{font-size:clamp(28px,4.5vw,48px);line-height:1.12;margin:0 auto 14px;max-width:820px;font-weight:800;letter-spacing:-0.03em;background:linear-gradient(135deg,#fff 30%,#7dd3fc 80%,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent}}
 .hero p{{color:var(--muted);font-size:17px;max-width:680px;margin:0 auto 28px}}
-.check-box{{background:var(--surface);border:1px solid rgba(56,189,248,0.32);border-radius:16px;padding:22px;max-width:780px;margin:0 auto;box-shadow:0 20px 50px rgba(0,0,0,0.45);text-align:left}}
+.check-box{{background:var(--surface);border:1px solid rgba(56,189,248,0.32);border-radius:16px;padding:22px;max-width:860px;margin:0 auto;box-shadow:0 20px 50px rgba(0,0,0,0.45);text-align:left}}
 .input-row{{display:flex;gap:10px;flex-wrap:wrap}}
-.input-row input{{flex:1;min-width:230px;padding:13px 16px;border-radius:10px;border:1px solid rgba(148,163,184,0.25);background:#070d19;color:#fff;font-size:15px;outline:none}}
+.input-row input{{flex:1;min-width:200px;padding:13px 16px;border-radius:10px;border:1px solid rgba(148,163,184,0.25);background:#070d19;color:#fff;font-size:15px;outline:none}}
 .input-row input:focus{{border-color:var(--accent)}}
 .btn{{border:none;border-radius:10px;padding:12px 18px;font-weight:700;font-size:14px;cursor:pointer;transition:transform .12s,opacity .12s;display:inline-flex;align-items:center;gap:6px}}
 .btn:hover{{transform:translateY(-1px);opacity:.95}}
@@ -3241,7 +3241,7 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
     <div class="brand"><span class="brand-dot"></span> Genesis Sovereign x402</div>
     <div class="nav-links">
       <a href="#pricing">Pricing</a>
-      <a href="#playground">API Playground</a>
+      <a href="#devSection" onclick="document.getElementById('devSection').open=true">API Playground</a>
       <a href="/n8n-template.json">n8n Workflow</a>
       <a href="/openapi.json">OpenAPI 3.1</a>
       <a href="/llms.txt">llms.txt</a>
@@ -3264,13 +3264,13 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
         <input id="targetUrlInput" type="text" placeholder="Your site: stripe.com" value="stripe.com" />
         <input id="competitorUrlInput" type="text" placeholder="Optional competitor: supabase.com" />
         <button class="btn btn-primary" onclick="runCustomTarget('aeo')">Audit &amp; Compare AEO</button>
-        <button class="btn btn-emerald" onclick="runCustomTarget('enrich')">Enrich B2B Domain</button>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:12px;color:var(--muted)">
         <span>Live examples:</span>
         <button class="btn btn-ghost" style="padding:4px 10px;font-size:11px" onclick="runPresetCompare('stripe.com','supabase.com')">Stripe (65) vs Supabase (95)</button>
         <button class="btn btn-ghost" style="padding:4px 10px;font-size:11px" onclick="runPresetCompare('n8n.io','coinbase.com')">n8n (55) vs Coinbase (75)</button>
         <span>&middot; No signup &middot; Zero KYC</span>
+        <button class="btn btn-ghost" style="margin-left:auto;padding:5px 12px;font-size:12px;border-color:rgba(16,185,129,0.4);color:#34d399" onclick="runCustomTarget('enrich')">Enrich B2B Domain</button>
       </div>
       <div id="customVisual" class="result-card">
         <div style="font-size:13px;color:var(--muted)">Enter any public domain or URL above to get your live AEO AI-Readiness Score (0–100) or B2B Domain Intelligence.</div>
@@ -3367,6 +3367,8 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
         <option value="webhook_relay_pro">Webhook Relay Pro ($10 USDC · 10,000 calls)</option>
       </select>
       <input id="tx_in" placeholder="Paste Base 0x... / Solana signature / Nano hash" />
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
       <button class="btn btn-emerald" onclick="payWithBaseWallet()">Pay with Wallet (Base USDC)</button>
       <button class="btn btn-ghost" onclick="togglePayQr()">Mobile QR (Base / Solana)</button>
       <button class="btn btn-primary" onclick="activatePack()">Activate X-Genesis-Key</button>
