@@ -1761,6 +1761,8 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
         html_page = client.get("/", headers={"Accept": "text/html"}).text
         self.assertIn("competitorUrlInput", html_page)
         self.assertIn("jumper.exchange", html_page)
+        self.assertIn("runPresetCompare", html_page)
+        self.assertIn("Ready-to-Deploy Fix Pack Generated", html_page)
 
         with patch.object(
             self.server,

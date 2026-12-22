@@ -3226,8 +3226,8 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
       <span class="pill">RFC-x402 v2</span>
       <span class="pill">19 MCP Tools · {len(endpoint_specs)} Endpoints · SHA-256 Audit Receipts</span>
     </div>
-    <h1>Is Your Site Invisible to ChatGPT, Claude &amp; Perplexity?</h1>
-    <p>Run an instant AEO AI-Readiness Audit, enrich B2B domains for n8n/outbound, or protect AI agents from prompt injection &amp; drainer transactions. Pay per call or grab a 100-call starter pack for $0.25 USDC.</p>
+    <h1>See Why ChatGPT, Claude &amp; Perplexity Skip Your Site (and Fix It in 60s)</h1>
+    <p>6 of 10 SaaS sites score C or D on AI Search Readiness. Audit your domain against a competitor in 5 seconds, then unlock production <code>/llms.txt</code>, <code>robots.txt</code> &amp; JSON-LD fixes for $0.25 USDC (100 calls).</p>
 
     <div class="check-box">
       <div class="input-row">
@@ -3235,6 +3235,12 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
         <input id="competitorUrlInput" type="text" placeholder="Optional competitor: supabase.com" />
         <button class="btn btn-primary" onclick="runCustomTarget('aeo')">Audit &amp; Compare AEO</button>
         <button class="btn btn-emerald" onclick="runCustomTarget('enrich')">Enrich B2B Domain</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:12px;color:var(--muted)">
+        <span>Live examples:</span>
+        <button class="btn btn-ghost" style="padding:4px 10px;font-size:11px" onclick="runPresetCompare('stripe.com','supabase.com')">Stripe (65) vs Supabase (95)</button>
+        <button class="btn btn-ghost" style="padding:4px 10px;font-size:11px" onclick="runPresetCompare('n8n.io','coinbase.com')">n8n (55) vs Coinbase (75)</button>
+        <span>&middot; No signup &middot; Zero KYC</span>
       </div>
       <div id="customVisual" class="result-card">
         <div style="font-size:13px;color:var(--muted)">Enter any public domain or URL above to get your live AEO AI-Readiness Score (0–100) or B2B Domain Intelligence.</div>
@@ -3292,9 +3298,9 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
         <div style="font-weight:700;color:#34d399">TEAM 5K &middot; MOST POPULAR</div>
         <div class="price">$29 <span>USDC · 5,000 calls</span></div>
         <ul>
-          <li>5,000 calls across AEO, B2B Enrich &amp; Security</li>
-          <li>Built for n8n/Make agencies &amp; CI pipelines</li>
-          <li>Cloudflare Edge (~55ms) + Zero-Charge on 5xx</li>
+          <li>5,000 calls across AEO Pack, B2B Enrich &amp; Security</li>
+          <li>Includes: Full Multi-Page <code>/llms.txt</code> + <code>JSON-LD</code> Packs &amp; n8n Template</li>
+          <li>SHA-256 Audit Receipts + Cloudflare Edge (~55ms) + Zero-Charge on 5xx</li>
         </ul>
       </div>
       <button class="btn btn-emerald" onclick="selectPack('team_5k')">Get Team 5K ($29)</button>
@@ -3374,6 +3380,11 @@ function selectPack(id) {{
   document.getElementById('plan_sel').value = id;
   document.getElementById('activateBox').scrollIntoView({{behavior:'smooth'}});
 }}
+function runPresetCompare(site, comp) {{
+  document.getElementById('targetUrlInput').value = site;
+  document.getElementById('competitorUrlInput').value = comp;
+  runCustomTarget('aeo');
+}}
 function runCustomTarget(mode) {{
   var raw = (document.getElementById('targetUrlInput').value || '').trim();
   var comp = ((document.getElementById('competitorUrlInput') || {{}}).value || '').trim();
@@ -3411,7 +3422,10 @@ function runCustomTarget(mode) {{
         var fixBtn = isLocked
           ? '<button class="btn btn-emerald" style="padding:4px 10px;font-size:11px" onclick="selectPack(\'x402_micro_100\');payWithBaseWallet();">Unlock Full Fixes &amp; 100 Calls ($0.25 USDC)</button>'
           : '<button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(window.__lastGeneratedLlms);this.textContent=\'Copied /llms.txt!\'">Copy Generated /llms.txt</button>';
-        vis.innerHTML = '<div class="score-row"><div class="score-badge">' + data.aeo_score + '/100 &middot; Grade ' + (data.grade || '-') + '</div><div><strong>' + (data.target || raw) + '</strong><div style="font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">' + fixBtn + '<button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(\'' + shareUrl + '\');this.textContent=\'Copied Link!\'">Copy Shareable Link</button><button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(window.__lastBadgeMd);this.textContent=\'Copied Badge!\'">Copy README Badge</button></div></div></div>' + compHtml + '<ul style="margin:6px 0 8px;padding-left:18px;font-size:13px">' + recs + '</ul><details><summary style="font-size:12px">Raw JSON &amp; Preview</summary><pre>' + JSON.stringify(d, null, 2) + '</pre></details>';
+        var lockedPreviewHtml = isLocked
+          ? '<div style="margin:8px 0;padding:10px 12px;border-radius:8px;background:rgba(16,185,129,.08);border:1px dashed rgba(16,185,129,.45);font-size:12px"><div style="font-weight:700;color:#34d399;margin-bottom:4px">Ready-to-Deploy Fix Pack Generated (Locked on Free Trial)</div><div style="color:var(--muted)">&#10003; Full Multi-Page <code>/llms.txt</code> &nbsp;&middot;&nbsp; &#10003; AI-Crawler <code>robots.txt</code> &nbsp;&middot;&nbsp; &#10003; <code>Schema.org</code> JSON-LD</div><div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn btn-emerald" style="padding:4px 10px;font-size:11px" onclick="selectPack(\'x402_micro_100\');payWithBaseWallet();">Unlock for $0.25 USDC (100 Calls)</button><span style="color:var(--muted)">Zero-Charge Guarantee on 5xx &middot; Instant <code>X-Genesis-Key</code></span></div></div>'
+          : '';
+        vis.innerHTML = '<div class="score-row"><div class="score-badge">' + data.aeo_score + '/100 &middot; Grade ' + (data.grade || '-') + '</div><div><strong>' + (data.target || raw) + '</strong><div style="font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">' + fixBtn + '<button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(\'' + shareUrl + '\');this.textContent=\'Copied Link!\'">Copy Shareable Link</button><button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(window.__lastBadgeMd);this.textContent=\'Copied Badge!\'">Copy README Badge</button></div></div></div>' + compHtml + lockedPreviewHtml + '<ul style="margin:6px 0 8px;padding-left:18px;font-size:13px">' + recs + '</ul><details><summary style="font-size:12px">Raw JSON &amp; Preview</summary><pre>' + JSON.stringify(d, null, 2) + '</pre></details>';
       }} else {{
         vis.innerHTML = '<pre style="margin:0">' + JSON.stringify(d, null, 2) + '</pre>';
       }}
