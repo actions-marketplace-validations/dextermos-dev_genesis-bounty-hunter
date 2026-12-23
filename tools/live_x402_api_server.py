@@ -4011,6 +4011,8 @@ window.addEventListener('DOMContentLoaded', function() {{
         }
 
     @app.get("/api/v1/models", include_in_schema=False)
+    @app.get("/api/models", include_in_schema=False)
+    @app.get("/api/tags", include_in_schema=False)
     @app.get("/api/config", include_in_schema=False)
     @app.get("/api/v1/config", include_in_schema=False)
     def agent_runtime_config():
