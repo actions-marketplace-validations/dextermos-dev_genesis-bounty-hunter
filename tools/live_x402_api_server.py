@@ -3316,7 +3316,17 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
         <button class="btn btn-ghost" style="margin-left:auto;padding:5px 12px;font-size:12px;border-color:rgba(16,185,129,0.4);color:#34d399" onclick="runCustomTarget('enrich')">Enrich B2B Domain</button>
       </div>
       <div id="customVisual" class="result-card">
-        <div style="font-size:13px;color:var(--muted)">Enter any public domain or URL above to get your live AEO AI-Readiness Score (0–100) or B2B Domain Intelligence.</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <div><strong style="color:#7dd3fc">Sample Preview: stripe.com</strong> &middot; <span style="color:#fbbf24;font-weight:700">65/100 (Grade C)</span> vs <strong>supabase.com (95/100 A)</strong></div>
+          <span style="font-size:11px;color:var(--muted)">Click <strong>Audit &amp; Compare AEO</strong> above for your live site</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+          <span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#fbbf24;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35)">ChatGPT: PARTIAL</span>
+          <span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#fbbf24;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35)">Claude: PARTIAL</span>
+          <span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#fbbf24;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35)">Perplexity: PARTIAL</span>
+          <span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#34d399;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35)">Bot-Eye (No-JS): Clean</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted)">Includes: <strong>What AI Extracts About Your Brand</strong>, detected stack (Next.js / WordPress / Cloudflare), and a personalized <code>/llms.txt</code> draft preview.</div>
         <pre id="customProbe" style="display:none"></pre>
       </div>
     </div>
@@ -3359,12 +3369,12 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
         <div style="font-weight:700;color:var(--muted)">MICRO STARTER</div>
         <div class="price">$0.25 <span>USDC · 100 calls</span></div>
         <ul>
-          <li>Access all {len(endpoint_specs)} endpoints &amp; 19 MCP tools</li>
-          <li>Instant activation via <code>/api/v1/credits/purchase</code></li>
-          <li>Ideal for testing AEO &amp; n8n workflows</li>
+          <li><strong>Includes:</strong> Full <code>/llms.txt</code> + AI <code>robots.txt</code> + <code>JSON-LD</code> Fix Pack</li>
+          <li>100 calls across all {len(endpoint_specs)} endpoints &amp; 19 MCP tools</li>
+          <li>Instant <code>X-Genesis-Key</code> via Base, Solana, or Nano</li>
         </ul>
       </div>
-      <button class="btn btn-ghost" onclick="selectPack('x402_micro_100')">Select Micro ($0.25)</button>
+      <button class="btn btn-primary" onclick="selectPack('x402_micro_100')">Unlock for $0.25</button>
     </div>
     <div class="card featured">
       <div>
@@ -3393,14 +3403,8 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
   </div>
 
   <div id="activateBox" class="check-box" style="max-width:100%;margin-top:18px">
-    <div style="font-weight:700;margin-bottom:8px">Instant Self-Serve Key Activation (Base USDC / Solana USDC / Nano XNO)</div>
-    <div style="margin-bottom:10px">
-      <span class="wallet-pill"><strong>Base USDC:</strong> <code>{server_instance.OFFICIAL_SETTLEMENT_WALLET}</code> <button class="btn btn-ghost" onclick="copyText('{server_instance.OFFICIAL_SETTLEMENT_WALLET}')">Copy</button></span>
-      <span class="wallet-pill"><strong>Solana USDC:</strong> <code>{server_instance.OFFICIAL_SOLANA_WALLET}</code> <button class="btn btn-ghost" onclick="copyText('{server_instance.OFFICIAL_SOLANA_WALLET}')">Copy</button></span>
-      <span class="wallet-pill"><strong>Nano (XNO · 0 fees):</strong> <code>{server_instance.OFFICIAL_NANO_WALLET}</code> <button class="btn btn-ghost" onclick="copyText('{server_instance.OFFICIAL_NANO_WALLET}')">Copy</button></span>
-    </div>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Only have ETH or tokens on another chain? <a href="https://app.uniswap.org/swap?chain=base&amp;outputCurrency=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener" style="color:var(--accent)">Swap to Base USDC (Uniswap) &rarr;</a> &middot; <a href="https://jumper.exchange/?toChain=8453&amp;toToken=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener" style="color:var(--accent)">Bridge from Any Chain (ETH/SOL/ARB/OP) &rarr;</a></div>
-    <div class="input-row">
+    <div style="font-weight:700;margin-bottom:10px">Instant Self-Serve Key Activation (Zero-KYC)</div>
+    <div class="input-row" style="align-items:center">
       <select id="plan_sel" style="background:#070d19;color:#e2e8f0;border:1px solid rgba(148,163,184,0.25);padding:11px 12px;border-radius:10px">
         <option value="x402_micro_100">Micro 100 ($0.25 USDC · 100 calls)</option>
         <option value="team_5k" selected>Team 5K ($29 USDC · 5,000 calls)</option>
@@ -3409,14 +3413,23 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
         <option value="token_guard_pro">Token Guard Pro ($15 USDC · 50,000 calls)</option>
         <option value="webhook_relay_pro">Webhook Relay Pro ($10 USDC · 10,000 calls)</option>
       </select>
-      <input id="tx_in" placeholder="Paste Base 0x... / Solana signature / Nano hash" />
-    </div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
       <button class="btn btn-emerald" onclick="payWithBaseWallet()">Pay with Wallet (Base USDC)</button>
       <button class="btn btn-ghost" onclick="togglePayQr()">Mobile QR (Base / Solana)</button>
-      <button class="btn btn-primary" onclick="activatePack()">Activate X-Genesis-Key</button>
     </div>
     <div id="qr_box" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:#070d19;border:1px solid rgba(148,163,184,0.2)"></div>
+    <details style="margin-top:12px;padding:10px 14px;background:#070d19">
+      <summary style="font-size:13px;color:var(--muted)">Or pay manually via Base / Solana / Nano address &amp; paste TX hash</summary>
+      <div style="margin:10px 0">
+        <span class="wallet-pill"><strong>Base USDC:</strong> <code>{server_instance.OFFICIAL_SETTLEMENT_WALLET}</code> <button class="btn btn-ghost" onclick="copyText('{server_instance.OFFICIAL_SETTLEMENT_WALLET}')">Copy</button></span>
+        <span class="wallet-pill"><strong>Solana USDC:</strong> <code>{server_instance.OFFICIAL_SOLANA_WALLET}</code> <button class="btn btn-ghost" onclick="copyText('{server_instance.OFFICIAL_SOLANA_WALLET}')">Copy</button></span>
+        <span class="wallet-pill"><strong>Nano (XNO · 0 fees):</strong> <code>{server_instance.OFFICIAL_NANO_WALLET}</code> <button class="btn btn-ghost" onclick="copyText('{server_instance.OFFICIAL_NANO_WALLET}')">Copy</button></span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Only have ETH or tokens on another chain? <a href="https://app.uniswap.org/swap?chain=base&amp;outputCurrency=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener" style="color:var(--accent)">Swap to Base USDC (Uniswap) &rarr;</a> &middot; <a href="https://jumper.exchange/?toChain=8453&amp;toToken=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener" style="color:var(--accent)">Bridge from Any Chain (ETH/SOL/ARB/OP) &rarr;</a></div>
+      <div class="input-row">
+        <input id="tx_in" placeholder="Paste Base 0x... / Solana signature / Nano hash" />
+        <button class="btn btn-primary" onclick="activatePack()">Activate X-Genesis-Key</button>
+      </div>
+    </details>
     <pre id="key_out" style="display:none;margin-top:10px"></pre>
   </div>
 
