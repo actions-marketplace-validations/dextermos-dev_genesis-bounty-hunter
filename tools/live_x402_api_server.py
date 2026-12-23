@@ -1038,6 +1038,18 @@ class LiveX402MicroServiceServer:
             else:
                 detected_stack = "Static / Custom HTML"
                 stack_install = "Place llms.txt & robots.txt at your domain root (/) and paste JSON-LD into <head>."
+            has_main = bool(re.search(r"<main[\s>]", html_head, re.I))
+            has_article = bool(re.search(r"<article[\s>]", html_head, re.I))
+            h1_count = len(re.findall(r"<h1[\s>]", html_head, re.I))
+            semantic_ok = (has_main or has_article) and h1_count >= 1
+            has_date_mod = bool(re.search(r'"dateModified"|article:modified_time', html_head, re.I))
+            has_date_pub = bool(re.search(r'"datePublished"|article:published_time', html_head, re.I))
+            has_time_tag = bool(re.search(r"<time[^>]+datetime=", html_head, re.I))
+            freshness_ok = has_date_mod or has_date_pub or has_time_tag
+            if not semantic_ok:
+                recommendations.append("Use semantic HTML (<main>, <article>, and an <h1>) so AI crawlers separate core content from boilerplate.")
+            if not freshness_ok:
+                recommendations.append("Expose freshness timestamps (JSON-LD dateModified / <time datetime>) so AI engines know content is current.")
             checks["homepage"] = {
                 "status_code": home.status_code,
                 "has_title": has_title,
@@ -1047,6 +1059,18 @@ class LiveX402MicroServiceServer:
                 "plain_text_chars": plain_text_chars,
                 "bot_visible_words": bot_visible_words,
                 "spa_empty_warning": spa_empty_warning,
+                "semantic_html": {
+                    "has_main": has_main,
+                    "has_article": has_article,
+                    "h1_count": h1_count,
+                    "semantic_ok": semantic_ok,
+                },
+                "freshness_signals": {
+                    "has_date_modified": has_date_mod,
+                    "has_date_published": has_date_pub,
+                    "has_time_tag": has_time_tag,
+                    "freshness_ok": freshness_ok,
+                },
                 "detected_stack": detected_stack,
                 "stack_install_hint": stack_install,
             }
@@ -1160,11 +1184,17 @@ class LiveX402MicroServiceServer:
             ai_brand_gaps.append("No /llms.txt product summary found")
         if hp_chk.get("spa_empty_warning"):
             ai_brand_gaps.append("Homepage renders <40 words without JS")
+        if not (hp_chk.get("semantic_html") or {}).get("semantic_ok", True):
+            ai_brand_gaps.append("Missing semantic HTML (<main>/<article>/<h1>)")
+        if not (hp_chk.get("freshness_signals") or {}).get("freshness_ok", True):
+            ai_brand_gaps.append("No freshness timestamps (dateModified/<time>)")
         ai_brand_summary = {
             "brand_name": site_title,
             "extracted_summary": site_desc,
             "detected_stack": hp_chk.get("detected_stack", "Static / Custom HTML"),
             "stack_install_hint": hp_chk.get("stack_install_hint", "Place llms.txt & robots.txt at domain root (/)."),
+            "semantic_ok": bool((hp_chk.get("semantic_html") or {}).get("semantic_ok", False)),
+            "freshness_ok": bool((hp_chk.get("freshness_signals") or {}).get("freshness_ok", False)),
             "gaps": ai_brand_gaps,
         }
         return {
@@ -3231,6 +3261,8 @@ def create_fastapi_app(verify_onchain: bool = True):
 <title>Genesis Sovereign x402 Gateway &mdash; AEO Auditor, B2B Enrichment &amp; Web3 Security APIs</title>
 <meta name="description" content="Zero-KYC pay-per-request SaaS & MCP APIs settled in USDC on Base L2: AEO AI-Readiness Auditor, B2B Domain Enrichment, Web3 Security Firewall, and n8n automation.">
 <meta property="og:title" content="Genesis Sovereign x402 Gateway — AEO Auditor & AI Agent APIs">
+<meta property="og:image" content="https://genesis-x402-edge.dextermos-485.workers.dev/logo.jpg">
+<link rel="icon" type="image/jpeg" href="/logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">{{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Genesis Sovereign x402 Gateway","applicationCategory":"DeveloperApplication","operatingSystem":"Web, MCP, n8n","offers":{{"@type":"Offer","price":"0.001","priceCurrency":"USD"}}}}</script>
@@ -3883,7 +3915,13 @@ window.addEventListener('DOMContentLoaded', function() {{
         }
 
     @app.get("/favicon.ico")
+    @app.get("/logo.jpg", include_in_schema=False)
+    @app.get("/logo.png", include_in_schema=False)
     def favicon():
+        logo_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "genesis-logo.jpg")
+        if os.path.isfile(logo_path):
+            with open(logo_path, "rb") as lf:
+                return Response(content=lf.read(), media_type="image/jpeg")
         svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect width="32" height="32" rx="7" fill="#0b1120"/><path d="M16 4L6 8.5v7.2c0 6.2 4.3 11.9 10 13.3 5.7-1.4 10-7.1 10-13.3V8.5L16 4z" fill="none" stroke="url(#g)" stroke-width="2.2"/><path d="M17.5 9.5L12 17h4.2l-1.7 5.5L20 15h-4.2l1.7-5.5z" fill="url(#g)"/></svg>'
         return Response(content=svg, media_type="image/svg+xml")
 
@@ -4125,7 +4163,14 @@ window.addEventListener('DOMContentLoaded', function() {{
             "/", "/openapi.json", "/llms.txt", "/llms-full.txt", "/n8n-template.json",
             "/.well-known/x402", "/.well-known/agent.json", "/.well-known/skill.md",
             "/report/stripe.com", "/report/supabase.com", "/report/vercel.com",
-            "/report/n8n.io", "/report/coinbase.com", "/report/anthropic.com",
+            "/report/cursor.com", "/report/n8n.io", "/report/coinbase.com",
+            "/report/anthropic.com", "/report/openai.com", "/report/perplexity.ai",
+            "/report/linear.app", "/report/posthog.com", "/report/resend.com",
+            "/report/clerk.com", "/report/render.com", "/report/fly.io",
+            "/report/cloudflare.com", "/report/netlify.com", "/report/railway.app",
+            "/report/shopify.com", "/report/webflow.com", "/report/figma.com",
+            "/report/notion.so", "/report/huggingface.co", "/report/langchain.com",
+            "/report/ocms.tech", "/report/vladz.ai",
         ]
         body = "".join(f"<url><loc>{base}{u}</loc></url>" for u in urls)
         xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>'
@@ -4946,7 +4991,7 @@ window.addEventListener('DOMContentLoaded', function() {{
             "Free discovery endpoints (/, /health, /.well-known/x402, /.well-known/agent.json, /llms.txt, /mcp, /favicon.ico) require no payment. "
             "All /api/v1/* endpoints accept Base L2 USDC payments via RFC-x402 v2 (PAYMENT-SIGNATURE EIP-3009 or Base tx_hash)."
         )
-        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/ard.json", "/.well-known/jwks.json", "/.well-known/owners.json", "/mcp/.well-known/owners.json", "/.well-known/did.json", "/a2a", "/a2a/rpc", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/ai-plugin.json", "/.well-known/security.txt", "/security.txt", "/.well-known/skill.md", "/skill.md", "/api/v1/discover", "/llms.txt", "/llms-full.txt", "/n8n-template.json", "/badge/aeo", "/robots.txt", "/sitemap.xml", "/mcp", "/api/v1/mcp", "/sse", "/api/v1/mcp/sse", "/health", "/api/status", "/favicon.ico"}
+        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/ard.json", "/.well-known/jwks.json", "/.well-known/owners.json", "/mcp/.well-known/owners.json", "/.well-known/did.json", "/a2a", "/a2a/rpc", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/ai-plugin.json", "/.well-known/security.txt", "/security.txt", "/.well-known/skill.md", "/skill.md", "/api/v1/discover", "/llms.txt", "/llms-full.txt", "/n8n-template.json", "/badge/aeo", "/robots.txt", "/sitemap.xml", "/mcp", "/api/v1/mcp", "/sse", "/api/v1/mcp/sse", "/health", "/api/status", "/favicon.ico", "/logo.jpg", "/logo.png"}
         for route_path, path_item in schema.get("paths", {}).items():
             if route_path in free_paths:
                 for op in path_item.values():
@@ -5082,7 +5127,7 @@ window.addEventListener('DOMContentLoaded', function() {{
         path = request.url.path
         if path in ("/stats",):
             return response
-        if path in ("/health", "/api/status", "/favicon.ico", "/robots.txt"):
+        if path in ("/health", "/api/status", "/favicon.ico", "/logo.jpg", "/logo.png", "/robots.txt"):
             traffic_stats["health_and_asset_hits"] += 1
             return response
 

@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-23T02:05:11.251228+00:00",
-  "count": 16,
+  "updated_at": "2026-12-23T09:47:23.006895+00:00",
+  "count": 31,
   "hits": [
     {
       "repo": "digitopia376-sketch/bounty-board",
@@ -8,7 +8,7 @@
       "title": "[BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4435 \u2014 [Bounty] [BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4426 \u2014 [Bounty] [Bou",
       "url": "https://github.com/digitopia376-sketch/bounty-board/issues/24",
       "reward_usd": 3000.0,
-      "age_hours": 165.0,
+      "age_hours": 172.7,
       "repo_idle_days": 5,
       "comments": 10
     },
@@ -18,48 +18,228 @@
       "title": "\ud83e\ude99 [Web3] [BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#",
       "url": "https://github.com/alfrexo95/bounty-bot/issues/140",
       "reward_usd": 925.0,
-      "age_hours": 153.6,
+      "age_hours": 161.3,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "RunTimeAdmin/IronDAG",
+      "number": 394,
+      "title": "Offer: independent node-upgrade and adversarial testnet validation before Fork 5 \u2014 fixed price",
+      "url": "https://github.com/RunTimeAdmin/IronDAG/issues/394",
+      "reward_usd": 200.0,
+      "age_hours": 0.5,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
       "repo": "Rohank143/BountyScout",
-      "number": 220,
-      "title": "\ud83c\udfaf Bounty Alert: 16 New Opportunityies found",
-      "url": "https://github.com/Rohank143/BountyScout/issues/220",
+      "number": 221,
+      "title": "\ud83c\udfaf Bounty Alert: 13 New Opportunityies found",
+      "url": "https://github.com/Rohank143/BountyScout/issues/221",
+      "reward_usd": 100.0,
+      "age_hours": 1.1,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "MiniMax-AI/minimax-code",
+      "number": 739,
+      "title": "[BOUNTY][Docs] German README (README_DE.md) \u2014 $50 proposal",
+      "url": "https://github.com/MiniMax-AI/minimax-code/issues/739",
       "reward_usd": 50.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "HCTDIP/corps-jobs",
-      "number": 290,
-      "title": "Railway \u8d4f\u91d1\uff1a\u6709 4 \u6761\u503c\u5f97\u62a2",
-      "url": "https://github.com/HCTDIP/corps-jobs/issues/290",
-      "reward_usd": 10.0,
       "age_hours": 0.3,
+      "repo_idle_days": 5,
+      "comments": 0
+    },
+    {
+      "repo": "akash-network/website",
+      "number": 1497,
+      "title": "[BOUNTY][Design] Community pitch deck polish (PPT/PDF) \u2014 $50 proposal",
+      "url": "https://github.com/akash-network/website/issues/1497",
+      "reward_usd": 50.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 1,
+      "comments": 0
+    },
+    {
+      "repo": "MiniMax-AI/minimax-code",
+      "number": 738,
+      "title": "[BOUNTY][Docs] Korean README (README_KO.md) \u2014 $50 proposal",
+      "url": "https://github.com/MiniMax-AI/minimax-code/issues/738",
+      "reward_usd": 50.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 5,
+      "comments": 0
+    },
+    {
+      "repo": "freedom-winds/BountyScout",
+      "number": 1528,
+      "title": "\ud83c\udfaf Bounty Alert: 18 New Opportunityies found",
+      "url": "https://github.com/freedom-winds/BountyScout/issues/1528",
+      "reward_usd": 50.0,
+      "age_hours": 1.4,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "devoltzz/devos-map-doctor",
-      "number": 310,
-      "title": "Problem with [S2]TOFRPG-B20.2.w3x",
-      "url": "https://github.com/devoltzz/devos-map-doctor/issues/310",
-      "reward_usd": 0.0,
+      "repo": "BasedHardware/omi",
+      "number": 29851,
+      "title": "[Bounty suggestion $25] parse_event_times ignores Google Calendar timeZone for floating dateTime",
+      "url": "https://github.com/BasedHardware/omi/issues/29851",
+      "reward_usd": 25.0,
+      "age_hours": 1.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "codecheesee/altspace",
+      "number": 5,
+      "title": "[Bounty]: Offline duration converter for Smart Query",
+      "url": "https://github.com/codecheesee/altspace/issues/5",
+      "reward_usd": 25.0,
+      "age_hours": 1.5,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "bad-antics/lateralus-lang",
+      "number": 2786,
+      "title": "[bounty] Python lexer reports EOF at the start of a trailing line comment",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/2786",
+      "reward_usd": 10.0,
       "age_hours": 0.2,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "angeloasante/Diaspora_AI_Visa_data",
-      "number": 538,
-      "title": "[Data issue] UK ETA missing for visitors from BG, CY, IT, MT, RO and SI",
-      "url": "https://github.com/angeloasante/Diaspora_AI_Visa_data/issues/538",
+      "repo": "postdare/magpie-plugin-xingchi",
+      "number": 3,
+      "title": "The Website is a \ud83d\udc8e",
+      "url": "https://github.com/postdare/magpie-plugin-xingchi/issues/3",
       "reward_usd": 0.0,
-      "age_hours": 0.3,
+      "age_hours": 0.1,
+      "repo_idle_days": 5,
+      "comments": 0
+    },
+    {
+      "repo": "vlelyavin/xingchi-proxy",
+      "number": 1,
+      "title": "The Website is a \ud83d\udc8e",
+      "url": "https://github.com/vlelyavin/xingchi-proxy/issues/1",
+      "reward_usd": 0.0,
+      "age_hours": 0.1,
+      "repo_idle_days": 8,
+      "comments": 0
+    },
+    {
+      "repo": "InferMatrixLab/InferRSI",
+      "number": 1848,
+      "title": "[RFC] Benchmark \u00b7 \u5982\u4f55\u516c\u5e73\u6bd4\u8f83\u5b8c\u6574\u7684 RSI \u7cfb\u7edf",
+      "url": "https://github.com/InferMatrixLab/InferRSI/issues/1848",
+      "reward_usd": 0.0,
+      "age_hours": 0.1,
+      "repo_idle_days": 0,
+      "comments": 3
+    },
+    {
+      "repo": "blocknetprivacy/blocknet",
+      "number": 18,
+      "title": "Responsible Security Disclosure Notice: 29 Verified Findings Across blocknetprivacy/core & blocknetprivacy/blocknet (PVR Request)",
+      "url": "https://github.com/blocknetprivacy/blocknet/issues/18",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
       "repo_idle_days": 10,
+      "comments": 0
+    },
+    {
+      "repo": "batinium/gta-sa-ps2-recompiled",
+      "number": 72,
+      "title": "[Mod] Bug",
+      "url": "https://github.com/batinium/gta-sa-ps2-recompiled/issues/72",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "johannesmaletius-lgtm/T-Slay",
+      "number": 13,
+      "title": "P10: Gro\u00dfe Expedition \u2013 l\u00e4ngere Welten, 9 neue Normalgegner, H\u00e4rtegrade 6\u201310",
+      "url": "https://github.com/johannesmaletius-lgtm/T-Slay/issues/13",
+      "reward_usd": 0.0,
+      "age_hours": 0.5,
+      "repo_idle_days": 0,
+      "comments": 12
+    },
+    {
+      "repo": "Sofiia7/ARC",
+      "number": 58,
+      "title": "Offer: free source checks for data bounties",
+      "url": "https://github.com/Sofiia7/ARC/issues/58",
+      "reward_usd": 0.0,
+      "age_hours": 0.6,
+      "repo_idle_days": 6,
+      "comments": 0
+    },
+    {
+      "repo": "titantf/titan",
+      "number": 1655,
+      "title": "Guild contracts: show the tasks on each card, and add a Guild tab to the Contracts page",
+      "url": "https://github.com/titantf/titan/issues/1655",
+      "reward_usd": 0.0,
+      "age_hours": 1.0,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "TerraFirmaGreg-Team/Modpack-Modern",
+      "number": 5488,
+      "title": "[\ud83d\udc8e]: \u0432\u0438\u0437\u0443\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u044f \u043f\u043b\u044e\u0441\u043e\u0432 \u043a\u043e\u0432\u043a\u0438.",
+      "url": "https://github.com/TerraFirmaGreg-Team/Modpack-Modern/issues/5488",
+      "reward_usd": 0.0,
+      "age_hours": 1.2,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "post-quantum-reserve/core",
+      "number": 504,
+      "title": "[Gemini job] Simulate fee-spike relay at 70 to 80 percent mempool overlap",
+      "url": "https://github.com/post-quantum-reserve/core/issues/504",
+      "reward_usd": 0.0,
+      "age_hours": 1.3,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "lcool-lgtm/cve-vuln-archive",
+      "number": 661,
+      "title": "[other] SecureWithUmer/Exploit-Index",
+      "url": "https://github.com/lcool-lgtm/cve-vuln-archive/issues/661",
+      "reward_usd": 0.0,
+      "age_hours": 1.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "ethahaj/skills-publish-docker-images",
+      "number": 1,
+      "title": "Exercise: Publish Docker Packages",
+      "url": "https://github.com/ethahaj/skills-publish-docker-images/issues/1",
+      "reward_usd": 0.0,
+      "age_hours": 7.2,
+      "repo_idle_days": 0,
+      "comments": 8
+    },
+    {
+      "repo": "jizhi0v0/duo-updater",
+      "number": 2665,
+      "title": "Recipe broken: com.raycast.macos [-:1-2] (changelog) \u2014 entriesOutsideVersionWindow",
+      "url": "https://github.com/jizhi0v0/duo-updater/issues/2665",
+      "reward_usd": 0.0,
+      "age_hours": 7.3,
+      "repo_idle_days": 0,
       "comments": 0
     },
     {
@@ -68,7 +248,7 @@
       "title": "A long --prompt with the orchestrator command is reported as prompted, but the skill doesn't start",
       "url": "https://github.com/chocs-cat/corral/issues/200",
       "reward_usd": 0.0,
-      "age_hours": 3.2,
+      "age_hours": 10.9,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -78,9 +258,9 @@
       "title": "\ud83d\udce3 \u3053\u3068\u308a \u4eca\u65e5\u306e\u6295\u7a3f 2026-12-23",
       "url": "https://github.com/keiyamada-ui/keiyamada-ui.github.io/issues/178",
       "reward_usd": 0.0,
-      "age_hours": 3.7,
+      "age_hours": 11.4,
       "repo_idle_days": 0,
-      "comments": 0
+      "comments": 1
     },
     {
       "repo": "dagimhaile1627-ux/project-management-excel",
@@ -88,7 +268,7 @@
       "title": "\ud83d\udccb Weekly Triage Preparation - 2026-12-22",
       "url": "https://github.com/dagimhaile1627-ux/project-management-excel/issues/27",
       "reward_usd": 0.0,
-      "age_hours": 5.8,
+      "age_hours": 13.5,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -98,7 +278,7 @@
       "title": "\u65b0\u7740\u30e9\u30a4\u30d6\u60c5\u5831 70\u4ef6",
       "url": "https://github.com/sigure0000894/idol-live-schedule/issues/575",
       "reward_usd": 0.0,
-      "age_hours": 7.3,
+      "age_hours": 15.0,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -108,7 +288,7 @@
       "title": "Diagnosticar indisponibilidad puntual de Quick Fixes en no-namespace-member",
       "url": "https://github.com/ifonlob/Algora/issues/121",
       "reward_usd": 0.0,
-      "age_hours": 10.6,
+      "age_hours": 18.3,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -118,7 +298,7 @@
       "title": "Completar certificaci\u00f3n del ZIP en Arch Linux x64",
       "url": "https://github.com/ifonlob/Algora/issues/120",
       "reward_usd": 0.0,
-      "age_hours": 10.6,
+      "age_hours": 18.3,
       "repo_idle_days": 0,
       "comments": 1
     },
@@ -128,39 +308,9 @@
       "title": "Diagnosticar Java en macOS Intel y verificar Lima en Apple Silicon",
       "url": "https://github.com/ifonlob/Algora/issues/119",
       "reward_usd": 0.0,
-      "age_hours": 10.6,
+      "age_hours": 18.3,
       "repo_idle_days": 0,
       "comments": 0
-    },
-    {
-      "repo": "ifonlob/Algora",
-      "number": 114,
-      "title": "Verificar el ZIP Linux en Fedora x64",
-      "url": "https://github.com/ifonlob/Algora/issues/114",
-      "reward_usd": 0.0,
-      "age_hours": 10.6,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "ifonlob/Algora",
-      "number": 116,
-      "title": "Certificar Debian 13 x64 nativo con el tarball Linux",
-      "url": "https://github.com/ifonlob/Algora/issues/116",
-      "reward_usd": 0.0,
-      "age_hours": 10.6,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "lidiahuerga/skills-publish-docker-images",
-      "number": 1,
-      "title": "Exercise: Publish Docker Packages",
-      "url": "https://github.com/lidiahuerga/skills-publish-docker-images/issues/1",
-      "reward_usd": 0.0,
-      "age_hours": 10.8,
-      "repo_idle_days": 0,
-      "comments": 5
     }
   ]
 }
