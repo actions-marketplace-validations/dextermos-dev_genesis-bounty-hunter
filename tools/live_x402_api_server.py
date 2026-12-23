@@ -3231,6 +3231,8 @@ def create_fastapi_app(verify_onchain: bool = True):
 <title>Genesis Sovereign x402 Gateway &mdash; AEO Auditor, B2B Enrichment &amp; Web3 Security APIs</title>
 <meta name="description" content="Zero-KYC pay-per-request SaaS & MCP APIs settled in USDC on Base L2: AEO AI-Readiness Auditor, B2B Domain Enrichment, Web3 Security Firewall, and n8n automation.">
 <meta property="og:title" content="Genesis Sovereign x402 Gateway — AEO Auditor & AI Agent APIs">
+<meta property="og:image" content="https://genesis-x402-edge.dextermos-485.workers.dev/logo.jpg">
+<link rel="icon" type="image/jpeg" href="/logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">{{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Genesis Sovereign x402 Gateway","applicationCategory":"DeveloperApplication","operatingSystem":"Web, MCP, n8n","offers":{{"@type":"Offer","price":"0.001","priceCurrency":"USD"}}}}</script>
@@ -3883,7 +3885,13 @@ window.addEventListener('DOMContentLoaded', function() {{
         }
 
     @app.get("/favicon.ico")
+    @app.get("/logo.jpg", include_in_schema=False)
+    @app.get("/logo.png", include_in_schema=False)
     def favicon():
+        logo_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "genesis-logo.jpg")
+        if os.path.isfile(logo_path):
+            with open(logo_path, "rb") as lf:
+                return Response(content=lf.read(), media_type="image/jpeg")
         svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect width="32" height="32" rx="7" fill="#0b1120"/><path d="M16 4L6 8.5v7.2c0 6.2 4.3 11.9 10 13.3 5.7-1.4 10-7.1 10-13.3V8.5L16 4z" fill="none" stroke="url(#g)" stroke-width="2.2"/><path d="M17.5 9.5L12 17h4.2l-1.7 5.5L20 15h-4.2l1.7-5.5z" fill="url(#g)"/></svg>'
         return Response(content=svg, media_type="image/svg+xml")
 
@@ -4946,7 +4954,7 @@ window.addEventListener('DOMContentLoaded', function() {{
             "Free discovery endpoints (/, /health, /.well-known/x402, /.well-known/agent.json, /llms.txt, /mcp, /favicon.ico) require no payment. "
             "All /api/v1/* endpoints accept Base L2 USDC payments via RFC-x402 v2 (PAYMENT-SIGNATURE EIP-3009 or Base tx_hash)."
         )
-        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/ard.json", "/.well-known/jwks.json", "/.well-known/owners.json", "/mcp/.well-known/owners.json", "/.well-known/did.json", "/a2a", "/a2a/rpc", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/ai-plugin.json", "/.well-known/security.txt", "/security.txt", "/.well-known/skill.md", "/skill.md", "/api/v1/discover", "/llms.txt", "/llms-full.txt", "/n8n-template.json", "/badge/aeo", "/robots.txt", "/sitemap.xml", "/mcp", "/api/v1/mcp", "/sse", "/api/v1/mcp/sse", "/health", "/api/status", "/favicon.ico"}
+        free_paths = {"/", "/.well-known/x402", "/.well-known/x402.json", "/.well-known/x402-payment.json", "/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/ard.json", "/.well-known/jwks.json", "/.well-known/owners.json", "/mcp/.well-known/owners.json", "/.well-known/did.json", "/a2a", "/a2a/rpc", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/mcp", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/openapi.json", "/.well-known/site-facts.json", "/.well-known/ai-catalog.json", "/.well-known/api-catalog", "/.well-known/ai-plugin.json", "/.well-known/security.txt", "/security.txt", "/.well-known/skill.md", "/skill.md", "/api/v1/discover", "/llms.txt", "/llms-full.txt", "/n8n-template.json", "/badge/aeo", "/robots.txt", "/sitemap.xml", "/mcp", "/api/v1/mcp", "/sse", "/api/v1/mcp/sse", "/health", "/api/status", "/favicon.ico", "/logo.jpg", "/logo.png"}
         for route_path, path_item in schema.get("paths", {}).items():
             if route_path in free_paths:
                 for op in path_item.values():
@@ -5082,7 +5090,7 @@ window.addEventListener('DOMContentLoaded', function() {{
         path = request.url.path
         if path in ("/stats",):
             return response
-        if path in ("/health", "/api/status", "/favicon.ico", "/robots.txt"):
+        if path in ("/health", "/api/status", "/favicon.ico", "/logo.jpg", "/logo.png", "/robots.txt"):
             traffic_stats["health_and_asset_hits"] += 1
             return response
 
