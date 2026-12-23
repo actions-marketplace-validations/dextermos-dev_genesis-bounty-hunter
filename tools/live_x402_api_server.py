@@ -1038,6 +1038,18 @@ class LiveX402MicroServiceServer:
             else:
                 detected_stack = "Static / Custom HTML"
                 stack_install = "Place llms.txt & robots.txt at your domain root (/) and paste JSON-LD into <head>."
+            has_main = bool(re.search(r"<main[\s>]", html_head, re.I))
+            has_article = bool(re.search(r"<article[\s>]", html_head, re.I))
+            h1_count = len(re.findall(r"<h1[\s>]", html_head, re.I))
+            semantic_ok = (has_main or has_article) and h1_count >= 1
+            has_date_mod = bool(re.search(r'"dateModified"|article:modified_time', html_head, re.I))
+            has_date_pub = bool(re.search(r'"datePublished"|article:published_time', html_head, re.I))
+            has_time_tag = bool(re.search(r"<time[^>]+datetime=", html_head, re.I))
+            freshness_ok = has_date_mod or has_date_pub or has_time_tag
+            if not semantic_ok:
+                recommendations.append("Use semantic HTML (<main>, <article>, and an <h1>) so AI crawlers separate core content from boilerplate.")
+            if not freshness_ok:
+                recommendations.append("Expose freshness timestamps (JSON-LD dateModified / <time datetime>) so AI engines know content is current.")
             checks["homepage"] = {
                 "status_code": home.status_code,
                 "has_title": has_title,
@@ -1047,6 +1059,18 @@ class LiveX402MicroServiceServer:
                 "plain_text_chars": plain_text_chars,
                 "bot_visible_words": bot_visible_words,
                 "spa_empty_warning": spa_empty_warning,
+                "semantic_html": {
+                    "has_main": has_main,
+                    "has_article": has_article,
+                    "h1_count": h1_count,
+                    "semantic_ok": semantic_ok,
+                },
+                "freshness_signals": {
+                    "has_date_modified": has_date_mod,
+                    "has_date_published": has_date_pub,
+                    "has_time_tag": has_time_tag,
+                    "freshness_ok": freshness_ok,
+                },
                 "detected_stack": detected_stack,
                 "stack_install_hint": stack_install,
             }
@@ -1160,11 +1184,17 @@ class LiveX402MicroServiceServer:
             ai_brand_gaps.append("No /llms.txt product summary found")
         if hp_chk.get("spa_empty_warning"):
             ai_brand_gaps.append("Homepage renders <40 words without JS")
+        if not (hp_chk.get("semantic_html") or {}).get("semantic_ok", True):
+            ai_brand_gaps.append("Missing semantic HTML (<main>/<article>/<h1>)")
+        if not (hp_chk.get("freshness_signals") or {}).get("freshness_ok", True):
+            ai_brand_gaps.append("No freshness timestamps (dateModified/<time>)")
         ai_brand_summary = {
             "brand_name": site_title,
             "extracted_summary": site_desc,
             "detected_stack": hp_chk.get("detected_stack", "Static / Custom HTML"),
             "stack_install_hint": hp_chk.get("stack_install_hint", "Place llms.txt & robots.txt at domain root (/)."),
+            "semantic_ok": bool((hp_chk.get("semantic_html") or {}).get("semantic_ok", False)),
+            "freshness_ok": bool((hp_chk.get("freshness_signals") or {}).get("freshness_ok", False)),
             "gaps": ai_brand_gaps,
         }
         return {
