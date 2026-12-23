@@ -3259,7 +3259,7 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
       <span class="pill">19 MCP Tools · {len(endpoint_specs)} Endpoints · SHA-256 Audit Receipts</span>
     </div>
     <h1>See Why ChatGPT, Claude &amp; Perplexity Skip Your Site (and Fix It in 60s)</h1>
-    <p>6 of 10 SaaS sites score C or D on AI Search Readiness. Audit your domain against a competitor in 5 seconds, then unlock production <code>/llms.txt</code>, <code>robots.txt</code> &amp; JSON-LD fixes for $0.25 USDC (100 calls).</p>
+    <p>6 of 10 SaaS sites score C or D on AI Search Readiness. Audit your domain against a competitor in 5 seconds — see what ChatGPT, Claude &amp; Perplexity actually read, and unlock ready-to-deploy <code>/llms.txt</code>, <code>robots.txt</code> &amp; JSON-LD fixes.</p>
 
     <div class="check-box">
       <div class="input-row">
@@ -3281,32 +3281,32 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
     </div>
   </section>
 
-  <h2 class="section-title">3 High-ROI Capabilities Ready Out of the Box</h2>
-  <p class="section-sub">Built for solo founders, growth engineers, n8n workflows, and autonomous AI agents.</p>
+  <h2 class="section-title">How It Gets Your Site Cited by AI Search</h2>
+  <p class="section-sub">Built for SaaS founders, growth marketers, and AI-first engineering teams — zero signup, zero KYC.</p>
   <div class="grid-3">
     <div class="card">
       <div>
-        <div style="color:#38bdf8;font-weight:700;font-size:13px">AEO &amp; AI SEARCH</div>
-        <h3 style="margin:6px 0 8px">AEO AI-Readiness Auditor</h3>
-        <p style="color:var(--muted);font-size:14px">Checks <code>robots.txt</code> for GPTBot/ClaudeBot/PerplexityBot, <code>/llms.txt</code>, Schema.org JSON-LD, and agent manifests.</p>
+        <div style="color:#38bdf8;font-weight:700;font-size:13px">STEP 1 &middot; CRAWLER AUDIT</div>
+        <h3 style="margin:6px 0 8px">Check Every AI Engine</h3>
+        <p style="color:var(--muted);font-size:14px">Audits <code>robots.txt</code> for GPTBot, ClaudeBot &amp; PerplexityBot, plus <code>/llms.txt</code>, Schema.org JSON-LD, and agent manifests.</p>
       </div>
-      <div style="font-size:13px;color:#34d399;font-weight:700">$0.015 USDC / audit &middot; <code>/api/v1/agent/aeo-audit</code></div>
+      <div style="font-size:13px;color:#34d399;font-weight:700">Free daily check &middot; <code>/api/v1/agent/aeo-audit</code></div>
     </div>
     <div class="card">
       <div>
-        <div style="color:#14b8a6;font-weight:700;font-size:13px">B2B GROWTH &amp; N8N</div>
-        <h3 style="margin:6px 0 8px">B2B Domain &amp; Lead Enricher</h3>
-        <p style="color:var(--muted);font-size:14px">Extracts DNS/MX email provider, SPF/DMARC security, tech-stack signals, social profiles, and public emails in 1 call.</p>
+        <div style="color:#14b8a6;font-weight:700;font-size:13px">STEP 2 &middot; BOT-EYE &amp; BENCHMARK</div>
+        <h3 style="margin:6px 0 8px">See What Bots Read (No-JS)</h3>
+        <p style="color:var(--muted);font-size:14px">Extracts raw text without JavaScript to catch blank SPAs and benchmarks your score side-by-side against any competitor.</p>
       </div>
-      <div style="font-size:13px;color:#34d399;font-weight:700">$0.004 USDC / domain &middot; <a href="/n8n-template.json" style="color:#7dd3fc">Download n8n Template</a></div>
+      <div style="font-size:13px;color:#34d399;font-weight:700">Shareable <code>/report/&lt;domain&gt;</code> &amp; README badges</div>
     </div>
     <div class="card">
       <div>
-        <div style="color:#f59e0b;font-weight:700;font-size:13px">AGENT &amp; WEB3 SAFETY</div>
-        <h3 style="margin:6px 0 8px">Web3 &amp; Prompt Firewall</h3>
-        <p style="color:var(--muted);font-size:14px">Pre-sign Base L2 tx simulation, token anti-rug/honeypot verdict, SSRF-safe web fetch, and prompt-injection shield.</p>
+        <div style="color:#f59e0b;font-weight:700;font-size:13px">STEP 3 &middot; 60-SECOND FIXES</div>
+        <h3 style="margin:6px 0 8px">Deploy Production Fix Packs</h3>
+        <p style="color:var(--muted);font-size:14px">Generates ready-to-paste <code>/llms.txt</code>, AI <code>robots.txt</code> &amp; JSON-LD — plus B2B Enrich &amp; Web3/Prompt Firewall via <a href="/n8n-template.json" style="color:#7dd3fc">n8n</a> &amp; <code>npx genesis-x402-mcp</code>.</p>
       </div>
-      <div style="font-size:13px;color:#34d399;font-weight:700">$0.002–$0.02 USDC / call &middot; <code>npx genesis-x402-mcp</code></div>
+      <div style="font-size:13px;color:#34d399;font-weight:700">$0.25 Micro (100 calls) &middot; $29 Team 5K</div>
     </div>
   </div>
 
