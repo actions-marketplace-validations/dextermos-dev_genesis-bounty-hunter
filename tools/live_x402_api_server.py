@@ -1016,6 +1016,28 @@ class LiveX402MicroServiceServer:
                 recommendations.append("Embed Schema.org JSON-LD (<script type='application/ld+json'>) for entity clarity.")
             if plain_text_chars < 200:
                 recommendations.append("Ensure core copy renders server-side (plain_text_chars < 200; AI bots skip client JS).")
+            home_hdrs = getattr(home, "headers", None)
+            srv_hdr = str(home_hdrs.get("server", "") if isinstance(home_hdrs, dict) or hasattr(home_hdrs, "items") else "").lower()
+            xp_hdr = str(home_hdrs.get("x-powered-by", "") if isinstance(home_hdrs, dict) or hasattr(home_hdrs, "items") else "").lower()
+            hl = html_head.lower()
+            if "__next_data__" in hl or "/_next/" in hl or "next.js" in xp_hdr:
+                detected_stack = "Next.js / Vercel"
+                stack_install = "Put llms.txt & robots.txt in public/ and embed JSON-LD in app/layout.tsx."
+            elif "wp-content" in hl or "wp-includes" in hl:
+                detected_stack = "WordPress"
+                stack_install = "Upload llms.txt & robots.txt to web root (/) and add JSON-LD via WPCode / Yoast."
+            elif "webflow" in hl or "x-wf-" in srv_hdr:
+                detected_stack = "Webflow"
+                stack_install = "Paste JSON-LD in Site Settings -> Custom Code <head> and host /llms.txt via Cloudflare Worker."
+            elif "cdn.shopify.com" in hl or "shopify" in srv_hdr:
+                detected_stack = "Shopify"
+                stack_install = "Add JSON-LD in theme.liquid <head> and serve /llms.txt via app proxy or redirect."
+            elif "cloudflare" in srv_hdr:
+                detected_stack = "Cloudflare"
+                stack_install = "Serve /llms.txt & /robots.txt from origin root (/) or Cloudflare Workers."
+            else:
+                detected_stack = "Static / Custom HTML"
+                stack_install = "Place llms.txt & robots.txt at your domain root (/) and paste JSON-LD into <head>."
             checks["homepage"] = {
                 "status_code": home.status_code,
                 "has_title": has_title,
@@ -1025,6 +1047,8 @@ class LiveX402MicroServiceServer:
                 "plain_text_chars": plain_text_chars,
                 "bot_visible_words": bot_visible_words,
                 "spa_empty_warning": spa_empty_warning,
+                "detected_stack": detected_stack,
+                "stack_install_hint": stack_install,
             }
         except Exception as exc:
             checks["homepage"] = {"error": str(exc)}
@@ -1129,12 +1153,27 @@ class LiveX402MicroServiceServer:
             "url": origin,
             "description": site_desc,
         }, indent=2)
+        ai_brand_gaps = []
+        if not hp_chk.get("json_ld_blocks"):
+            ai_brand_gaps.append("No Schema.org JSON-LD entity found")
+        if not checks.get("llms_txt", {}).get("present"):
+            ai_brand_gaps.append("No /llms.txt product summary found")
+        if hp_chk.get("spa_empty_warning"):
+            ai_brand_gaps.append("Homepage renders <40 words without JS")
+        ai_brand_summary = {
+            "brand_name": site_title,
+            "extracted_summary": site_desc,
+            "detected_stack": hp_chk.get("detected_stack", "Static / Custom HTML"),
+            "stack_install_hint": hp_chk.get("stack_install_hint", "Place llms.txt & robots.txt at domain root (/)."),
+            "gaps": ai_brand_gaps,
+        }
         return {
             "target": origin,
             "aeo_score": min(100, score),
             "grade": grade,
             "engine_matrix": engine_matrix,
             "bot_eye": bot_eye,
+            "ai_brand_summary": ai_brand_summary,
             "agent_callable": agent_callable,
             "checks": checks,
             "recommendations": recommendations,
@@ -1142,6 +1181,7 @@ class LiveX402MicroServiceServer:
                 "llms_txt": generated_llms,
                 "robots_txt": generated_robots,
                 "json_ld": generated_json_ld,
+                "stack_install_hint": ai_brand_summary["stack_install_hint"],
             },
         }
 
@@ -2680,9 +2720,10 @@ class LiveX402MicroServiceServer:
         if is_free and endpoint == "/api/v1/agent/aeo-audit" and isinstance(result, dict) and isinstance(result.get("generated_fixes"), dict):
             result = dict(result)
             llms_full = str(result["generated_fixes"].get("llms_txt") or "")
-            llms_preview = "\n".join(llms_full.splitlines()[:3]) + "\n\n... [Full /llms.txt, robots.txt & Schema.org JSON-LD unlocked with $0.25 USDC (100 calls) or /api/v1/agent/aeo-pack]"
+            llms_preview = "\n".join(llms_full.splitlines()[:8]) + "\n\n... [Full /llms.txt, AI robots.txt, Schema.org JSON-LD & stack install guide unlocked with $0.25 USDC (100 calls) or /api/v1/agent/aeo-pack]"
             result["generated_fixes"] = {
                 "llms_txt": llms_preview,
+                "stack_install_hint": result["generated_fixes"].get("stack_install_hint", ""),
                 "locked": True,
                 "unlock_cta": "Unlock full /llms.txt, robots.txt & JSON-LD fixes for $0.25 USDC (100 calls)",
             }
@@ -3473,10 +3514,12 @@ function runCustomTarget(mode) {{
         }}).join('') + '</div>' : '';
         var botEye = data.bot_eye || {{}};
         var botEyeHtml = (botEye.words_extracted !== undefined) ? '<div style="margin:8px 0;padding:10px 12px;border-radius:8px;background:#070d19;border:1px solid rgba(148,163,184,.2);font-size:12px"><div style="font-weight:700;margin-bottom:4px">What AI Bots Actually See (No-JS): <span style="color:' + (botEye.spa_empty_warning ? '#f87171' : '#34d399') + '">' + botEye.words_extracted + ' words extracted</span></div><div style="color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (botEye.preview || 'No readable text without JavaScript!') + '</div></div>' : '';
+        var brandSum = data.ai_brand_summary || {{}};
+        var brandHtml = brandSum.brand_name ? '<div style="margin:8px 0;padding:10px 12px;border-radius:8px;background:#070d19;border:1px solid rgba(56,189,248,.28);font-size:12px"><div style="font-weight:700;margin-bottom:4px">What AI Extracts About Your Brand &middot; <span style="color:#38bdf8">' + (brandSum.detected_stack || 'Web') + '</span></div><div style="color:#e2e8f0;margin-bottom:4px"><strong>' + brandSum.brand_name + ':</strong> ' + (brandSum.extracted_summary || '') + '</div>' + ((brandSum.gaps && brandSum.gaps.length) ? '<div style="color:#fbbf24">Gaps: ' + brandSum.gaps.join(' &middot; ') + '</div>' : '<div style="color:#34d399">Core AI entity signals present!</div>') + '</div>' : '';
         var lockedPreviewHtml = isLocked
-          ? '<div style="margin:8px 0;padding:10px 12px;border-radius:8px;background:rgba(16,185,129,.08);border:1px dashed rgba(16,185,129,.45);font-size:12px"><div style="font-weight:700;color:#34d399;margin-bottom:4px">Ready-to-Deploy Fix Pack Generated (Locked on Free Trial)</div><div style="color:var(--muted)">&#10003; Full Multi-Page <code>/llms.txt</code> &nbsp;&middot;&nbsp; &#10003; AI-Crawler <code>robots.txt</code> &nbsp;&middot;&nbsp; &#10003; <code>Schema.org</code> JSON-LD</div><div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn btn-emerald" style="padding:4px 10px;font-size:11px" onclick="selectPack(\'x402_micro_100\');payWithBaseWallet();">Unlock for $0.25 USDC (100 Calls)</button><span style="color:var(--muted)">Zero-Charge Guarantee on 5xx &middot; Instant <code>X-Genesis-Key</code></span></div></div>'
+          ? '<div style="margin:8px 0;padding:10px 12px;border-radius:8px;background:rgba(16,185,129,.08);border:1px dashed rgba(16,185,129,.45);font-size:12px"><div style="font-weight:700;color:#34d399;margin-bottom:4px">Ready-to-Deploy Fix Pack Generated &mdash; /llms.txt Preview (' + (brandSum.detected_stack || 'Web') + ')</div><pre style="margin:6px 0;font-size:11.5px;max-height:130px;overflow:auto">' + (fixes.llms_txt || '') + '</pre><div style="color:var(--muted)">' + (fixes.stack_install_hint || '') + '</div><div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn btn-emerald" style="padding:4px 10px;font-size:11px" onclick="selectPack(\'x402_micro_100\');payWithBaseWallet();">Unlock Full /llms.txt + robots.txt + JSON-LD ($0.25 USDC)</button><span style="color:var(--muted)">Zero-Charge Guarantee on 5xx &middot; Instant <code>X-Genesis-Key</code></span></div></div>'
           : '';
-        vis.innerHTML = '<div class="score-row"><div class="score-badge">' + data.aeo_score + '/100 &middot; Grade ' + (data.grade || '-') + '</div><div><strong>' + (data.target || raw) + '</strong><div style="font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">' + fixBtn + '<button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(\'' + shareUrl + '\');this.textContent=\'Copied Link!\'">Copy Shareable Link</button><button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(window.__lastBadgeMd);this.textContent=\'Copied Badge!\'">Copy README Badge</button></div></div></div>' + engineHtml + botEyeHtml + compHtml + lockedPreviewHtml + '<ul style="margin:6px 0 8px;padding-left:18px;font-size:13px">' + recs + '</ul><details><summary style="font-size:12px">Raw JSON &amp; Preview</summary><pre>' + JSON.stringify(d, null, 2) + '</pre></details>';
+        vis.innerHTML = '<div class="score-row"><div class="score-badge">' + data.aeo_score + '/100 &middot; Grade ' + (data.grade || '-') + '</div><div><strong>' + (data.target || raw) + '</strong><div style="font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">' + fixBtn + '<button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(\'' + shareUrl + '\');this.textContent=\'Copied Link!\'">Copy Shareable Link</button><button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(window.__lastBadgeMd);this.textContent=\'Copied Badge!\'">Copy README Badge</button></div></div></div>' + engineHtml + brandHtml + botEyeHtml + compHtml + lockedPreviewHtml + '<ul style="margin:6px 0 8px;padding-left:18px;font-size:13px">' + recs + '</ul><details><summary style="font-size:12px">Raw JSON &amp; Preview</summary><pre>' + JSON.stringify(d, null, 2) + '</pre></details>';
       }} else {{
         vis.innerHTML = '<pre style="margin:0">' + JSON.stringify(d, null, 2) + '</pre>';
       }}
