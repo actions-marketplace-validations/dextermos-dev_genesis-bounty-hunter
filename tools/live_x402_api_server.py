@@ -4163,7 +4163,14 @@ window.addEventListener('DOMContentLoaded', function() {{
             "/", "/openapi.json", "/llms.txt", "/llms-full.txt", "/n8n-template.json",
             "/.well-known/x402", "/.well-known/agent.json", "/.well-known/skill.md",
             "/report/stripe.com", "/report/supabase.com", "/report/vercel.com",
-            "/report/n8n.io", "/report/coinbase.com", "/report/anthropic.com",
+            "/report/cursor.com", "/report/n8n.io", "/report/coinbase.com",
+            "/report/anthropic.com", "/report/openai.com", "/report/perplexity.ai",
+            "/report/linear.app", "/report/posthog.com", "/report/resend.com",
+            "/report/clerk.com", "/report/render.com", "/report/fly.io",
+            "/report/cloudflare.com", "/report/netlify.com", "/report/railway.app",
+            "/report/shopify.com", "/report/webflow.com", "/report/figma.com",
+            "/report/notion.so", "/report/huggingface.co", "/report/langchain.com",
+            "/report/ocms.tech", "/report/vladz.ai",
         ]
         body = "".join(f"<url><loc>{base}{u}</loc></url>" for u in urls)
         xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>'
