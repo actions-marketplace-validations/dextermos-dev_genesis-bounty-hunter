@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-23T09:48:10.875073+00:00",
+  "updated_at": "2026-12-23T17:10:42.620618+00:00",
   "endpoints_live": 36,
   "x402dash_indexed": 0,
   "metrics": {
-    "real_api_and_mcp_hits": 828,
+    "real_api_and_mcp_hits": 1035,
     "paid_calls": 0,
     "revenue_usd": 0.0,
     "paid_conversion_pct": 0.0,
-    "mcp_tools_list": 34,
-    "mcp_tools_call": 2,
-    "mcp_call_ratio_pct": 5.88,
+    "mcp_tools_list": 55,
+    "mcp_tools_call": 7,
+    "mcp_call_ratio_pct": 12.73,
     "trial_calls_total": 1,
-    "not_found_hits": 17
+    "not_found_hits": 43
   },
   "gaps": {
     "non_get_query_count": 0,
@@ -30,9 +30,8 @@
     ]
   },
   "recommendations": [
-    "Inspect 17 404 hits in /stats to capture missing discovery/API paths.",
+    "Inspect 43 404 hits in /stats to capture missing discovery/API paths.",
     "36 endpoints not yet registered on x402dash.com (next batch: ['/api/v1/x402/ping', '/api/v1/agent/injection-check', '/api/v1/agent/web-search']).",
-    "MCP tools/call ratio is 5.88% (2/34); sharpen top tool descriptions.",
     "0 paid calls in current Render session; prioritize high-frequency bot endpoints & $29/$99 Team packs."
   ]
 }
