@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-23T17:10:42.620618+00:00",
+  "updated_at": "2026-12-23T22:48:07.433510+00:00",
   "endpoints_live": 36,
   "x402dash_indexed": 0,
   "metrics": {
-    "real_api_and_mcp_hits": 1035,
+    "real_api_and_mcp_hits": 2308,
     "paid_calls": 0,
     "revenue_usd": 0.0,
     "paid_conversion_pct": 0.0,
-    "mcp_tools_list": 55,
-    "mcp_tools_call": 7,
-    "mcp_call_ratio_pct": 12.73,
+    "mcp_tools_list": 122,
+    "mcp_tools_call": 23,
+    "mcp_call_ratio_pct": 18.85,
     "trial_calls_total": 1,
-    "not_found_hits": 43
+    "not_found_hits": 90
   },
   "gaps": {
     "non_get_query_count": 0,
@@ -30,7 +30,7 @@
     ]
   },
   "recommendations": [
-    "Inspect 43 404 hits in /stats to capture missing discovery/API paths.",
+    "Inspect 90 404 hits in /stats to capture missing discovery/API paths.",
     "36 endpoints not yet registered on x402dash.com (next batch: ['/api/v1/x402/ping', '/api/v1/agent/injection-check', '/api/v1/agent/web-search']).",
     "0 paid calls in current Render session; prioritize high-frequency bot endpoints & $29/$99 Team packs."
   ]
