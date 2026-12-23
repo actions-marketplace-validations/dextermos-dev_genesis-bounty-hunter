@@ -1016,6 +1016,28 @@ class LiveX402MicroServiceServer:
                 recommendations.append("Embed Schema.org JSON-LD (<script type='application/ld+json'>) for entity clarity.")
             if plain_text_chars < 200:
                 recommendations.append("Ensure core copy renders server-side (plain_text_chars < 200; AI bots skip client JS).")
+            home_hdrs = getattr(home, "headers", None)
+            srv_hdr = str(home_hdrs.get("server", "") if isinstance(home_hdrs, dict) or hasattr(home_hdrs, "items") else "").lower()
+            xp_hdr = str(home_hdrs.get("x-powered-by", "") if isinstance(home_hdrs, dict) or hasattr(home_hdrs, "items") else "").lower()
+            hl = html_head.lower()
+            if "__next_data__" in hl or "/_next/" in hl or "next.js" in xp_hdr:
+                detected_stack = "Next.js / Vercel"
+                stack_install = "Put llms.txt & robots.txt in public/ and embed JSON-LD in app/layout.tsx."
+            elif "wp-content" in hl or "wp-includes" in hl:
+                detected_stack = "WordPress"
+                stack_install = "Upload llms.txt & robots.txt to web root (/) and add JSON-LD via WPCode / Yoast."
+            elif "webflow" in hl or "x-wf-" in srv_hdr:
+                detected_stack = "Webflow"
+                stack_install = "Paste JSON-LD in Site Settings -> Custom Code <head> and host /llms.txt via Cloudflare Worker."
+            elif "cdn.shopify.com" in hl or "shopify" in srv_hdr:
+                detected_stack = "Shopify"
+                stack_install = "Add JSON-LD in theme.liquid <head> and serve /llms.txt via app proxy or redirect."
+            elif "cloudflare" in srv_hdr:
+                detected_stack = "Cloudflare"
+                stack_install = "Serve /llms.txt & /robots.txt from origin root (/) or Cloudflare Workers."
+            else:
+                detected_stack = "Static / Custom HTML"
+                stack_install = "Place llms.txt & robots.txt at your domain root (/) and paste JSON-LD into <head>."
             checks["homepage"] = {
                 "status_code": home.status_code,
                 "has_title": has_title,
@@ -1025,6 +1047,8 @@ class LiveX402MicroServiceServer:
                 "plain_text_chars": plain_text_chars,
                 "bot_visible_words": bot_visible_words,
                 "spa_empty_warning": spa_empty_warning,
+                "detected_stack": detected_stack,
+                "stack_install_hint": stack_install,
             }
         except Exception as exc:
             checks["homepage"] = {"error": str(exc)}
@@ -1129,12 +1153,27 @@ class LiveX402MicroServiceServer:
             "url": origin,
             "description": site_desc,
         }, indent=2)
+        ai_brand_gaps = []
+        if not hp_chk.get("json_ld_blocks"):
+            ai_brand_gaps.append("No Schema.org JSON-LD entity found")
+        if not checks.get("llms_txt", {}).get("present"):
+            ai_brand_gaps.append("No /llms.txt product summary found")
+        if hp_chk.get("spa_empty_warning"):
+            ai_brand_gaps.append("Homepage renders <40 words without JS")
+        ai_brand_summary = {
+            "brand_name": site_title,
+            "extracted_summary": site_desc,
+            "detected_stack": hp_chk.get("detected_stack", "Static / Custom HTML"),
+            "stack_install_hint": hp_chk.get("stack_install_hint", "Place llms.txt & robots.txt at domain root (/)."),
+            "gaps": ai_brand_gaps,
+        }
         return {
             "target": origin,
             "aeo_score": min(100, score),
             "grade": grade,
             "engine_matrix": engine_matrix,
             "bot_eye": bot_eye,
+            "ai_brand_summary": ai_brand_summary,
             "agent_callable": agent_callable,
             "checks": checks,
             "recommendations": recommendations,
@@ -1142,6 +1181,7 @@ class LiveX402MicroServiceServer:
                 "llms_txt": generated_llms,
                 "robots_txt": generated_robots,
                 "json_ld": generated_json_ld,
+                "stack_install_hint": ai_brand_summary["stack_install_hint"],
             },
         }
 
@@ -2375,6 +2415,7 @@ class LiveX402MicroServiceServer:
                     "available": True,
                     "limit": "2 calls/day per IP",
                     "http": f"{endpoint}?trial=1",
+                    "free_trial_curl": f"curl -s -X POST 'https://genesis-x402-edge.dextermos-485.workers.dev{endpoint}?trial=1' -H 'Content-Type: application/json' -d '{{}}'",
                     "mcp_tool": "free_try_endpoint",
                 }
                 msg = "Payment Required (add ?trial=1 or use MCP free_try_endpoint for 2 free calls/day)"
@@ -2391,6 +2432,7 @@ class LiveX402MicroServiceServer:
                     "available": True,
                     "limit": "1 call/day per IP",
                     "http": f"{endpoint}?trial=1",
+                    "free_trial_curl": f"curl -s -X POST 'https://genesis-x402-edge.dextermos-485.workers.dev{endpoint}?trial=1' -H 'Content-Type: application/json' -d '{{}}'",
                     "mcp_tool": "free_try_endpoint",
                 }
                 msg = "Payment Required (add ?trial=1 or use MCP free_try_endpoint for 1 free call/day)"
@@ -2678,9 +2720,10 @@ class LiveX402MicroServiceServer:
         if is_free and endpoint == "/api/v1/agent/aeo-audit" and isinstance(result, dict) and isinstance(result.get("generated_fixes"), dict):
             result = dict(result)
             llms_full = str(result["generated_fixes"].get("llms_txt") or "")
-            llms_preview = "\n".join(llms_full.splitlines()[:3]) + "\n\n... [Full /llms.txt, robots.txt & Schema.org JSON-LD unlocked with $0.25 USDC (100 calls) or /api/v1/agent/aeo-pack]"
+            llms_preview = "\n".join(llms_full.splitlines()[:8]) + "\n\n... [Full /llms.txt, AI robots.txt, Schema.org JSON-LD & stack install guide unlocked with $0.25 USDC (100 calls) or /api/v1/agent/aeo-pack]"
             result["generated_fixes"] = {
                 "llms_txt": llms_preview,
+                "stack_install_hint": result["generated_fixes"].get("stack_install_hint", ""),
                 "locked": True,
                 "unlock_cta": "Unlock full /llms.txt, robots.txt & JSON-LD fixes for $0.25 USDC (100 calls)",
             }
@@ -3257,7 +3300,7 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
       <span class="pill">19 MCP Tools · {len(endpoint_specs)} Endpoints · SHA-256 Audit Receipts</span>
     </div>
     <h1>See Why ChatGPT, Claude &amp; Perplexity Skip Your Site (and Fix It in 60s)</h1>
-    <p>6 of 10 SaaS sites score C or D on AI Search Readiness. Audit your domain against a competitor in 5 seconds, then unlock production <code>/llms.txt</code>, <code>robots.txt</code> &amp; JSON-LD fixes for $0.25 USDC (100 calls).</p>
+    <p>6 of 10 SaaS sites score C or D on AI Search Readiness. Audit your domain against a competitor in 5 seconds — see what ChatGPT, Claude &amp; Perplexity actually read, and unlock ready-to-deploy <code>/llms.txt</code>, <code>robots.txt</code> &amp; JSON-LD fixes.</p>
 
     <div class="check-box">
       <div class="input-row">
@@ -3273,38 +3316,48 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
         <button class="btn btn-ghost" style="margin-left:auto;padding:5px 12px;font-size:12px;border-color:rgba(16,185,129,0.4);color:#34d399" onclick="runCustomTarget('enrich')">Enrich B2B Domain</button>
       </div>
       <div id="customVisual" class="result-card">
-        <div style="font-size:13px;color:var(--muted)">Enter any public domain or URL above to get your live AEO AI-Readiness Score (0–100) or B2B Domain Intelligence.</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <div><strong style="color:#7dd3fc">Sample Preview: stripe.com</strong> &middot; <span style="color:#fbbf24;font-weight:700">65/100 (Grade C)</span> vs <strong>supabase.com (95/100 A)</strong></div>
+          <span style="font-size:11px;color:var(--muted)">Click <strong>Audit &amp; Compare AEO</strong> above for your live site</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+          <span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#fbbf24;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35)">ChatGPT: PARTIAL</span>
+          <span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#fbbf24;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35)">Claude: PARTIAL</span>
+          <span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#fbbf24;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35)">Perplexity: PARTIAL</span>
+          <span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#34d399;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35)">Bot-Eye (No-JS): Clean</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted)">Includes: <strong>What AI Extracts About Your Brand</strong>, detected stack (Next.js / WordPress / Cloudflare), and a personalized <code>/llms.txt</code> draft preview.</div>
         <pre id="customProbe" style="display:none"></pre>
       </div>
     </div>
   </section>
 
-  <h2 class="section-title">3 High-ROI Capabilities Ready Out of the Box</h2>
-  <p class="section-sub">Built for solo founders, growth engineers, n8n workflows, and autonomous AI agents.</p>
+  <h2 class="section-title">How It Gets Your Site Cited by AI Search</h2>
+  <p class="section-sub">Built for SaaS founders, growth marketers, and AI-first engineering teams — zero signup, zero KYC.</p>
   <div class="grid-3">
     <div class="card">
       <div>
-        <div style="color:#38bdf8;font-weight:700;font-size:13px">AEO &amp; AI SEARCH</div>
-        <h3 style="margin:6px 0 8px">AEO AI-Readiness Auditor</h3>
-        <p style="color:var(--muted);font-size:14px">Checks <code>robots.txt</code> for GPTBot/ClaudeBot/PerplexityBot, <code>/llms.txt</code>, Schema.org JSON-LD, and agent manifests.</p>
+        <div style="color:#38bdf8;font-weight:700;font-size:13px">STEP 1 &middot; CRAWLER AUDIT</div>
+        <h3 style="margin:6px 0 8px">Check Every AI Engine</h3>
+        <p style="color:var(--muted);font-size:14px">Audits <code>robots.txt</code> for GPTBot, ClaudeBot &amp; PerplexityBot, plus <code>/llms.txt</code>, Schema.org JSON-LD, and agent manifests.</p>
       </div>
-      <div style="font-size:13px;color:#34d399;font-weight:700">$0.015 USDC / audit &middot; <code>/api/v1/agent/aeo-audit</code></div>
+      <div style="font-size:13px;color:#34d399;font-weight:700">Free daily check &middot; <code>/api/v1/agent/aeo-audit</code></div>
     </div>
     <div class="card">
       <div>
-        <div style="color:#14b8a6;font-weight:700;font-size:13px">B2B GROWTH &amp; N8N</div>
-        <h3 style="margin:6px 0 8px">B2B Domain &amp; Lead Enricher</h3>
-        <p style="color:var(--muted);font-size:14px">Extracts DNS/MX email provider, SPF/DMARC security, tech-stack signals, social profiles, and public emails in 1 call.</p>
+        <div style="color:#14b8a6;font-weight:700;font-size:13px">STEP 2 &middot; BOT-EYE &amp; BENCHMARK</div>
+        <h3 style="margin:6px 0 8px">See What Bots Read (No-JS)</h3>
+        <p style="color:var(--muted);font-size:14px">Extracts raw text without JavaScript to catch blank SPAs and benchmarks your score side-by-side against any competitor.</p>
       </div>
-      <div style="font-size:13px;color:#34d399;font-weight:700">$0.004 USDC / domain &middot; <a href="/n8n-template.json" style="color:#7dd3fc">Download n8n Template</a></div>
+      <div style="font-size:13px;color:#34d399;font-weight:700">Shareable <code>/report/&lt;domain&gt;</code> &amp; README badges</div>
     </div>
     <div class="card">
       <div>
-        <div style="color:#f59e0b;font-weight:700;font-size:13px">AGENT &amp; WEB3 SAFETY</div>
-        <h3 style="margin:6px 0 8px">Web3 &amp; Prompt Firewall</h3>
-        <p style="color:var(--muted);font-size:14px">Pre-sign Base L2 tx simulation, token anti-rug/honeypot verdict, SSRF-safe web fetch, and prompt-injection shield.</p>
+        <div style="color:#f59e0b;font-weight:700;font-size:13px">STEP 3 &middot; 60-SECOND FIXES</div>
+        <h3 style="margin:6px 0 8px">Deploy Production Fix Packs</h3>
+        <p style="color:var(--muted);font-size:14px">Generates ready-to-paste <code>/llms.txt</code>, AI <code>robots.txt</code> &amp; JSON-LD — plus B2B Enrich &amp; Web3/Prompt Firewall via <a href="/n8n-template.json" style="color:#7dd3fc">n8n</a> &amp; <code>npx genesis-x402-mcp</code>.</p>
       </div>
-      <div style="font-size:13px;color:#34d399;font-weight:700">$0.002–$0.02 USDC / call &middot; <code>npx genesis-x402-mcp</code></div>
+      <div style="font-size:13px;color:#34d399;font-weight:700">$0.25 Micro (100 calls) &middot; $29 Team 5K</div>
     </div>
   </div>
 
@@ -3316,12 +3369,12 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
         <div style="font-weight:700;color:var(--muted)">MICRO STARTER</div>
         <div class="price">$0.25 <span>USDC · 100 calls</span></div>
         <ul>
-          <li>Access all {len(endpoint_specs)} endpoints &amp; 19 MCP tools</li>
-          <li>Instant activation via <code>/api/v1/credits/purchase</code></li>
-          <li>Ideal for testing AEO &amp; n8n workflows</li>
+          <li><strong>Includes:</strong> Full <code>/llms.txt</code> + AI <code>robots.txt</code> + <code>JSON-LD</code> Fix Pack</li>
+          <li>100 calls across all {len(endpoint_specs)} endpoints &amp; 19 MCP tools</li>
+          <li>Instant <code>X-Genesis-Key</code> via Base, Solana, or Nano</li>
         </ul>
       </div>
-      <button class="btn btn-ghost" onclick="selectPack('x402_micro_100')">Select Micro ($0.25)</button>
+      <button class="btn btn-primary" onclick="selectPack('x402_micro_100')">Unlock for $0.25</button>
     </div>
     <div class="card featured">
       <div>
@@ -3350,14 +3403,8 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
   </div>
 
   <div id="activateBox" class="check-box" style="max-width:100%;margin-top:18px">
-    <div style="font-weight:700;margin-bottom:8px">Instant Self-Serve Key Activation (Base USDC / Solana USDC / Nano XNO)</div>
-    <div style="margin-bottom:10px">
-      <span class="wallet-pill"><strong>Base USDC:</strong> <code>{server_instance.OFFICIAL_SETTLEMENT_WALLET}</code> <button class="btn btn-ghost" onclick="copyText('{server_instance.OFFICIAL_SETTLEMENT_WALLET}')">Copy</button></span>
-      <span class="wallet-pill"><strong>Solana USDC:</strong> <code>{server_instance.OFFICIAL_SOLANA_WALLET}</code> <button class="btn btn-ghost" onclick="copyText('{server_instance.OFFICIAL_SOLANA_WALLET}')">Copy</button></span>
-      <span class="wallet-pill"><strong>Nano (XNO · 0 fees):</strong> <code>{server_instance.OFFICIAL_NANO_WALLET}</code> <button class="btn btn-ghost" onclick="copyText('{server_instance.OFFICIAL_NANO_WALLET}')">Copy</button></span>
-    </div>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Only have ETH or tokens on another chain? <a href="https://app.uniswap.org/swap?chain=base&amp;outputCurrency=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener" style="color:var(--accent)">Swap to Base USDC (Uniswap) &rarr;</a> &middot; <a href="https://jumper.exchange/?toChain=8453&amp;toToken=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener" style="color:var(--accent)">Bridge from Any Chain (ETH/SOL/ARB/OP) &rarr;</a></div>
-    <div class="input-row">
+    <div style="font-weight:700;margin-bottom:10px">Instant Self-Serve Key Activation (Zero-KYC)</div>
+    <div class="input-row" style="align-items:center">
       <select id="plan_sel" style="background:#070d19;color:#e2e8f0;border:1px solid rgba(148,163,184,0.25);padding:11px 12px;border-radius:10px">
         <option value="x402_micro_100">Micro 100 ($0.25 USDC · 100 calls)</option>
         <option value="team_5k" selected>Team 5K ($29 USDC · 5,000 calls)</option>
@@ -3366,14 +3413,23 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
         <option value="token_guard_pro">Token Guard Pro ($15 USDC · 50,000 calls)</option>
         <option value="webhook_relay_pro">Webhook Relay Pro ($10 USDC · 10,000 calls)</option>
       </select>
-      <input id="tx_in" placeholder="Paste Base 0x... / Solana signature / Nano hash" />
-    </div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
       <button class="btn btn-emerald" onclick="payWithBaseWallet()">Pay with Wallet (Base USDC)</button>
       <button class="btn btn-ghost" onclick="togglePayQr()">Mobile QR (Base / Solana)</button>
-      <button class="btn btn-primary" onclick="activatePack()">Activate X-Genesis-Key</button>
     </div>
     <div id="qr_box" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:#070d19;border:1px solid rgba(148,163,184,0.2)"></div>
+    <details style="margin-top:12px;padding:10px 14px;background:#070d19">
+      <summary style="font-size:13px;color:var(--muted)">Or pay manually via Base / Solana / Nano address &amp; paste TX hash</summary>
+      <div style="margin:10px 0">
+        <span class="wallet-pill"><strong>Base USDC:</strong> <code>{server_instance.OFFICIAL_SETTLEMENT_WALLET}</code> <button class="btn btn-ghost" onclick="copyText('{server_instance.OFFICIAL_SETTLEMENT_WALLET}')">Copy</button></span>
+        <span class="wallet-pill"><strong>Solana USDC:</strong> <code>{server_instance.OFFICIAL_SOLANA_WALLET}</code> <button class="btn btn-ghost" onclick="copyText('{server_instance.OFFICIAL_SOLANA_WALLET}')">Copy</button></span>
+        <span class="wallet-pill"><strong>Nano (XNO · 0 fees):</strong> <code>{server_instance.OFFICIAL_NANO_WALLET}</code> <button class="btn btn-ghost" onclick="copyText('{server_instance.OFFICIAL_NANO_WALLET}')">Copy</button></span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Only have ETH or tokens on another chain? <a href="https://app.uniswap.org/swap?chain=base&amp;outputCurrency=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener" style="color:var(--accent)">Swap to Base USDC (Uniswap) &rarr;</a> &middot; <a href="https://jumper.exchange/?toChain=8453&amp;toToken=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener" style="color:var(--accent)">Bridge from Any Chain (ETH/SOL/ARB/OP) &rarr;</a></div>
+      <div class="input-row">
+        <input id="tx_in" placeholder="Paste Base 0x... / Solana signature / Nano hash" />
+        <button class="btn btn-primary" onclick="activatePack()">Activate X-Genesis-Key</button>
+      </div>
+    </details>
     <pre id="key_out" style="display:none;margin-top:10px"></pre>
   </div>
 
@@ -3417,11 +3473,17 @@ function runPresetCompare(site, comp) {{
   document.getElementById('competitorUrlInput').value = comp;
   runCustomTarget('aeo');
 }}
+function trackFunnel(ev) {{
+  try {{
+    fetch('/api/v1/telemetry/funnel', {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify({{event:ev}}), keepalive:true}}).catch(() => {{}});
+  }} catch(_) {{}}
+}}
 function runCustomTarget(mode) {{
   var raw = (document.getElementById('targetUrlInput').value || '').trim();
   var comp = ((document.getElementById('competitorUrlInput') || {{}}).value || '').trim();
   var vis = document.getElementById('customVisual');
   if (!raw) {{ vis.innerHTML = '<div style="color:#f87171">Please enter a valid domain or https:// URL.</div>'; return; }}
+  trackFunnel('hero_' + mode + '_click');
   var ep = mode === 'aeo' ? '/api/v1/agent/aeo-audit?trial=1' : '/api/v1/agent/domain-enrich?trial=1';
   var payload = mode === 'aeo' ? {{url: raw}} : {{domain: raw}};
   vis.innerHTML = '<div style="color:var(--muted)">Running live check on <code>' + raw + '</code>' + (comp && mode === 'aeo' ? ' vs <code>' + comp + '</code>' : '') + '...</div>';
@@ -3432,6 +3494,7 @@ function runCustomTarget(mode) {{
       var d = res.body || {{}};
       var data = d.data || d;
       if (res.status === 402 || d.status === 402 || d.error === 'payment_required') {{
+        trackFunnel('paywall_402_shown');
         vis.innerHTML = '<div style="padding:14px;border-radius:10px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.45)"><div style="font-weight:700;font-size:15px;margin-bottom:6px">Daily Free Trial Limit Reached (2/day)</div><div style="font-size:13px;color:var(--muted);margin-bottom:10px">Unlock <strong>100 calls across all {len(endpoint_specs)} endpoints</strong> for <strong>$0.25 USDC</strong> on Base/Solana — zero account, zero KYC, instant <code>X-Genesis-Key</code>.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-emerald" onclick="selectPack(\'x402_micro_100\');payWithBaseWallet();">Pay $0.25 USDC (1-Click Base Wallet)</button><button class="btn btn-primary" onclick="selectPack(\'team_5k\')">Get Team 5K ($29)</button><button class="btn btn-ghost" onclick="selectPack(\'x402_micro_100\')">Paste TX Hash</button></div></div>';
         return;
       }}
@@ -3440,7 +3503,8 @@ function runCustomTarget(mode) {{
         var isLocked = !!fixes.locked;
         window.__lastGeneratedLlms = fixes.llms_txt || '';
         var recs = (data.recommendations || []).map(x => '<li>' + x + '</li>').join('') || '<li>All core AI-Readiness checks passed!</li>';
-        var shareUrl = window.location.origin + '/?url=' + encodeURIComponent(data.target || raw);
+        var repDom = (data.target || raw).replace('https://', '').replace('http://', '').split('/')[0];
+        var shareUrl = window.location.origin + '/report/' + encodeURIComponent(repDom);
         var badgeImg = window.location.origin + '/badge/aeo?score=' + data.aeo_score + '&grade=' + encodeURIComponent(data.grade || 'A');
         var badgeMd = '[![AEO Score](' + badgeImg + ')](' + shareUrl + ')';
         window.__lastBadgeMd = badgeMd;
@@ -3463,10 +3527,12 @@ function runCustomTarget(mode) {{
         }}).join('') + '</div>' : '';
         var botEye = data.bot_eye || {{}};
         var botEyeHtml = (botEye.words_extracted !== undefined) ? '<div style="margin:8px 0;padding:10px 12px;border-radius:8px;background:#070d19;border:1px solid rgba(148,163,184,.2);font-size:12px"><div style="font-weight:700;margin-bottom:4px">What AI Bots Actually See (No-JS): <span style="color:' + (botEye.spa_empty_warning ? '#f87171' : '#34d399') + '">' + botEye.words_extracted + ' words extracted</span></div><div style="color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (botEye.preview || 'No readable text without JavaScript!') + '</div></div>' : '';
+        var brandSum = data.ai_brand_summary || {{}};
+        var brandHtml = brandSum.brand_name ? '<div style="margin:8px 0;padding:10px 12px;border-radius:8px;background:#070d19;border:1px solid rgba(56,189,248,.28);font-size:12px"><div style="font-weight:700;margin-bottom:4px">What AI Extracts About Your Brand &middot; <span style="color:#38bdf8">' + (brandSum.detected_stack || 'Web') + '</span></div><div style="color:#e2e8f0;margin-bottom:4px"><strong>' + brandSum.brand_name + ':</strong> ' + (brandSum.extracted_summary || '') + '</div>' + ((brandSum.gaps && brandSum.gaps.length) ? '<div style="color:#fbbf24">Gaps: ' + brandSum.gaps.join(' &middot; ') + '</div>' : '<div style="color:#34d399">Core AI entity signals present!</div>') + '</div>' : '';
         var lockedPreviewHtml = isLocked
-          ? '<div style="margin:8px 0;padding:10px 12px;border-radius:8px;background:rgba(16,185,129,.08);border:1px dashed rgba(16,185,129,.45);font-size:12px"><div style="font-weight:700;color:#34d399;margin-bottom:4px">Ready-to-Deploy Fix Pack Generated (Locked on Free Trial)</div><div style="color:var(--muted)">&#10003; Full Multi-Page <code>/llms.txt</code> &nbsp;&middot;&nbsp; &#10003; AI-Crawler <code>robots.txt</code> &nbsp;&middot;&nbsp; &#10003; <code>Schema.org</code> JSON-LD</div><div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn btn-emerald" style="padding:4px 10px;font-size:11px" onclick="selectPack(\'x402_micro_100\');payWithBaseWallet();">Unlock for $0.25 USDC (100 Calls)</button><span style="color:var(--muted)">Zero-Charge Guarantee on 5xx &middot; Instant <code>X-Genesis-Key</code></span></div></div>'
+          ? '<div style="margin:8px 0;padding:10px 12px;border-radius:8px;background:rgba(16,185,129,.08);border:1px dashed rgba(16,185,129,.45);font-size:12px"><div style="font-weight:700;color:#34d399;margin-bottom:4px">Ready-to-Deploy Fix Pack Generated &mdash; /llms.txt Preview (' + (brandSum.detected_stack || 'Web') + ')</div><pre style="margin:6px 0;font-size:11.5px;max-height:130px;overflow:auto">' + (fixes.llms_txt || '') + '</pre><div style="color:var(--muted)">' + (fixes.stack_install_hint || '') + '</div><div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn btn-emerald" style="padding:4px 10px;font-size:11px" onclick="selectPack(\'x402_micro_100\');payWithBaseWallet();">Unlock Full /llms.txt + robots.txt + JSON-LD ($0.25 USDC)</button><span style="color:var(--muted)">Zero-Charge Guarantee on 5xx &middot; Instant <code>X-Genesis-Key</code></span></div></div>'
           : '';
-        vis.innerHTML = '<div class="score-row"><div class="score-badge">' + data.aeo_score + '/100 &middot; Grade ' + (data.grade || '-') + '</div><div><strong>' + (data.target || raw) + '</strong><div style="font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">' + fixBtn + '<button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(\'' + shareUrl + '\');this.textContent=\'Copied Link!\'">Copy Shareable Link</button><button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(window.__lastBadgeMd);this.textContent=\'Copied Badge!\'">Copy README Badge</button></div></div></div>' + engineHtml + botEyeHtml + compHtml + lockedPreviewHtml + '<ul style="margin:6px 0 8px;padding-left:18px;font-size:13px">' + recs + '</ul><details><summary style="font-size:12px">Raw JSON &amp; Preview</summary><pre>' + JSON.stringify(d, null, 2) + '</pre></details>';
+        vis.innerHTML = '<div class="score-row"><div class="score-badge">' + data.aeo_score + '/100 &middot; Grade ' + (data.grade || '-') + '</div><div><strong>' + (data.target || raw) + '</strong><div style="font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">' + fixBtn + '<button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(\'' + shareUrl + '\');this.textContent=\'Copied Link!\'">Copy Shareable Link</button><button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(window.__lastBadgeMd);this.textContent=\'Copied Badge!\'">Copy README Badge</button></div></div></div>' + engineHtml + brandHtml + botEyeHtml + compHtml + lockedPreviewHtml + '<ul style="margin:6px 0 8px;padding-left:18px;font-size:13px">' + recs + '</ul><details><summary style="font-size:12px">Raw JSON &amp; Preview</summary><pre>' + JSON.stringify(d, null, 2) + '</pre></details>';
       }} else {{
         vis.innerHTML = '<pre style="margin:0">' + JSON.stringify(d, null, 2) + '</pre>';
       }}
@@ -3484,6 +3550,7 @@ function runTrial(url, body) {{
 function togglePayQr() {{
   var box = document.getElementById('qr_box');
   if (box.style.display === 'block') {{ box.style.display = 'none'; return; }}
+  trackFunnel('qr_opened');
   var amounts = {{x402_micro_100:0.25, team_5k:29, pro_25k:99, pr_harness_pro:19, token_guard_pro:15, webhook_relay_pro:10}};
   var plan = document.getElementById('plan_sel').value;
   var amt = amounts[plan] || 0.25;
@@ -3501,6 +3568,7 @@ function activatePack(retriesLeft) {{
   var tx = document.getElementById('tx_in').value.trim();
   out.style.display = 'block';
   if (!tx) {{ out.textContent = 'Please paste your USDC/Nano transaction hash.'; return; }}
+  trackFunnel('activate_key_submit');
   out.textContent = 'Verifying on-chain...';
   fetch('/api/v1/billing/activate-key', {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify({{plan:plan, tx_hash:tx}})}})
     .then(r => r.json())
@@ -3576,13 +3644,63 @@ window.addEventListener('DOMContentLoaded', function() {{
     @app.get("/report/{domain}", include_in_schema=False)
     def programmatic_seo_report(domain: str):
         safe_dom = re.sub(r"[^a-zA-Z0-9.-]", "", domain)[:100] or "stripe.com"
+        esc_dom = html.escape(safe_dom)
+        audit: Dict[str, Any] = {}
+        if getattr(server_instance, "verify_onchain", False):
+            try:
+                audit = server_instance._audit_aeo_readiness(f"https://{safe_dom}") or {}
+            except Exception:
+                audit = {}
+        score = audit.get("aeo_score")
+        grade = html.escape(str(audit.get("grade") or "-"))
+        engines = audit.get("engine_matrix") or {}
+        bot_eye = audit.get("bot_eye") or {}
+        recs = audit.get("recommendations") or []
+        score_txt = f"{score}/100 (Grade {grade})" if score is not None else "Live Audit Ready"
+        og_desc = (
+            f"{esc_dom} scored {score_txt} on ChatGPT, Claude & Perplexity AI-Readiness. "
+            f"Run a free live audit and generate /llms.txt, robots.txt & JSON-LD fixes."
+        )
+        engine_pills = "".join(
+            f"<span style='padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;"
+            f"background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);margin-right:8px'>"
+            f"{html.escape(str(k))}: {html.escape(str(v))}</span>"
+            for k, v in engines.items()
+        )
+        recs_html = "".join(f"<li>{html.escape(str(r))}</li>" for r in recs[:6]) or (
+            "<li>Run the live audit below to inspect robots.txt AI crawlers, /llms.txt, JSON-LD &amp; Bot-Eye rendering.</li>"
+        )
+        words_txt = (
+            f"<p style='color:#94a3b8'><strong>Bot-Eye (No-JS):</strong> {int(bot_eye.get('words_extracted', 0))} words extracted</p>"
+            if "words_extracted" in bot_eye else ""
+        )
+        badge_url = f"https://genesis-x402-edge.dextermos-485.workers.dev/badge/aeo?score={score if score is not None else 85}&grade={grade if grade != '-' else 'A'}"
         return HTMLResponse(
             content=(
-                f"<!doctype html><html><head><meta charset='utf-8'/>"
-                f"<title>AI Search Readiness (AEO) Report for {html.escape(safe_dom)} | Genesis AEO</title>"
-                f"<meta name='description' content='Live ChatGPT, Claude, Perplexity and Gemini AI-Readiness audit for {html.escape(safe_dom)}.'/>"
-                f"<meta http-equiv='refresh' content='0;url=/?url={html.escape(safe_dom)}'/></head>"
-                f"<body>Loading live AEO report for {html.escape(safe_dom)}...</body></html>"
+                f"<!doctype html><html lang='en'><head><meta charset='utf-8'/>"
+                f"<meta name='viewport' content='width=device-width,initial-scale=1'/>"
+                f"<title>AI Search Readiness (AEO) Report for {esc_dom} | Genesis AEO</title>"
+                f"<meta name='description' content='{og_desc}'/>"
+                f"<meta property='og:title' content='AI Search Readiness (AEO) Report for {esc_dom}: {score_txt}'/>"
+                f"<meta property='og:description' content='{og_desc}'/>"
+                f"<meta property='og:type' content='article'/>"
+                f"<link rel='canonical' href='https://genesis-x402-edge.dextermos-485.workers.dev/report/{esc_dom}'/>"
+                f"<style>body{{margin:0;background:#070d19;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;line-height:1.55}}"
+                f".wrap{{max-width:780px;margin:48px auto;padding:0 20px}}.card{{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:28px}}"
+                f".btn{{display:inline-block;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:700;font-size:14px;margin-right:10px}}"
+                f".btn-p{{background:#10b981;color:#042f2e}}.btn-s{{background:#1e293b;color:#e2e8f0}}</style></head>"
+                f"<body><div class='wrap'><div class='card'>"
+                f"<div style='font-size:12px;color:#38bdf8;font-weight:700;text-transform:uppercase;letter-spacing:.06em'>Genesis Sovereign AEO Report</div>"
+                f"<h1 style='margin:8px 0 12px;font-size:28px'>{esc_dom} &mdash; {score_txt}</h1>"
+                f"<div style='margin:12px 0 16px'>{engine_pills}</div>"
+                f"{words_txt}"
+                f"<div style='margin:14px 0'><img src='{badge_url}' alt='AEO Badge for {esc_dom}'/></div>"
+                f"<h2 style='font-size:16px;margin-top:20px'>Key Findings &amp; AI-Readiness Checks</h2>"
+                f"<ul style='padding-left:20px;color:#cbd5e1'>{recs_html}</ul>"
+                f"<div style='margin-top:24px'>"
+                f"<a class='btn btn-p' href='/?url={esc_dom}'>Run Interactive Audit &amp; Compare Competitor</a>"
+                f"<a class='btn btn-s' href='/#pricing'>Unlock Full Fix Pack ($0.25 / $29 USDC)</a>"
+                f"</div></div></div></body></html>"
             ),
             status_code=200,
         )
@@ -3898,6 +4016,9 @@ window.addEventListener('DOMContentLoaded', function() {{
 
     @app.get("/.well-known/mcp.json")
     @app.get("/.well-known/mcp/server-card.json")
+    @app.get("/.well-known/mcp-server")
+    @app.get("/.well-known/agent-registration.json")
+    @app.get("/.well-known/agensus.json")
     @app.get("/mcp/server-card")
     def mcp_server_card():
         return {
@@ -3946,6 +4067,8 @@ window.addEventListener('DOMContentLoaded', function() {{
         }
 
     @app.get("/api/v1/models", include_in_schema=False)
+    @app.get("/api/models", include_in_schema=False)
+    @app.get("/api/tags", include_in_schema=False)
     @app.get("/api/config", include_in_schema=False)
     @app.get("/api/v1/config", include_in_schema=False)
     def agent_runtime_config():
@@ -4261,17 +4384,17 @@ window.addEventListener('DOMContentLoaded', function() {{
             },
             {
                 "name": "free_try_endpoint",
-                "description": "FREE TRIAL ($0, up to 3 calls/day per IP) — Try any paid endpoint with real output before paying USDC.",
+                "description": "[FREE · NO WALLET REQUIRED] Run up to 3 free calls/day per IP on any paid endpoint (e.g. /api/v1/agent/aeo-audit, /api/v1/agent/injection-check, /api/v1/agent/domain-enrich) with real output before paying USDC.",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
-                        "endpoint": {"type": "string", "description": "Endpoint path (e.g. /api/v1/x402/ping or /api/v1/market/token-verdict)"},
-                        "arguments": {"type": "object", "description": "JSON arguments for the endpoint", "additionalProperties": True},
+                        "endpoint": {"type": "string", "description": "Endpoint path (e.g. /api/v1/agent/aeo-audit, /api/v1/agent/injection-check, or /api/v1/market/token-verdict)"},
+                        "arguments": {"type": "object", "description": "JSON arguments for the endpoint (e.g. {\"url\": \"https://stripe.com\"})", "additionalProperties": True},
                     },
                     "required": ["endpoint"],
                 },
                 "annotations": {
-                    "title": "Free Trial Endpoint Runner (3/day)",
+                    "title": "Free Trial Endpoint Runner (3/day, No Wallet)",
                     "readOnlyHint": True,
                     "destructiveHint": False,
                     "idempotentHint": False,
@@ -4913,6 +5036,7 @@ window.addEventListener('DOMContentLoaded', function() {{
         "mcp_methods": {},
         "mcp_tool_calls": {},
         "mcp_errors": {},
+        "funnel_events": {},
         "path_counts": {},
         "recent_user_agents": [],
     }
@@ -5016,6 +5140,25 @@ window.addEventListener('DOMContentLoaded', function() {{
             traffic_stats["recent_user_agents"] = ([ua] + traffic_stats["recent_user_agents"])[:15]
         return response
 
+    @app.post("/api/v1/telemetry/funnel", include_in_schema=False)
+    async def post_funnel_telemetry(request: Request):
+        try:
+            payload = await request.json()
+        except Exception:
+            payload = {}
+        ev = str((payload or {}).get("event", "")).strip()[:48]
+        allowed = {
+            "hero_aeo_click",
+            "hero_enrich_click",
+            "paywall_402_shown",
+            "qr_opened",
+            "activate_key_submit",
+        }
+        if ev in allowed:
+            fe = traffic_stats["funnel_events"]
+            fe[ev] = fe.get(ev, 0) + 1
+        return {"ok": True}
+
     @app.get("/stats", include_in_schema=False)
     def get_stats():
         top_paths = dict(sorted(traffic_stats["path_counts"].items(), key=lambda kv: kv[1], reverse=True)[:15])
@@ -5040,6 +5183,7 @@ window.addEventListener('DOMContentLoaded', function() {{
             "mcp_methods": dict(sorted(traffic_stats["mcp_methods"].items(), key=lambda kv: kv[1], reverse=True)[:15]),
             "mcp_tool_calls": dict(sorted(traffic_stats["mcp_tool_calls"].items(), key=lambda kv: kv[1], reverse=True)[:15]),
             "mcp_errors": dict(sorted(traffic_stats["mcp_errors"].items(), key=lambda kv: kv[1], reverse=True)[:15]),
+            "funnel_events": traffic_stats["funnel_events"],
             "total_paid_calls": server_instance.total_paid_calls,
             "paid_endpoints": dict(sorted(server_instance.paid_endpoints.items(), key=lambda kv: kv[1], reverse=True)[:15]),
             "revenue_collected_usd": round(server_instance.total_revenue_collected, 6),

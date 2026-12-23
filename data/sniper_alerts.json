@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-22T16:37:39.292024+00:00",
-  "count": 34,
+  "updated_at": "2026-12-23T02:05:11.251228+00:00",
+  "count": 16,
   "hits": [
     {
       "repo": "digitopia376-sketch/bounty-board",
@@ -8,7 +8,7 @@
       "title": "[BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4435 \u2014 [Bounty] [BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4426 \u2014 [Bounty] [Bou",
       "url": "https://github.com/digitopia376-sketch/bounty-board/issues/24",
       "reward_usd": 3000.0,
-      "age_hours": 155.5,
+      "age_hours": 165.0,
       "repo_idle_days": 5,
       "comments": 10
     },
@@ -18,108 +18,88 @@
       "title": "\ud83e\ude99 [Web3] [BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#",
       "url": "https://github.com/alfrexo95/bounty-bot/issues/140",
       "reward_usd": 925.0,
-      "age_hours": 144.1,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "hashgraph/guardian",
-      "number": 7681,
-      "title": "[BOUNTY PROPOSAL] Hindi documentation guide: Guardian policies and VC issuance walkthrough",
-      "url": "https://github.com/hashgraph/guardian/issues/7681",
-      "reward_usd": 250.0,
-      "age_hours": 1.0,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "pachecoluciano964-lab/u10-solana-shield",
-      "number": 12,
-      "title": "[Case Proof] $8imYwi +23.1% (dodged -97% rug) \u2014 U10 Aegis V7.0",
-      "url": "https://github.com/pachecoluciano964-lab/u10-solana-shield/issues/12",
-      "reward_usd": 77.0,
-      "age_hours": 13.4,
+      "age_hours": 153.6,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
       "repo": "Rohank143/BountyScout",
-      "number": 218,
-      "title": "\ud83c\udfaf Bounty Alert: 17 New Opportunityies found",
-      "url": "https://github.com/Rohank143/BountyScout/issues/218",
-      "reward_usd": 25.0,
-      "age_hours": 1.0,
+      "number": 220,
+      "title": "\ud83c\udfaf Bounty Alert: 16 New Opportunityies found",
+      "url": "https://github.com/Rohank143/BountyScout/issues/220",
+      "reward_usd": 50.0,
+      "age_hours": 0.1,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "vivirony955/ShopVerse",
-      "number": 27,
-      "title": "Bounty proposal ($25 USD) \u2014 prevent duplicate price-alert requests and show retry feedback",
-      "url": "https://github.com/vivirony955/ShopVerse/issues/27",
-      "reward_usd": 25.0,
-      "age_hours": 1.7,
+      "repo": "HCTDIP/corps-jobs",
+      "number": 290,
+      "title": "Railway \u8d4f\u91d1\uff1a\u6709 4 \u6761\u503c\u5f97\u62a2",
+      "url": "https://github.com/HCTDIP/corps-jobs/issues/290",
+      "reward_usd": 10.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "devoltzz/devos-map-doctor",
+      "number": 310,
+      "title": "Problem with [S2]TOFRPG-B20.2.w3x",
+      "url": "https://github.com/devoltzz/devos-map-doctor/issues/310",
+      "reward_usd": 0.0,
+      "age_hours": 0.2,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "angeloasante/Diaspora_AI_Visa_data",
+      "number": 538,
+      "title": "[Data issue] UK ETA missing for visitors from BG, CY, IT, MT, RO and SI",
+      "url": "https://github.com/angeloasante/Diaspora_AI_Visa_data/issues/538",
+      "reward_usd": 0.0,
+      "age_hours": 0.3,
       "repo_idle_days": 10,
       "comments": 0
     },
     {
-      "repo": "ZecHub/zechub",
-      "number": 3177,
-      "title": "Proposal: native Hindi review of glossary, menus and top Start Here pages (M band)",
-      "url": "https://github.com/ZecHub/zechub/issues/3177",
-      "reward_usd": 12.0,
-      "age_hours": 1.0,
+      "repo": "chocs-cat/corral",
+      "number": 200,
+      "title": "A long --prompt with the orchestrator command is reported as prompted, but the skill doesn't start",
+      "url": "https://github.com/chocs-cat/corral/issues/200",
+      "reward_usd": 0.0,
+      "age_hours": 3.2,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "VlcekM/MeitouClient",
-      "number": 3407,
-      "title": "Feedback: ditch items/take items",
-      "url": "https://github.com/VlcekM/MeitouClient/issues/3407",
+      "repo": "keiyamada-ui/keiyamada-ui.github.io",
+      "number": 178,
+      "title": "\ud83d\udce3 \u3053\u3068\u308a \u4eca\u65e5\u306e\u6295\u7a3f 2026-12-23",
+      "url": "https://github.com/keiyamada-ui/keiyamada-ui.github.io/issues/178",
       "reward_usd": 0.0,
-      "age_hours": 0.2,
-      "repo_idle_days": 0,
-      "comments": 1
-    },
-    {
-      "repo": "SecOpsNews/news",
-      "number": 81129,
-      "title": "[RegisterSec] Apple wraps up another iPhone zero-day just in time for Christmas",
-      "url": "https://github.com/SecOpsNews/news/issues/81129",
-      "reward_usd": 0.0,
-      "age_hours": 0.7,
+      "age_hours": 3.7,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "sebrandon1/go-skylight",
-      "number": 635,
-      "title": "Add a skylight mcp server so AI assistants can manage the frame through typed tools",
-      "url": "https://github.com/sebrandon1/go-skylight/issues/635",
+      "repo": "dagimhaile1627-ux/project-management-excel",
+      "number": 27,
+      "title": "\ud83d\udccb Weekly Triage Preparation - 2026-12-22",
+      "url": "https://github.com/dagimhaile1627-ux/project-management-excel/issues/27",
       "reward_usd": 0.0,
-      "age_hours": 0.8,
-      "repo_idle_days": 3,
+      "age_hours": 5.8,
+      "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "sebrandon1/go-skylight",
-      "number": 631,
-      "title": "Refer to profiles by name wherever a profile or category ID is accepted",
-      "url": "https://github.com/sebrandon1/go-skylight/issues/631",
+      "repo": "sigure0000894/idol-live-schedule",
+      "number": 575,
+      "title": "\u65b0\u7740\u30e9\u30a4\u30d6\u60c5\u5831 70\u4ef6",
+      "url": "https://github.com/sigure0000894/idol-live-schedule/issues/575",
       "reward_usd": 0.0,
-      "age_hours": 0.8,
-      "repo_idle_days": 3,
-      "comments": 0
-    },
-    {
-      "repo": "sebrandon1/go-skylight",
-      "number": 629,
-      "title": "Give each failure type its own exit code and print JSON errors on stderr",
-      "url": "https://github.com/sebrandon1/go-skylight/issues/629",
-      "reward_usd": 0.0,
-      "age_hours": 0.8,
-      "repo_idle_days": 3,
+      "age_hours": 7.3,
+      "repo_idle_days": 0,
       "comments": 0
     },
     {
@@ -128,7 +108,7 @@
       "title": "Diagnosticar indisponibilidad puntual de Quick Fixes en no-namespace-member",
       "url": "https://github.com/ifonlob/Algora/issues/121",
       "reward_usd": 0.0,
-      "age_hours": 1.1,
+      "age_hours": 10.6,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -138,7 +118,7 @@
       "title": "Completar certificaci\u00f3n del ZIP en Arch Linux x64",
       "url": "https://github.com/ifonlob/Algora/issues/120",
       "reward_usd": 0.0,
-      "age_hours": 1.1,
+      "age_hours": 10.6,
       "repo_idle_days": 0,
       "comments": 1
     },
@@ -148,7 +128,7 @@
       "title": "Diagnosticar Java en macOS Intel y verificar Lima en Apple Silicon",
       "url": "https://github.com/ifonlob/Algora/issues/119",
       "reward_usd": 0.0,
-      "age_hours": 1.1,
+      "age_hours": 10.6,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -158,7 +138,7 @@
       "title": "Verificar el ZIP Linux en Fedora x64",
       "url": "https://github.com/ifonlob/Algora/issues/114",
       "reward_usd": 0.0,
-      "age_hours": 1.1,
+      "age_hours": 10.6,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -168,7 +148,7 @@
       "title": "Certificar Debian 13 x64 nativo con el tarball Linux",
       "url": "https://github.com/ifonlob/Algora/issues/116",
       "reward_usd": 0.0,
-      "age_hours": 1.1,
+      "age_hours": 10.6,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -178,169 +158,9 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/lidiahuerga/skills-publish-docker-images/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 1.3,
+      "age_hours": 10.8,
       "repo_idle_days": 0,
       "comments": 5
-    },
-    {
-      "repo": "GoodDollar/GoodWidget",
-      "number": 357,
-      "title": "[PLAN] GOOD governance staking widget (Fuse G$ stake, withdraw, claim GOOD, history)",
-      "url": "https://github.com/GoodDollar/GoodWidget/issues/357",
-      "reward_usd": 0.0,
-      "age_hours": 1.5,
-      "repo_idle_days": 1,
-      "comments": 0
-    },
-    {
-      "repo": "lcool-lgtm/cve-vuln-archive",
-      "number": 425,
-      "title": "[other] xanforge/bx-pentest-toolkit",
-      "url": "https://github.com/lcool-lgtm/cve-vuln-archive/issues/425",
-      "reward_usd": 0.0,
-      "age_hours": 1.6,
-      "repo_idle_days": -1,
-      "comments": 0
-    },
-    {
-      "repo": "post-quantum-reserve/core",
-      "number": 364,
-      "title": "[Gemini job] Close test gaps in address decoding and signature hashes",
-      "url": "https://github.com/post-quantum-reserve/core/issues/364",
-      "reward_usd": 0.0,
-      "age_hours": 1.8,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "post-quantum-reserve/core",
-      "number": 361,
-      "title": "[Gemini job] Let the attack simulator take new inputs and print JSON",
-      "url": "https://github.com/post-quantum-reserve/core/issues/361",
-      "reward_usd": 0.0,
-      "age_hours": 1.9,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "post-quantum-reserve/core",
-      "number": 360,
-      "title": "[Gemini job] Test the 51% attack and orphan-rate models by hand arithmetic",
-      "url": "https://github.com/post-quantum-reserve/core/issues/360",
-      "reward_usd": 0.0,
-      "age_hours": 1.9,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "pbogonko/skills-publish-docker-images",
-      "number": 1,
-      "title": "Exercise: Publish Docker Packages",
-      "url": "https://github.com/pbogonko/skills-publish-docker-images/issues/1",
-      "reward_usd": 0.0,
-      "age_hours": 6.7,
-      "repo_idle_days": 0,
-      "comments": 8
-    },
-    {
-      "repo": "SAKANA12138/AI-Paper-Daily-Agent",
-      "number": 160,
-      "title": "\ud83d\udc8e \u9876\u7ea7 AI \u8bba\u6587\u65e5\u62a5 (2026-12-22)",
-      "url": "https://github.com/SAKANA12138/AI-Paper-Daily-Agent/issues/160",
-      "reward_usd": 0.0,
-      "age_hours": 12.8,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "novathealien1/novathealien1.github.io",
-      "number": 1171,
-      "title": "showing you who's winning ",
-      "url": "https://github.com/novathealien1/novathealien1.github.io/issues/1171",
-      "reward_usd": 0.0,
-      "age_hours": 20.3,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "novathealien1/novathealien1.github.io",
-      "number": 1169,
-      "title": "did you know that ",
-      "url": "https://github.com/novathealien1/novathealien1.github.io/issues/1169",
-      "reward_usd": 0.0,
-      "age_hours": 20.3,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "RemoCraft/remocraft-web",
-      "number": 68,
-      "title": "\ud83c\udf84 Christmas Event 2026 \u2014 Christmas Has Arrived in RemoCraft!",
-      "url": "https://github.com/RemoCraft/remocraft-web/issues/68",
-      "reward_usd": 0.0,
-      "age_hours": 20.4,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "RemoCraft/remocraft-web",
-      "number": 67,
-      "title": "\ud83c\udf84 Evento de Navidad 2026 \u2014 \u00a1La Navidad ha llegado a RemoCraft!",
-      "url": "https://github.com/RemoCraft/remocraft-web/issues/67",
-      "reward_usd": 0.0,
-      "age_hours": 20.4,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "Bas-de-G/stock_rsi_screener",
-      "number": 1585,
-      "title": "\ud83d\udc8e WHR deep value on the 1 week chart \u2014 83% below fair value",
-      "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1585",
-      "reward_usd": 0.0,
-      "age_hours": 21.0,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "novathealien1/novathealien1.github.io",
-      "number": 1096,
-      "title": "copyright ",
-      "url": "https://github.com/novathealien1/novathealien1.github.io/issues/1096",
-      "reward_usd": 0.0,
-      "age_hours": 21.1,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "novathealien1/novathealien1.github.io",
-      "number": 1094,
-      "title": "class card",
-      "url": "https://github.com/novathealien1/novathealien1.github.io/issues/1094",
-      "reward_usd": 0.0,
-      "age_hours": 21.4,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "novathealien1/novathealien1.github.io",
-      "number": 1042,
-      "title": "go pro",
-      "url": "https://github.com/novathealien1/novathealien1.github.io/issues/1042",
-      "reward_usd": 0.0,
-      "age_hours": 22.0,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "novathealien1/novathealien1.github.io",
-      "number": 1041,
-      "title": "run button ",
-      "url": "https://github.com/novathealien1/novathealien1.github.io/issues/1041",
-      "reward_usd": 0.0,
-      "age_hours": 22.0,
-      "repo_idle_days": 0,
-      "comments": 0
     }
   ]
 }

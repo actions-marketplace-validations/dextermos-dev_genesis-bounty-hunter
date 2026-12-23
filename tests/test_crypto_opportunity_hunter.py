@@ -480,6 +480,8 @@ class TestCryptoOpportunityHunter(unittest.TestCase):
             def json(self):
                 return self._raw if self._is_json else json.loads(self._raw)
 
+        from datetime import datetime, timedelta, timezone
+        fresh_x_ts = (datetime.now(timezone.utc) - timedelta(days=1)).strftime("%a %b %d %H:%M:%S +0000 %Y")
         next_data = {
             "props": {
                 "pageProps": {
@@ -489,7 +491,7 @@ class TestCryptoOpportunityHunter(unittest.TestCase):
                                 "content": {
                                     "tweet": {
                                         "id_str": "123456",
-                                        "created_at": "Tue Dec 08 20:00:00 +0000 2026",
+                                        "created_at": fresh_x_ts,
                                         "full_text": "New Base USDC grant & bounty program live ($500 USDC)",
                                     }
                                 }
@@ -625,6 +627,9 @@ class TestCryptoOpportunityHunter(unittest.TestCase):
         self.assertEqual(len(opps), 1)
         self.assertEqual(opps[0].title, "Hackathon: Niche Agent Builder Sprint")
 
+        from datetime import datetime, timedelta, timezone
+        fresh_ts = (datetime.now(timezone.utc) - timedelta(days=1)).strftime("%a %b %d %H:%M:%S +0000 %Y")
+
         class StubTracker:
             def scan_x_accounts(self, handles=None, limit_per_handle=10):
                 return {
@@ -641,7 +646,7 @@ class TestCryptoOpportunityHunter(unittest.TestCase):
                             "author": "fresh_proj",
                             "text": "Fresh Base USDC bounty ($300 USDC)",
                             "url": "https://x.com/fresh_proj/status/2",
-                            "created_at": "Tue Dec 08 20:00:00 +0000 2026",
+                            "created_at": fresh_ts,
                         },
                     ]
                 }
