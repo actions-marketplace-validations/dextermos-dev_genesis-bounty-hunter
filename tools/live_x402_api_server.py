@@ -3455,7 +3455,9 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
       </select>
       <button class="btn btn-emerald" onclick="payWithBaseWallet()">Pay with Wallet (Base USDC)</button>
       <button class="btn btn-ghost" onclick="togglePayQr()">Mobile QR (Base / Solana)</button>
+      <a class="btn btn-ghost" href="https://jumper.exchange/?toChain=8453&amp;toToken=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener" onclick="trackFunnel('card_bridge_click')">Bridge / Swap to Base USDC &rarr;</a>
     </div>
+    <div id="active_key_banner" style="display:none;margin-top:10px;padding:8px 12px;border-radius:8px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);font-size:12px;color:#34d399"></div>
     <div id="qr_box" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:#070d19;border:1px solid rgba(148,163,184,0.2)"></div>
     <details style="margin-top:12px;padding:10px 14px;background:#070d19">
       <summary style="font-size:13px;color:var(--muted)">Or pay manually via Base / Solana / Nano address &amp; paste TX hash</summary>
@@ -3524,11 +3526,16 @@ function runCustomTarget(mode) {{
   var vis = document.getElementById('customVisual');
   if (!raw) {{ vis.innerHTML = '<div style="color:#f87171">Please enter a valid domain or https:// URL.</div>'; return; }}
   trackFunnel('hero_' + mode + '_click');
-  var ep = mode === 'aeo' ? '/api/v1/agent/aeo-audit?trial=1' : '/api/v1/agent/domain-enrich?trial=1';
+  var savedKey = '';
+  try {{ savedKey = localStorage.getItem('genesis_api_key') || ''; }} catch(_) {{}}
+  var baseEp = mode === 'aeo' ? '/api/v1/agent/aeo-audit' : '/api/v1/agent/domain-enrich';
+  var ep = savedKey ? baseEp : (baseEp + '?trial=1');
+  var hdrs = {{'Content-Type':'application/json'}};
+  if (savedKey) hdrs['X-Genesis-Key'] = savedKey;
   var payload = mode === 'aeo' ? {{url: raw}} : {{domain: raw}};
-  vis.innerHTML = '<div style="color:var(--muted)">Running live check on <code>' + raw + '</code>' + (comp && mode === 'aeo' ? ' vs <code>' + comp + '</code>' : '') + '...</div>';
-  var mainReq = fetch(ep, {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify(payload)}}).then(async r => ({{ok: r.ok, status: r.status, body: await r.json()}}));
-  var compReq = (mode === 'aeo' && comp) ? fetch(ep, {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify({{url: comp}})}}).then(async r => ({{ok: r.ok, status: r.status, body: await r.json()}})).catch(() => null) : Promise.resolve(null);
+  vis.innerHTML = '<div style="color:var(--muted)">Running live check on <code>' + raw + '</code>' + (comp && mode === 'aeo' ? ' vs <code>' + comp + '</code>' : '') + (savedKey ? ' (using active X-Genesis-Key)' : '') + '...</div>';
+  var mainReq = fetch(ep, {{method:'POST', headers:hdrs, body:JSON.stringify(payload)}}).then(async r => ({{ok: r.ok, status: r.status, body: await r.json()}}));
+  var compReq = (mode === 'aeo' && comp) ? fetch(ep, {{method:'POST', headers:hdrs, body:JSON.stringify({{url: comp}})}}).then(async r => ({{ok: r.ok, status: r.status, body: await r.json()}})).catch(() => null) : Promise.resolve(null);
   Promise.all([mainReq, compReq])
     .then(([res, compRes]) => {{
       var d = res.body || {{}};
@@ -3619,7 +3626,9 @@ function activatePack(retriesLeft) {{
         return;
       }}
       if (d.api_key) {{
-        out.innerHTML = '<div style="color:#34d399;font-weight:700;margin-bottom:6px">X-Genesis-Key Activated (' + (d.credits_remaining || '') + ' calls)</div><code>' + d.api_key + '</code> <button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(\\'' + d.api_key + '\\');this.textContent=\\'Copied!\\'">Copy Key</button><pre style="margin-top:8px">' + JSON.stringify(d, null, 2) + '</pre>';
+        try {{ localStorage.setItem('genesis_api_key', d.api_key); }} catch(_) {{}}
+        renderActiveKeyBanner();
+        out.innerHTML = '<div style="color:#34d399;font-weight:700;margin-bottom:6px">X-Genesis-Key Activated &amp; Saved (' + (d.credits_remaining || '') + ' calls)</div><code>' + d.api_key + '</code> <button class="btn btn-ghost" style="padding:3px 8px;font-size:11px" onclick="copyText(\\'' + d.api_key + '\\');this.textContent=\\'Copied!\\'">Copy Key</button> <button class="btn btn-emerald" style="padding:3px 10px;font-size:11px" onclick="window.scrollTo({{top:0,behavior:\\'smooth\\'}});runCustomTarget(\\'aeo\\');">Unlock Full Fixes Above</button><pre style="margin-top:8px">' + JSON.stringify(d, null, 2) + '</pre>';
         return;
       }}
       out.textContent = JSON.stringify(d, null, 2);
@@ -3657,10 +3666,27 @@ async function payWithBaseWallet() {{
     out.textContent = 'Wallet payment cancelled or failed: ' + (err.message || err);
   }}
 }}
+function renderActiveKeyBanner() {{
+  var b = document.getElementById('active_key_banner');
+  if (!b) return;
+  var k = '';
+  try {{ k = localStorage.getItem('genesis_api_key') || ''; }} catch(_) {{}}
+  if (k) {{
+    b.style.display = 'block';
+    b.innerHTML = 'Active session key loaded: <code>' + k.slice(0, 14) + '...</code> (audits above unlock full Fix Packs automatically) <button class="btn btn-ghost" style="padding:2px 8px;font-size:11px;margin-left:8px" onclick="localStorage.removeItem(\\'genesis_api_key\\');renderActiveKeyBanner();">Clear</button>';
+  }} else {{
+    b.style.display = 'none';
+  }}
+}}
 window.addEventListener('DOMContentLoaded', function() {{
+  renderActiveKeyBanner();
   var qs = new URLSearchParams(window.location.search);
   var u = qs.get('url');
   var d = qs.get('domain');
+  var c = qs.get('comp');
+  var p = qs.get('plan');
+  if (p && document.getElementById('plan_sel')) document.getElementById('plan_sel').value = p;
+  if (c && document.getElementById('competitorUrlInput')) document.getElementById('competitorUrlInput').value = c;
   if (u) {{ document.getElementById('targetUrlInput').value = u; runCustomTarget('aeo'); }}
   else if (d) {{ document.getElementById('targetUrlInput').value = d; runCustomTarget('enrich'); }}
 }});
@@ -3680,6 +3706,14 @@ window.addEventListener('DOMContentLoaded', function() {{
                 for k, v in server_instance.ENDPOINT_PRICING.items()
             ],
         }
+
+    @app.get("/checkout/starter", include_in_schema=False)
+    def checkout_starter_redirect():
+        return Response(status_code=302, headers={"Location": "/?plan=team_5k#activateBox"})
+
+    @app.get("/checkout/pro", include_in_schema=False)
+    def checkout_pro_redirect():
+        return Response(status_code=302, headers={"Location": "/?plan=pro_25k#activateBox"})
 
     @app.get("/report/{domain}", include_in_schema=False)
     def programmatic_seo_report(domain: str, download: int = 0):
