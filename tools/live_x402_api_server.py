@@ -1042,14 +1042,18 @@ class LiveX402MicroServiceServer:
             has_article = bool(re.search(r"<article[\s>]", html_head, re.I))
             h1_count = len(re.findall(r"<h1[\s>]", html_head, re.I))
             semantic_ok = (has_main or has_article) and h1_count >= 1
-            has_date_mod = bool(re.search(r'"dateModified"|article:modified_time', html_head, re.I))
-            has_date_pub = bool(re.search(r'"datePublished"|article:published_time', html_head, re.I))
-            has_time_tag = bool(re.search(r"<time[^>]+datetime=", html_head, re.I))
+            m_mod = re.search(r'"dateModified"\s*:\s*"([^"]+)"|<meta[^>]+property=["\']article:modified_time["\'][^>]+content=["\']([^"\']+)["\']', html_head, re.I)
+            m_pub = re.search(r'"datePublished"\s*:\s*"([^"]+)"|<meta[^>]+property=["\']article:published_time["\'][^>]+content=["\']([^"\']+)["\']', html_head, re.I)
+            m_time = re.search(r'<time[^>]+datetime=["\']([^"\']+)["\']', html_head, re.I)
+            has_date_mod = bool(m_mod)
+            has_date_pub = bool(m_pub)
+            has_time_tag = bool(m_time)
+            freshness_sample = (m_mod.group(1) or m_mod.group(2)) if m_mod else ((m_pub.group(1) or m_pub.group(2)) if m_pub else (m_time.group(1) if m_time else ""))
             freshness_ok = has_date_mod or has_date_pub or has_time_tag
             if not semantic_ok:
                 recommendations.append("Use semantic HTML (<main>, <article>, and an <h1>) so AI crawlers separate core content from boilerplate.")
             if not freshness_ok:
-                recommendations.append("Expose freshness timestamps (JSON-LD dateModified / <time datetime>) so AI engines know content is current.")
+                recommendations.append("Expose freshness timestamps (JSON-LD dateModified / <time datetime>) on docs or pricing pages so AI engines know content is current.")
             checks["homepage"] = {
                 "status_code": home.status_code,
                 "has_title": has_title,
@@ -1069,6 +1073,7 @@ class LiveX402MicroServiceServer:
                     "has_date_modified": has_date_mod,
                     "has_date_published": has_date_pub,
                     "has_time_tag": has_time_tag,
+                    "freshness_sample": freshness_sample[:64],
                     "freshness_ok": freshness_ok,
                 },
                 "detected_stack": detected_stack,
@@ -3845,6 +3850,7 @@ window.addEventListener('DOMContentLoaded', function() {{
 
     @app.get("/.well-known/x402")
     @app.get("/.well-known/x402.json")
+    @app.get("/.well-known/402.json", include_in_schema=False)
     @app.get("/.well-known/x402-payment.json")
     def well_known_x402():
         resources = []
