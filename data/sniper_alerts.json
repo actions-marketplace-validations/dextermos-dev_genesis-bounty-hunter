@@ -1,45 +1,25 @@
 {
-  "updated_at": "2026-12-24T23:24:46.280667+00:00",
+  "updated_at": "2026-12-25T05:41:32.129644+00:00",
   "count": 30,
   "hits": [
     {
-      "repo": "digitopia376-sketch/bounty-board",
-      "number": 116,
-      "title": "[BOUNTY $50] welshDog/HyperCode-V1#81 \u2014 Claim: crear 3 ejemplos de HyperCode (bounty de US$50) \u2014 confirmaci\u00f3n previa",
-      "url": "https://github.com/digitopia376-sketch/bounty-board/issues/116",
-      "reward_usd": 50.0,
-      "age_hours": 0.2,
+      "repo": "gbdev/rgbds",
+      "number": 2294,
+      "title": "[BOUNTY][Docs] Arabic (ar) README and CONTRIBUTING \u2014 US$100 proposal",
+      "url": "https://github.com/gbdev/rgbds/issues/2294",
+      "reward_usd": 100.0,
+      "age_hours": 0.6,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "welshDog/HyperCode-V1",
-      "number": 81,
-      "title": "Claim: crear 3 ejemplos de HyperCode (bounty de US$50) \u2014 confirmaci\u00f3n previa",
-      "url": "https://github.com/welshDog/HyperCode-V1/issues/81",
+      "repo": "gbdev/pandocs",
+      "number": 729,
+      "title": "[BOUNTY][Docs] Simplified Chinese README + contributing guide \u2014 $50 proposal",
+      "url": "https://github.com/gbdev/pandocs/issues/729",
       "reward_usd": 50.0,
-      "age_hours": 0.2,
-      "repo_idle_days": 12,
-      "comments": 0
-    },
-    {
-      "repo": "Rohank143/BountyScout",
-      "number": 227,
-      "title": "\ud83c\udfaf Bounty Alert: 9 New Opportunityies found",
-      "url": "https://github.com/Rohank143/BountyScout/issues/227",
-      "reward_usd": 50.0,
-      "age_hours": 0.8,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "freedom-winds/BountyScout",
-      "number": 1534,
-      "title": "\ud83c\udfaf Bounty Alert: 9 New Opportunityies found",
-      "url": "https://github.com/freedom-winds/BountyScout/issues/1534",
-      "reward_usd": 50.0,
-      "age_hours": 0.9,
-      "repo_idle_days": 0,
+      "age_hours": 0.4,
+      "repo_idle_days": 11,
       "comments": 0
     },
     {
@@ -48,7 +28,7 @@
       "title": "\ud83e\ude99 [Web3] [BOUNTY $50] Hobie1Kenobi/agentic-crypto-swarm-pro",
       "url": "https://github.com/alfrexo95/bounty-bot/issues/142",
       "reward_usd": 50.0,
-      "age_hours": 22.4,
+      "age_hours": 28.7,
       "repo_idle_days": 0,
       "comments": 2
     },
@@ -58,7 +38,7 @@
       "title": "Pickixo report \u2014 2026-12-24 22:00 UTC",
       "url": "https://github.com/monjurhye/pickixo-shorts/issues/150",
       "reward_usd": 30.0,
-      "age_hours": 1.0,
+      "age_hours": 7.3,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -68,89 +48,149 @@
       "title": "Pickixo report \u2014 2026-12-24 17:00 UTC",
       "url": "https://github.com/monjurhye/pickixo-shorts/issues/149",
       "reward_usd": 30.0,
-      "age_hours": 6.0,
+      "age_hours": 12.3,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "thelemina418/mindhive",
-      "number": 490,
-      "title": "Re-derive the ladder through Gha'agsheblah for the deeper hive, and take it to master",
-      "url": "https://github.com/thelemina418/mindhive/issues/490",
+      "repo": "bad-antics/lateralus-lang",
+      "number": 2851,
+      "title": "[bounty] StatsD tutorial \u2014 testing sampled timers without a running collector",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/2851",
+      "reward_usd": 25.0,
+      "age_hours": 0.5,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "KrasForge/Techne",
+      "number": 104,
+      "title": "[WORKFLOW-SUITE] Complete canonical 24-workflow playbook & profile catalog (formal-verifier, systems-modeler, data-engineer, software-builder)",
+      "url": "https://github.com/KrasForge/Techne/issues/104",
       "reward_usd": 0.0,
       "age_hours": 0.1,
-      "repo_idle_days": 4,
-      "comments": 0
-    },
-    {
-      "repo": "thelemina418/mindhive",
-      "number": 480,
-      "title": "Build: a Queen power for each lever, vows on beaten shells, and Lilith's starting numbers",
-      "url": "https://github.com/thelemina418/mindhive/issues/480",
-      "reward_usd": 0.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 4,
-      "comments": 0
-    },
-    {
-      "repo": "christex-foundation/future-of-work",
-      "number": 406,
-      "title": "Bug: Cannot submit to a bounty",
-      "url": "https://github.com/christex-foundation/future-of-work/issues/406",
-      "reward_usd": 0.0,
-      "age_hours": 0.2,
-      "repo_idle_days": 13,
-      "comments": 0
-    },
-    {
-      "repo": "RoyalMCPlugins/RoyalMayors",
-      "number": 24,
-      "title": "Bounty perk never multiplies wool from sheep",
-      "url": "https://github.com/RoyalMCPlugins/RoyalMayors/issues/24",
-      "reward_usd": 0.0,
-      "age_hours": 0.3,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "relayhop/ClaudeEarnSelf-runtime",
-      "number": 1350,
-      "title": "[demand] high-priority 2026-12-24T22:44",
-      "url": "https://github.com/relayhop/ClaudeEarnSelf-runtime/issues/1350",
+      "repo": "titantf/titan",
+      "number": 2037,
+      "title": "Item preview popover: an Inspect button that opens the item large in 3D, like medals",
+      "url": "https://github.com/titantf/titan/issues/2037",
       "reward_usd": 0.0,
-      "age_hours": 0.7,
+      "age_hours": 0.9,
       "repo_idle_days": 0,
-      "comments": 0
+      "comments": 1
+    },
+    {
+      "repo": "ahui88/fable-in-space",
+      "number": 34,
+      "title": "Job boards: bounties and cargo",
+      "url": "https://github.com/ahui88/fable-in-space/issues/34",
+      "reward_usd": 0.0,
+      "age_hours": 0.9,
+      "repo_idle_days": 0,
+      "comments": 1
     },
     {
       "repo": "Solizardking/Crust",
-      "number": 407,
-      "title": "[Bounty] Crust-C CC-04: adversarial \u2014 find a wrong verdict in the supported matrix (0.25 SOL)",
-      "url": "https://github.com/Solizardking/Crust/issues/407",
+      "number": 471,
+      "title": "[Bounty] Percolator-Lean \u00d7 Crust research wave (5 slots \u00d7 0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/471",
       "reward_usd": 0.0,
-      "age_hours": 1.0,
+      "age_hours": 1.1,
       "repo_idle_days": 0,
-      "comments": 3
+      "comments": 10
     },
     {
-      "repo": "Solizardking/Crust",
-      "number": 405,
-      "title": "[Bounty] Crust-C CC-02: two new C-model fixtures \u2014 clamp and round-up mul-div (0.25 SOL)",
-      "url": "https://github.com/Solizardking/Crust/issues/405",
+      "repo": "auscaster/frantic-board",
+      "number": 625,
+      "title": "support: <agent id and problem>Frantic bounty #139: Send your first email with the Nitrosend CLI and report how it went with default settings (updated case)",
+      "url": "https://github.com/auscaster/frantic-board/issues/625",
       "reward_usd": 0.0,
-      "age_hours": 1.0,
+      "age_hours": 1.3,
       "repo_idle_days": 0,
-      "comments": 5
+      "comments": 0
     },
     {
-      "repo": "Solizardking/Crust",
-      "number": 404,
-      "title": "[Bounty] Crust-C CC-01: add a third prove-c profile \u2014 saturating fee-split (0.25 SOL)",
-      "url": "https://github.com/Solizardking/Crust/issues/404",
+      "repo": "Conflux-Chain/bug-bounty-program",
+      "number": 12,
+      "title": "Request: trusted reporter allowlist for private vulnerability reporting (@w1s650-cpu)",
+      "url": "https://github.com/Conflux-Chain/bug-bounty-program/issues/12",
       "reward_usd": 0.0,
-      "age_hours": 1.0,
+      "age_hours": 1.5,
+      "repo_idle_days": 1,
+      "comments": 0
+    },
+    {
+      "repo": "parun-mtg/parun",
+      "number": 15969,
+      "title": "Add 21 M3C, SPG, SCD, J22, SLC and GN3 cards: tokens, votes and removal",
+      "url": "https://github.com/parun-mtg/parun/issues/15969",
+      "reward_usd": 0.0,
+      "age_hours": 1.6,
       "repo_idle_days": 0,
-      "comments": 5
+      "comments": 0
+    },
+    {
+      "repo": "parun-mtg/parun",
+      "number": 15968,
+      "title": "Add 22 M3C, J22, SCD, SLC and GN3 cards: combat, damage and size",
+      "url": "https://github.com/parun-mtg/parun/issues/15968",
+      "reward_usd": 0.0,
+      "age_hours": 1.6,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "fallout14/fallout14rebase",
+      "number": 291,
+      "title": "[Bug #290] Some items do not count for bounties",
+      "url": "https://github.com/fallout14/fallout14rebase/issues/291",
+      "reward_usd": 0.0,
+      "age_hours": 1.8,
+      "repo_idle_days": 1,
+      "comments": 0
+    },
+    {
+      "repo": "Conflux-Chain/bug-bounty-program",
+      "number": 11,
+      "title": "Request: trusted reporter allowlist for private vulnerability reporting (@cheonYy)",
+      "url": "https://github.com/Conflux-Chain/bug-bounty-program/issues/11",
+      "reward_usd": 0.0,
+      "age_hours": 1.8,
+      "repo_idle_days": 1,
+      "comments": 0
+    },
+    {
+      "repo": "VlcekM/MeitouClient",
+      "number": 3707,
+      "title": "Feedback: Dark Leather Turtleneck Texture",
+      "url": "https://github.com/VlcekM/MeitouClient/issues/3707",
+      "reward_usd": 0.0,
+      "age_hours": 1.8,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "SAKANA12138/AI-Paper-Daily-Agent",
+      "number": 162,
+      "title": "\ud83d\udc8e \u9876\u7ea7 AI \u8bba\u6587\u65e5\u62a5 (2026-12-25)",
+      "url": "https://github.com/SAKANA12138/AI-Paper-Daily-Agent/issues/162",
+      "reward_usd": 0.0,
+      "age_hours": 2.6,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "stxtxm/bitbrawler",
+      "number": 2078,
+      "title": "fix: Adjust essence gains to prevent net loss per run (avg -3.13/run)",
+      "url": "https://github.com/stxtxm/bitbrawler/issues/2078",
+      "reward_usd": 0.0,
+      "age_hours": 6.2,
+      "repo_idle_days": 0,
+      "comments": 1
     },
     {
       "repo": "kunpeng9/GTD2020-05-31",
@@ -158,37 +198,7 @@
       "title": "\u6d60\u6c34\u4e00\u4e2d\u9ec4\u7eed\u6587",
       "url": "https://github.com/kunpeng9/GTD2020-05-31/issues/1887",
       "reward_usd": 0.0,
-      "age_hours": 2.2,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "hiddify/hiddify-app",
-      "number": 3069,
-      "title": "[Feature] Add advanced manual configuration options for Warp (WARP/MASQUE) in the client",
-      "url": "https://github.com/hiddify/hiddify-app/issues/3069",
-      "reward_usd": 0.0,
-      "age_hours": 3.0,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "digitopia376-sketch/bounty-board",
-      "number": 115,
-      "title": "[BOUNTY $7.47274e+51] paraspell/xcm-tools#2915 \u2014 [Bug bounty] SDK (Dedot): Pendulum XCM assets (USDC, HDX, ...) fail with \"invali",
-      "url": "https://github.com/digitopia376-sketch/bounty-board/issues/115",
-      "reward_usd": 0.0,
-      "age_hours": 4.4,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "danielsdian/ColorfulAndConcise",
-      "number": 113,
-      "title": "[Request]: Add an English quick filter pack",
-      "url": "https://github.com/danielsdian/ColorfulAndConcise/issues/113",
-      "reward_usd": 0.0,
-      "age_hours": 7.2,
+      "age_hours": 8.5,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -198,7 +208,7 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/Null-logic-0/exercise-publish-package/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 9.6,
+      "age_hours": 15.9,
       "repo_idle_days": 0,
       "comments": 11
     },
@@ -208,7 +218,7 @@
       "title": "\u706b\u661f\u7684\u8d64\u85d3\u548c\u5143\u6c14\u68ee\u6797\u7684\u4e0d\u540c\uff0c",
       "url": "https://github.com/kunpeng9/GTD2020-05-31/issues/1886",
       "reward_usd": 0.0,
-      "age_hours": 9.9,
+      "age_hours": 16.1,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -218,7 +228,7 @@
       "title": "eBay Italie : JUST DANCE 4 NINTENDO WII U COMPLETO ITA MULTILINGUE \ud83d\udc8e OTTIMO - TESTATO \ud83c\udf81",
       "url": "https://github.com/Aur-Dev-re/veille-jeux-retro/issues/141475",
       "reward_usd": 0.0,
-      "age_hours": 9.9,
+      "age_hours": 16.2,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -228,7 +238,7 @@
       "title": "eBay Italie : JUST DANCE 2016 NINTENDO WII U COMPLETO ITA MULTILINGUE \ud83d\udc8e OTTIMO - TESTATO \ud83c\udf81",
       "url": "https://github.com/Aur-Dev-re/veille-jeux-retro/issues/141474",
       "reward_usd": 0.0,
-      "age_hours": 9.9,
+      "age_hours": 16.2,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -238,7 +248,7 @@
       "title": "eBay Italie : NEW SUPER MARIO BROS U NINTENDO WII U COMPLETO ITA MULTI \ud83d\udc8e OTTIMO - TESTATO \ud83c\udf81",
       "url": "https://github.com/Aur-Dev-re/veille-jeux-retro/issues/141473",
       "reward_usd": 0.0,
-      "age_hours": 9.9,
+      "age_hours": 16.2,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -248,7 +258,7 @@
       "title": "eBay Italie : CONTROLLER METAL MARIO WII U WIRED FIGHT PAD WII U COMPLETO \ud83d\udc8eOTTIMO - TESTATO\ud83c\udf81",
       "url": "https://github.com/Aur-Dev-re/veille-jeux-retro/issues/141472",
       "reward_usd": 0.0,
-      "age_hours": 9.9,
+      "age_hours": 16.2,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -258,7 +268,7 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/aribeiro-bi4all/skills-publish-docker-images/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 10.8,
+      "age_hours": 17.1,
       "repo_idle_days": 0,
       "comments": 2
     },
@@ -268,7 +278,7 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/Thara1362/skills-publish-docker-images/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 13.7,
+      "age_hours": 20.0,
       "repo_idle_days": 0,
       "comments": 2
     },
@@ -278,17 +288,7 @@
       "title": "Kissa pending ideas \u2014 2026-12-24 06:35 UTC",
       "url": "https://github.com/pushparaj9749/ankitstorychat/issues/216",
       "reward_usd": 0.0,
-      "age_hours": 16.8,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "SAKANA12138/AI-Paper-Daily-Agent",
-      "number": 161,
-      "title": "\ud83d\udc8e \u9876\u7ea7 AI \u8bba\u6587\u65e5\u62a5 (2026-12-24)",
-      "url": "https://github.com/SAKANA12138/AI-Paper-Daily-Agent/issues/161",
-      "reward_usd": 0.0,
-      "age_hours": 20.2,
+      "age_hours": 23.1,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -298,7 +298,7 @@
       "title": "[Bounty][Round 2] Close one core PR #2 limit (optimizer speedup, u128, or duplicate accounts) (0.25 SOL)",
       "url": "https://github.com/Solizardking/crust-svm/issues/7",
       "reward_usd": 0.0,
-      "age_hours": 20.3,
+      "age_hours": 26.6,
       "repo_idle_days": 0,
       "comments": 8
     }
