@@ -1,114 +1,10 @@
 {
-  "updated_at": "2026-12-22T05:36:43Z",
+  "updated_at": "2026-12-25T20:56:38Z",
   "mission": "Crecimiento autónomo continuo (Base USDC + Solana USDC) via x402 Gateway y Bounties Zero-KYC",
   "provider": "Python Autónomo (--no-agent · 0 tokens · 0% GPU)",
   "entries": [
     {
-      "timestamp": "2026-12-22T05:36:43Z",
-      "job": "x402-optimizer",
-      "analyzed": "x402: 3956 peticiones sesión (0 compras reales no-ping, 40.0% bots). Competencia x402dash líder: 112.62 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 7 paths | Cache HITs on pass 2: 6/7 | Avg Edge latency: 74.8 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-      "created_artifacts": [
-        "tools/hermes_continuous_engine.py",
-        "data/hermes_kpi_state.json",
-        "dashboard/data.json"
-      ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $48.66 | Pagos x402: 6 | Warmed 7 paths | Cache HITs on pass 2: 6/7 | Avg Edge latency: 74.8 ms",
-      "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-    },
-    {
-      "timestamp": "2026-12-22T05:05:05Z",
-      "job": "x402-optimizer",
-      "analyzed": "x402: 3698 peticiones sesión (0 compras reales no-ping, 40.0% bots). Competencia x402dash líder: 110.05 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex 21 envíos sin cambios",
-      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-      "created_artifacts": [
-        "tools/hermes_continuous_engine.py",
-        "data/hermes_kpi_state.json",
-        "dashboard/data.json"
-      ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.89 | Pagos x402: 6 | Edge precalentado",
-      "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-    },
-    {
-      "timestamp": "2026-12-22T04:00:45Z",
-      "job": "x402-optimizer",
-      "analyzed": "x402: 3226 peticiones sesión (0 compras reales no-ping, 66.7% bots). Competencia x402dash líder: 110.15 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex 21 envíos sin cambios",
-      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-      "created_artifacts": [
-        "tools/hermes_continuous_engine.py",
-        "data/hermes_kpi_state.json",
-        "dashboard/data.json"
-      ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.67 | Pagos x402: 6 | Edge precalentado",
-      "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-    },
-    {
-      "timestamp": "2026-12-22T01:59:20Z",
-      "job": "x402-optimizer",
-      "analyzed": "x402: 2709 peticiones sesión (0 compras reales no-ping, 66.7% bots). Competencia x402dash líder: 110.33 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-      "created_artifacts": [
-        "tools/hermes_continuous_engine.py",
-        "data/hermes_kpi_state.json",
-        "dashboard/data.json"
-      ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.69 | Pagos x402: 6 | Edge precalentado",
-      "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-    },
-    {
-      "timestamp": "2026-12-21T23:57:16Z",
-      "job": "x402-optimizer",
-      "analyzed": "x402: 2351 peticiones sesión (0 compras reales no-ping, 53.3% bots). Competencia x402dash líder: 110.28 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-      "created_artifacts": [
-        "tools/hermes_continuous_engine.py",
-        "data/hermes_kpi_state.json",
-        "dashboard/data.json"
-      ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.69 | Pagos x402: 6 | Edge precalentado",
-      "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-    },
-    {
-      "timestamp": "2026-12-21T22:56:11Z",
-      "job": "x402-optimizer",
-      "analyzed": "x402: 2085 peticiones sesión (0 compras reales no-ping, 60.0% bots). Competencia x402dash líder: 110.31 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-      "created_artifacts": [
-        "tools/hermes_continuous_engine.py",
-        "data/hermes_kpi_state.json",
-        "dashboard/data.json"
-      ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.54 | Pagos x402: 6 | Edge precalentado",
-      "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-    },
-    {
-      "timestamp": "2026-12-21T21:31:14Z",
-      "job": "x402-optimizer",
-      "analyzed": "x402: 1884 peticiones sesión (0 compras reales no-ping, 80.0% bots). Competencia x402dash líder: 110.37 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 197.1 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-      "created_artifacts": [
-        "tools/hermes_continuous_engine.py",
-        "data/hermes_kpi_state.json",
-        "dashboard/data.json"
-      ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.49 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 197.1 ms",
-      "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-    },
-    {
-      "timestamp": "2026-12-21T20:59:41Z",
-      "job": "x402-optimizer",
-      "analyzed": "x402: 1740 peticiones sesión (0 compras reales no-ping, 53.3% bots). Competencia x402dash líder: 110.32 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 7 paths | Cache HITs on pass 2: 6/7 | Avg Edge latency: 163.6 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-      "created_artifacts": [
-        "tools/hermes_continuous_engine.py",
-        "data/hermes_kpi_state.json",
-        "dashboard/data.json"
-      ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $48.66 | Pagos x402: 6 | Warmed 7 paths | Cache HITs on pass 2: 6/7 | Avg Edge latency: 163.6 ms",
-      "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-    },
-    {
-      "timestamp": "2026-12-21T19:49:57Z",
+      "timestamp": "2026-12-25T20:56:38Z",
       "job": "x402-optimizer",
       "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
       "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
@@ -117,11 +13,11 @@
         "data/hermes_kpi_state.json",
         "dashboard/data.json"
       ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $48.66 | Pagos x402: 6 | Edge precalentado",
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
       "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
     },
     {
-      "timestamp": "2026-12-21T18:59:57Z",
+      "timestamp": "2026-12-25T19:46:37Z",
       "job": "x402-optimizer",
       "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
       "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
@@ -130,11 +26,11 @@
         "data/hermes_kpi_state.json",
         "dashboard/data.json"
       ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $48.66 | Pagos x402: 6 | Edge precalentado",
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
       "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
     },
     {
-      "timestamp": "2026-12-21T17:49:07Z",
+      "timestamp": "2026-12-25T18:45:18Z",
       "job": "x402-optimizer",
       "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
       "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
@@ -143,11 +39,11 @@
         "data/hermes_kpi_state.json",
         "dashboard/data.json"
       ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $48.66 | Pagos x402: 6 | Edge precalentado",
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
       "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
     },
     {
-      "timestamp": "2026-12-21T16:56:52Z",
+      "timestamp": "2026-12-25T17:44:36Z",
       "job": "x402-optimizer",
       "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
       "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
@@ -156,11 +52,11 @@
         "data/hermes_kpi_state.json",
         "dashboard/data.json"
       ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $48.66 | Pagos x402: 6 | Edge precalentado",
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
       "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
     },
     {
-      "timestamp": "2026-12-21T16:06:25Z",
+      "timestamp": "2026-12-25T16:43:04Z",
       "job": "x402-optimizer",
       "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
       "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
@@ -169,163 +65,267 @@
         "data/hermes_kpi_state.json",
         "dashboard/data.json"
       ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.53 | Pagos x402: 6 | Edge precalentado",
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
       "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
     },
     {
-      "timestamp": "2026-12-21T15:33:32Z",
+      "timestamp": "2026-12-25T15:18:29Z",
       "job": "x402-optimizer",
-      "analyzed": "x402: 371 peticiones sesión (0 compras reales no-ping, 66.7% bots). Competencia x402dash líder: 110.36 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 61.0 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+      "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
       "created_artifacts": [
         "tools/hermes_continuous_engine.py",
         "data/hermes_kpi_state.json",
         "dashboard/data.json"
       ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.57 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 61.0 ms",
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
       "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
     },
     {
-      "timestamp": "2026-12-21T15:02:26Z",
+      "timestamp": "2026-12-25T14:41:10Z",
       "job": "x402-optimizer",
-      "analyzed": "x402: 267 peticiones sesión (0 compras reales no-ping, 60.0% bots). Competencia x402dash líder: 110.37 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 62.2 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+      "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
       "created_artifacts": [
         "tools/hermes_continuous_engine.py",
         "data/hermes_kpi_state.json",
         "dashboard/data.json"
       ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.56 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 62.2 ms",
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
       "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
     },
     {
-      "timestamp": "2026-12-21T14:31:32Z",
+      "timestamp": "2026-12-25T13:40:14Z",
       "job": "x402-optimizer",
-      "analyzed": "x402: 99 peticiones sesión (0 compras reales no-ping, 60.0% bots). Competencia x402dash líder: 110.38 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 61.7 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+      "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
       "created_artifacts": [
         "tools/hermes_continuous_engine.py",
         "data/hermes_kpi_state.json",
         "dashboard/data.json"
       ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.57 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 61.7 ms",
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
       "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
     },
     {
-      "timestamp": "2026-12-21T14:00:31Z",
+      "timestamp": "2026-12-25T12:39:15Z",
       "job": "x402-optimizer",
-      "analyzed": "x402: 1420 peticiones sesión (0 compras reales no-ping, 66.7% bots). Competencia x402dash líder: 110.43 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 61.8 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+      "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
       "created_artifacts": [
         "tools/hermes_continuous_engine.py",
         "data/hermes_kpi_state.json",
         "dashboard/data.json"
       ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.55 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 61.8 ms",
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
       "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
     },
     {
-      "timestamp": "2026-12-21T13:29:33Z",
+      "timestamp": "2026-12-25T11:08:22Z",
       "job": "x402-optimizer",
-      "analyzed": "x402: 1282 peticiones sesión (0 compras reales no-ping, 46.7% bots). Competencia x402dash líder: 112.29 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 56.7 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+      "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
       "created_artifacts": [
         "tools/hermes_continuous_engine.py",
         "data/hermes_kpi_state.json",
         "dashboard/data.json"
       ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.57 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 56.7 ms",
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
       "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
     },
     {
-      "timestamp": "2026-12-21T12:58:28Z",
+      "timestamp": "2026-12-25T09:36:17Z",
       "job": "x402-optimizer",
-      "analyzed": "x402: 1128 peticiones sesión (0 compras reales no-ping, 66.7% bots). Competencia x402dash líder: 110.24 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 65.1 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+      "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
       "created_artifacts": [
         "tools/hermes_continuous_engine.py",
         "data/hermes_kpi_state.json",
         "dashboard/data.json"
       ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.62 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 65.1 ms",
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
       "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
     },
     {
-      "timestamp": "2026-12-21T12:26:52Z",
+      "timestamp": "2026-12-25T08:25:43Z",
       "job": "x402-optimizer",
-      "analyzed": "x402: 971 peticiones sesión (0 compras reales no-ping, 73.3% bots). Competencia x402dash líder: 110.3 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 80.7 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+      "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
       "created_artifacts": [
         "tools/hermes_continuous_engine.py",
         "data/hermes_kpi_state.json",
         "dashboard/data.json"
       ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.67 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 80.7 ms",
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
       "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
     },
     {
-      "timestamp": "2026-12-21T11:54:54Z",
+      "timestamp": "2026-12-25T06:30:05Z",
       "job": "x402-optimizer",
-      "analyzed": "x402: 831 peticiones sesión (0 compras reales no-ping, 40.0% bots). Competencia x402dash líder: 110.36 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 71.0 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+      "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
       "created_artifacts": [
         "tools/hermes_continuous_engine.py",
         "data/hermes_kpi_state.json",
         "dashboard/data.json"
       ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.67 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 71.0 ms",
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
       "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
     },
     {
-      "timestamp": "2026-12-21T11:23:32Z",
+      "timestamp": "2026-12-25T05:22:00Z",
       "job": "x402-optimizer",
-      "analyzed": "x402: 662 peticiones sesión (0 compras reales no-ping, 66.7% bots). Competencia x402dash líder: 110.43 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 59.4 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+      "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
       "created_artifacts": [
         "tools/hermes_continuous_engine.py",
         "data/hermes_kpi_state.json",
         "dashboard/data.json"
       ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.69 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 59.4 ms",
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
       "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
     },
     {
-      "timestamp": "2026-12-21T10:52:30Z",
+      "timestamp": "2026-12-25T03:17:11Z",
       "job": "x402-optimizer",
-      "analyzed": "x402: 545 peticiones sesión (0 compras reales no-ping, 46.7% bots). Competencia x402dash líder: 110.44 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 57.4 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+      "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
       "created_artifacts": [
         "tools/hermes_continuous_engine.py",
         "data/hermes_kpi_state.json",
         "dashboard/data.json"
       ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.7 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 57.4 ms",
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
       "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
     },
     {
-      "timestamp": "2026-12-21T10:21:38Z",
+      "timestamp": "2026-12-25T01:28:14Z",
       "job": "x402-optimizer",
-      "analyzed": "x402: 394 peticiones sesión (0 compras reales no-ping, 40.0% bots). Competencia x402dash líder: 110.44 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 61.4 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+      "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
       "created_artifacts": [
         "tools/hermes_continuous_engine.py",
         "data/hermes_kpi_state.json",
         "dashboard/data.json"
       ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.77 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 61.4 ms",
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
       "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
     },
     {
-      "timestamp": "2026-12-21T09:50:29Z",
+      "timestamp": "2026-12-25T00:27:05Z",
       "job": "x402-optimizer",
-      "analyzed": "x402: 264 peticiones sesión (0 compras reales no-ping, 66.7% bots). Competencia x402dash líder: 110.46 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 63.8 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+      "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
       "created_artifacts": [
         "tools/hermes_continuous_engine.py",
         "data/hermes_kpi_state.json",
         "dashboard/data.json"
       ],
-      "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.78 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 63.8 ms",
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+      "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+    },
+    {
+      "timestamp": "2026-12-24T23:13:50Z",
+      "job": "x402-optimizer",
+      "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+      "created_artifacts": [
+        "tools/hermes_continuous_engine.py",
+        "data/hermes_kpi_state.json",
+        "dashboard/data.json"
+      ],
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+      "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+    },
+    {
+      "timestamp": "2026-12-24T22:16:52Z",
+      "job": "x402-optimizer",
+      "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+      "created_artifacts": [
+        "tools/hermes_continuous_engine.py",
+        "data/hermes_kpi_state.json",
+        "dashboard/data.json"
+      ],
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+      "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+    },
+    {
+      "timestamp": "2026-12-24T20:39:18Z",
+      "job": "x402-optimizer",
+      "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+      "created_artifacts": [
+        "tools/hermes_continuous_engine.py",
+        "data/hermes_kpi_state.json",
+        "dashboard/data.json"
+      ],
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+      "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+    },
+    {
+      "timestamp": "2026-12-24T19:22:02Z",
+      "job": "x402-optimizer",
+      "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+      "created_artifacts": [
+        "tools/hermes_continuous_engine.py",
+        "data/hermes_kpi_state.json",
+        "dashboard/data.json"
+      ],
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+      "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+    },
+    {
+      "timestamp": "2026-12-24T18:21:31Z",
+      "job": "x402-optimizer",
+      "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+      "created_artifacts": [
+        "tools/hermes_continuous_engine.py",
+        "data/hermes_kpi_state.json",
+        "dashboard/data.json"
+      ],
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+      "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+    },
+    {
+      "timestamp": "2026-12-24T17:28:59Z",
+      "job": "x402-optimizer",
+      "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+      "created_artifacts": [
+        "tools/hermes_continuous_engine.py",
+        "data/hermes_kpi_state.json",
+        "dashboard/data.json"
+      ],
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+      "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+    },
+    {
+      "timestamp": "2026-12-24T16:57:59Z",
+      "job": "x402-optimizer",
+      "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+      "created_artifacts": [
+        "tools/hermes_continuous_engine.py",
+        "data/hermes_kpi_state.json",
+        "dashboard/data.json"
+      ],
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+      "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+    },
+    {
+      "timestamp": "2026-12-24T16:13:14Z",
+      "job": "x402-optimizer",
+      "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+      "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+      "created_artifacts": [
+        "tools/hermes_continuous_engine.py",
+        "data/hermes_kpi_state.json",
+        "dashboard/data.json"
+      ],
+      "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $70.98 | Pagos x402: 7 | Edge precalentado",
       "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
     }
   ]

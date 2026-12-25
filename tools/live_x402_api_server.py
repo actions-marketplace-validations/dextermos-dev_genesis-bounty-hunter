@@ -221,6 +221,18 @@ class LiveX402MicroServiceServer:
                 )
                 """
             )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS aeo_alert_subscriptions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    email TEXT NOT NULL,
+                    domain TEXT NOT NULL,
+                    baseline_score INTEGER,
+                    created_at INTEGER NOT NULL,
+                    UNIQUE(email, domain)
+                )
+                """
+            )
             conn.commit()
             row = conn.execute(
                 "SELECT COUNT(*), COALESCE(SUM(amount_usdc), 0.0) FROM x402_consumed_txs"
@@ -232,6 +244,47 @@ class LiveX402MicroServiceServer:
                 "SELECT endpoint, COUNT(*) FROM x402_consumed_txs GROUP BY endpoint"
             ).fetchall()
             self.paid_endpoints = {str(r[0]): int(r[1]) for r in ep_rows if r and r[0]}
+
+    def subscribe_aeo_alert(self, email: str, domain: str, baseline_score: Optional[int] = None) -> Dict[str, Any]:
+        clean_email = str(email or "").strip().lower()
+        clean_dom = re.sub(r"^https?://", "", str(domain or "").strip().lower()).split("/")[0]
+        clean_dom = re.sub(r"[^a-z0-9.-]", "", clean_dom)[:120]
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", clean_email) or len(clean_email) > 160:
+            return {"ok": False, "error": "Please enter a valid email address."}
+        if not clean_dom or "." not in clean_dom:
+            return {"ok": False, "error": "Please enter a valid domain (e.g. stripe.com)."}
+        os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS aeo_alert_subscriptions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    email TEXT NOT NULL,
+                    domain TEXT NOT NULL,
+                    baseline_score INTEGER,
+                    created_at INTEGER NOT NULL,
+                    UNIQUE(email, domain)
+                )
+                """
+            )
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO aeo_alert_subscriptions (email, domain, baseline_score, created_at)
+                VALUES (?, ?, ?, ?)
+                """,
+                (clean_email, clean_dom, baseline_score, int(time.time())),
+            )
+            conn.commit()
+            cnt = int((conn.execute("SELECT COUNT(*) FROM aeo_alert_subscriptions").fetchone() or [0])[0])
+        return {"ok": True, "email": clean_email, "domain": clean_dom, "cadence": "monthly", "total_subscribers": cnt}
+
+    def count_aeo_alert_subscribers(self) -> int:
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                row = conn.execute("SELECT COUNT(*) FROM aeo_alert_subscriptions").fetchone()
+            return int(row[0] or 0) if row else 0
+        except Exception:
+            return 0
 
     def _is_tx_consumed(self, tx_hash: str) -> bool:
         with sqlite3.connect(self.db_path) as conn:
@@ -246,6 +299,18 @@ class LiveX402MicroServiceServer:
             conn.execute(
                 "INSERT INTO x402_consumed_txs (tx_hash, endpoint, amount_usdc, consumed_at) VALUES (?, ?, ?, ?)",
                 (tx_hash.lower(), endpoint, amount_usdc, int(time.time())),
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS aeo_alert_subscriptions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    email TEXT NOT NULL,
+                    domain TEXT NOT NULL,
+                    baseline_score INTEGER,
+                    created_at INTEGER NOT NULL,
+                    UNIQUE(email, domain)
+                )
+                """
             )
             conn.commit()
 
@@ -3375,6 +3440,12 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
         <div style="font-size:12px;color:var(--muted)">Includes: <strong>What AI Extracts About Your Brand</strong>, detected stack (Next.js / WordPress / Cloudflare), and a personalized <code>/llms.txt</code> draft preview.</div>
         <pre id="customProbe" style="display:none"></pre>
       </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.14);font-size:12px">
+        <span style="color:var(--muted)">Free monthly alert if AI bots get blocked or your score drops:</span>
+        <input id="alertEmail" type="email" placeholder="you@company.com" style="padding:7px 11px;border-radius:8px;border:1px solid rgba(148,163,184,0.25);background:#070d19;color:#fff;font-size:12.5px;min-width:190px" />
+        <button class="btn btn-ghost" style="padding:7px 12px;font-size:12px;border-color:rgba(56,189,248,0.4);color:#7dd3fc" onclick="subscribeAeoAlert()">Notify Me Monthly</button>
+        <span id="alertStatus" style="color:#34d399"></span>
+      </div>
     </div>
   </section>
 
@@ -3672,6 +3743,21 @@ async function payWithBaseWallet() {{
     out.textContent = 'Wallet payment cancelled or failed: ' + (err.message || err);
   }}
 }}
+function subscribeAeoAlert() {{
+  var em = (document.getElementById('alertEmail').value || '').trim();
+  var dom = (document.getElementById('targetUrlInput').value || 'stripe.com').trim();
+  var st = document.getElementById('alertStatus');
+  if (!em) {{ st.style.color = '#f87171'; st.textContent = 'Enter your email first.'; return; }}
+  st.style.color = 'var(--muted)';
+  st.textContent = 'Saving...';
+  fetch('/api/v1/aeo/subscribe', {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify({{email:em, domain:dom}})}})
+    .then(r => r.json())
+    .then(d => {{
+      if (d.ok) {{ st.style.color = '#34d399'; st.textContent = 'Subscribed! Monthly check enabled for ' + d.domain + '.'; }}
+      else {{ st.style.color = '#f87171'; st.textContent = d.error || 'Could not subscribe.'; }}
+    }})
+    .catch(() => {{ st.style.color = '#f87171'; st.textContent = 'Network error; please retry.'; }});
+}}
 function renderActiveKeyBanner() {{
   var b = document.getElementById('active_key_banner');
   if (!b) return;
@@ -3851,6 +3937,12 @@ window.addEventListener('DOMContentLoaded', function() {{
                 f"<form style='margin:20px 0' onsubmit=\"var d=(this.d.value||'stripe.com').replace(/^https?:\\/\\//,'').split('/')[0];window.location='/report/'+encodeURIComponent(d);return false;\">"
                 f"<input name='d' type='text' placeholder='stripe.com' value='stripe.com'/>"
                 f"<button class='btn' type='submit'>Run Free Check</button>"
+                f"</form>"
+                f"<form style='margin:14px 0;padding-top:12px;border-top:1px solid #1e293b' onsubmit=\"var f=this,em=f.em.value.trim(),dom=(document.querySelector('input[name=d]').value||'stripe.com').trim(),st=document.getElementById('t_alert_st');fetch('/api/v1/aeo/subscribe',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{email:em,domain:dom}})}}).then(r=>r.json()).then(d=>{{st.style.color=d.ok?'#34d399':'#f87171';st.textContent=d.ok?('Monthly alert saved for '+d.domain):(d.error||'Error');}});return false;\">"
+                f"<div style='font-size:12.5px;color:#94a3b8;margin-bottom:6px'>Want a free monthly alert if AI bots get blocked or your score drops?</div>"
+                f"<input name='em' type='email' placeholder='you@company.com' style='width:220px'/>"
+                f"<button class='btn' style='background:#1e293b;color:#7dd3fc' type='submit'>Notify Me Monthly</button>"
+                f"<span id='t_alert_st' style='margin-left:10px;font-size:12.5px'></span>"
                 f"</form>"
                 f"<div style='margin-top:16px;font-size:13px'><a style='color:#34d399;margin-right:14px' href='/'>Full Side-by-Side Auditor</a>"
                 f"<a style='color:#94a3b8;margin-right:14px' href='/api/v1/sample/agent/aeo-audit'>Free JSON Schema Sample ($0)</a>"
@@ -5366,6 +5458,22 @@ window.addEventListener('DOMContentLoaded', function() {{
             fe[ev] = fe.get(ev, 0) + 1
         return {"ok": True}
 
+    @app.post("/api/v1/aeo/subscribe", include_in_schema=False)
+    async def post_aeo_subscribe(request: Request):
+        try:
+            payload = await request.json()
+        except Exception:
+            payload = {}
+        email = str((payload or {}).get("email", "")).strip()
+        domain = str((payload or {}).get("domain", "")).strip()
+        baseline = (payload or {}).get("baseline_score")
+        res = server_instance.subscribe_aeo_alert(email=email, domain=domain, baseline_score=baseline if isinstance(baseline, int) else None)
+        if res.get("ok"):
+            fe = traffic_stats["funnel_events"]
+            fe["aeo_alert_subscribe"] = fe.get("aeo_alert_subscribe", 0) + 1
+            return JSONResponse(res, status_code=200)
+        return JSONResponse(res, status_code=400)
+
     @app.get("/stats", include_in_schema=False)
     def get_stats():
         top_paths = dict(sorted(traffic_stats["path_counts"].items(), key=lambda kv: kv[1], reverse=True)[:15])
@@ -5391,6 +5499,7 @@ window.addEventListener('DOMContentLoaded', function() {{
             "mcp_tool_calls": dict(sorted(traffic_stats["mcp_tool_calls"].items(), key=lambda kv: kv[1], reverse=True)[:15]),
             "mcp_errors": dict(sorted(traffic_stats["mcp_errors"].items(), key=lambda kv: kv[1], reverse=True)[:15]),
             "funnel_events": traffic_stats["funnel_events"],
+            "aeo_alert_subscribers": server_instance.count_aeo_alert_subscribers(),
             "total_paid_calls": server_instance.total_paid_calls,
             "paid_endpoints": dict(sorted(server_instance.paid_endpoints.items(), key=lambda kv: kv[1], reverse=True)[:15]),
             "revenue_collected_usd": round(server_instance.total_revenue_collected, 6),

@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-22T05:36:45.365573+00:00",
+  "updated_at": "2026-12-25T20:56:39.076641+00:00",
   "summary": {
-    "total_liquid_usd": 69.6,
-    "base_l2_usdc": 48.662359,
+    "total_liquid_usd": 48.66,
+    "base_l2_usdc": 48.663359,
     "active_eval_usd": 0,
     "cycle_pending_usd": 425.0,
     "historical_settled_usdc": 47.03,
     "zero_kyc_compliance": "100% Estricto",
-    "last_audit": "2026-12-22T05:36:45.365573+00:00",
+    "last_audit": "2026-12-25T20:56:39.076641+00:00",
     "active_pipeline_count": 10,
     "active_pipeline_usd": 425.0,
     "virtuals_acp_seller": {
@@ -17,28 +17,28 @@
     }
   },
   "wallet_audit": {
-    "total_liquid_usd": 69.6,
+    "total_liquid_usd": 48.66,
     "settlement_wallet_0x8366": {
       "address": "0x8366bCe3a2D379De7656D7A67015789FaF999f20",
       "network": "Base L2 / Ethereum",
-      "usdc_base": 48.662359,
-      "usdc_eth": 1.17,
-      "total_usd": 49.83
+      "usdc_base": 48.663359,
+      "usdc_eth": 0.0,
+      "total_usd": 48.66
     },
     "secondary_wallet_0x8e25": {
       "address": "0x8e2576c3418cEcA3970ea16F1047EfC5b881820F",
       "network": "BSC / Base",
-      "bnb_bsc": 1e-06,
-      "total_usd": 0.17,
-      "eth_base": 0.000112
+      "bnb_bsc": 0.0,
+      "total_usd": 0.0,
+      "eth_base": 0.0
     },
     "principal_wallet_0xe1A55": {
       "address": "0xe1A55a0F760D9B6188D7f31304A5F751d82dd7a1",
       "network": "BSC / Base",
-      "usdc_base": 0.049,
-      "bnb_bsc": 0.044489,
+      "usdc_base": 0.0,
+      "bnb_bsc": 0.0,
       "eth_base": 0.0,
-      "total_usd": 19.6
+      "total_usd": 0.0
     },
     "secundaria_wallet_0x5fdF8": {
       "address": "0x5fdF8ee103052648a2c654CD2ce99a1b07B1bfd6",
@@ -52,20 +52,20 @@
       {
         "name": "Bounties",
         "address": "0x8366bCe3a2D379De7656D7A67015789FaF999f20",
-        "total_usd": 49.83,
-        "detail": "Base 48.66 USDC · ETH 1.17 USDC"
+        "total_usd": 48.66,
+        "detail": "Base 48.66 USDC · ETH 0.00 USDC"
       },
       {
         "name": "A eliminar",
         "address": "0x8e2576c3418cEcA3970ea16F1047EfC5b881820F",
-        "total_usd": 0.17,
-        "detail": "Base 0.000112 ETH · BSC 0.000001 BNB"
+        "total_usd": 0.0,
+        "detail": "Base 0.000000 ETH · BSC 0.000000 BNB"
       },
       {
         "name": "Principal",
         "address": "0xe1A55a0F760D9B6188D7f31304A5F751d82dd7a1",
-        "total_usd": 19.6,
-        "detail": "BSC 0.044489 BNB · Base 0.0490 USDC"
+        "total_usd": 0.0,
+        "detail": "BSC 0.000000 BNB · Base 0.0000 USDC"
       },
       {
         "name": "Secundaria",
@@ -226,137 +226,101 @@
   "dispersion_pending_usd": 500.0,
   "last_updated": "2026-12-01 09:33:21 UTC",
   "x402_gateway": {
-    "status": "ONLINE",
+    "status": "UNKNOWN",
     "url": "https://genesis-x402-gateway.onrender.com",
     "stats_url": "https://genesis-x402-gateway.onrender.com/stats",
-    "total_paid_calls": 6,
-    "revenue_collected_usd": 0.006,
-    "total_requests": 53723,
-    "page_and_discovery_hits": 5889,
-    "mcp_hits": 16898,
-    "x402_challenges_issued": 26743,
-    "trial_calls_total": 39,
-    "trial_exhausted_402": 21,
+    "total_paid_calls": 7,
+    "revenue_collected_usd": 0.007,
+    "total_requests": 70067,
+    "page_and_discovery_hits": 7373,
+    "mcp_hits": 20151,
+    "x402_challenges_issued": 37315,
+    "trial_calls_total": 55,
+    "trial_exhausted_402": 27,
     "trial_endpoints": {
       "/api/v1/agent/safe-fetch": 13,
-      "/api/v1/x402/ping": 8,
-      "/api/v1/agent/package-trust": 4,
-      "/api/v1/agent/web-extract": 2,
-      "/api/v1/agent/domain-enrich": 2,
+      "/api/v1/x402/ping": 9,
+      "/api/v1/agent/package-trust": 5,
+      "/api/v1/agent/aeo-audit": 5,
+      "/api/v1/agent/domain-enrich": 4,
+      "/api/v1/agent/web-extract": 3,
+      "/api/v1/base/wallet-age": 3,
+      "/api/v1/agent/injection-check": 2,
+      "/api/v1/agent/web-search": 2,
+      "/api/v1/shield/url": 2,
+      "/api/v1/shield/threat": 2,
+      "/api/v1/base/wallet-intel": 2,
       "/api/v1/agent/skill-audit": 2,
-      "/api/v1/agent/aeo-audit": 2,
-      "/api/v1/agent/injection-check": 1,
-      "/api/v1/agent/web-search": 1,
-      "/api/v1/shield/url": 1,
-      "/api/v1/shield/threat": 1,
-      "/api/v1/base/wallet-intel": 1,
       "/api/v1/market/early-protocols": 1
     },
     "mcp_methods": {
-      "initialize": 5326,
-      "notifications/initialized": 4269,
-      "tools/list": 3684,
-      "server/discover": 1047,
-      "prompts/list": 423,
-      "resources/list": 411,
-      "tools/call": 389,
-      "resources/templates/list": 61,
-      "notification": 28,
-      "bursia/no_existe": 24,
-      "ping": 20,
-      "mcp-index/does-not-exist": 11,
-      "signal_lab/audit_probe_unknown_method": 7,
-      "eth_chainId": 3,
-      "resources/read": 2
+      "initialize": 6341,
+      "notifications/initialized": 5076,
+      "tools/list": 4353,
+      "server/discover": 1194,
+      "prompts/list": 591,
+      "resources/list": 574,
+      "tools/call": 462,
+      "resources/templates/list": 90,
+      "notification": 34,
+      "bursia/no_existe": 27,
+      "ping": 21,
+      "mcp-index/does-not-exist": 13,
+      "signal_lab/audit_probe_unknown_method": 9,
+      "eth_chainId": 4,
+      "boternity/index-unknown-method": 3
     },
     "mcp_tool_calls": {
-      "api_v1_x402_ping": 112,
+      "api_v1_x402_ping": 138,
       "free_gateway_catalog": 44,
-      "free_base_gas_pulse": 29,
-      "free_try_endpoint": 23,
-      "api_v1_shield_threat": 13,
-      "get_gateway_catalog": 12,
-      "api_v1_market_polymarket_edge": 11,
-      "api_v1_harness_audit_pr": 11,
-      "__mcp_index_nonexistent__": 10,
-      "api_v1_agent_safe_fetch": 10,
-      "api_v1_agent_domain_enrich": 8,
-      "api_v1_market_early_protocols": 7,
-      "api_v1_agent_skill_audit": 7,
-      "api_v1_agent_package_trust": 7,
-      "api_v1_market_dex_quote": 7
+      "free_base_gas_pulse": 36,
+      "get_gateway_catalog": 26,
+      "free_try_endpoint": 24,
+      "api_v1_shield_threat": 18,
+      "api_v1_market_polymarket_edge": 13,
+      "__mcp_index_nonexistent__": 12,
+      "api_v1_harness_audit_pr": 12,
+      "api_v1_agent_safe_fetch": 11,
+      "api_v1_agent_domain_enrich": 10,
+      "api_v1_agent_skill_audit": 8,
+      "api_v1_agent_deep_research": 8,
+      "api_v1_agent_package_trust": 8,
+      "api_v1_market_dex_quote": 8
     },
     "mcp_errors": {
-      "method_not_found:bursia/no_existe": 24,
-      "method_not_found:mcp-index/does-not-exist": 11,
-      "method_not_found:signal_lab/audit_probe_unknown_method": 7,
-      "method_not_found:eth_chainId": 3,
+      "method_not_found:bursia/no_existe": 27,
+      "method_not_found:mcp-index/does-not-exist": 13,
+      "method_not_found:signal_lab/audit_probe_unknown_method": 9,
+      "method_not_found:eth_chainId": 4,
+      "invalid_json": 3,
+      "method_not_found:boternity/index-unknown-method": 3,
+      "method_not_found:message/send": 2,
+      "method_not_found:SendMessage": 2,
       "method_not_found:toolhand/no-such-method": 2,
       "method_not_found:resources/read": 2,
-      "method_not_found:boternity/index-unknown-method": 2,
       "method_not_found:tasks/get": 1,
       "method_not_found:GetTask": 1,
-      "method_not_found:message/send": 1,
-      "method_not_found:SendMessage": 1,
       "method_not_found:mcpscore/unknown-method-c7a7bf26f94c": 1,
       "method_not_found:prompts/get": 1,
-      "invalid_json": 1,
       "method_not_found:24": 1
     },
-    "endpoints_count": 36,
-    "pricing": {
-      "/api/v1/x402/ping": 0.001,
-      "/api/v1/agent/injection-check": 0.002,
-      "/api/v1/agent/web-search": 0.002,
-      "/api/v1/agent/web-extract": 0.003,
-      "/api/v1/shield/url": 0.002,
-      "/api/v1/shield/threat": 0.003,
-      "/api/v1/shield/batch-threat": 0.01,
-      "/api/v1/market/dex-quote": 0.005,
-      "/api/v1/base/wallet-age": 0.003,
-      "/api/v1/market/defi-yield": 0.004,
-      "/api/v1/market/llm-compute-index": 0.005,
-      "/api/v1/market/early-protocols": 0.005,
-      "/api/v1/market/funding-board": 0.008,
-      "/api/v1/market/signals-15m": 0.01,
-      "/api/v1/market/token-verdict": 0.015,
-      "/api/v1/audit/anchor": 0.02,
-      "/api/v1/base/wallet-intel": 0.004,
-      "/api/v1/github/repo-audit": 0.005,
-      "/api/v1/agent/domain-enrich": 0.004,
-      "/api/v1/agent/aeo-audit": 0.015,
-      "/api/v1/agent/aeo-pack": 0.1,
-      "/api/v1/base/tx-preflight": 0.005,
-      "/api/v1/agent/package-trust": 0.004,
-      "/api/v1/mcp/audit-server": 0.005,
-      "/api/v1/agent/openapi-to-mcp": 0.005,
-      "/api/v1/agent/safe-fetch": 0.005,
-      "/api/v1/agent/skill-audit": 0.02,
-      "/api/v1/market/polymarket-edge": 0.015,
-      "/api/v1/agent/extract-structured": 0.015,
-      "/api/v1/agent/deep-research": 0.015,
-      "/api/v1/intel/threat-feed": 0.015,
-      "/api/v1/intel/arb-history": 0.015,
-      "/api/v1/guard/compress-and-protect": 0.005,
-      "/api/v1/webhooks/register": 0.005,
-      "/api/v1/harness/audit-pr": 0.015,
-      "/api/v1/credits/purchase": 0.25
-    },
+    "endpoints_count": 14,
+    "pricing": {},
     "top_paths": {
-      "/mcp": 16898,
-      "/api/v1/x402/ping": 2550,
-      "/": 1606,
+      "/mcp": 20151,
+      "/api/v1/x402/ping": 3278,
+      "/": 2101,
+      "/api/v1/agent/injection-check": 1581,
+      "/api/v1/agent/web-extract": 1572,
+      "/api/v1/agent/web-search": 1561,
+      "/api/v1/shield/threat": 1554,
+      "/api/v1/market/token-verdict": 1548,
+      "/api/v1/market/funding-board": 1504,
+      "/api/v1/market/early-protocols": 1495,
+      "/api/v1/shield/url": 1486,
+      "/api/v1/market/signals-15m": 1482,
+      "/api/v1/audit/anchor": 1444,
       "/health": 1255,
-      "/api/v1/agent/injection-check": 1173,
-      "/api/v1/agent/web-extract": 1169,
-      "/api/v1/agent/web-search": 1163,
-      "/api/v1/shield/threat": 1162,
-      "/api/v1/market/token-verdict": 1151,
-      "/api/v1/market/funding-board": 1117,
-      "/api/v1/market/early-protocols": 1103,
-      "/api/v1/market/signals-15m": 1090,
-      "/api/v1/shield/url": 1088,
-      "/api/v1/audit/anchor": 1058,
       "/openapi.json": 831
     },
     "recent_user_agents": [
@@ -389,8 +353,6 @@
     "tensorblock_url": "https://tensorblock.co/mcp/servers/github-dextermos-dev-genesis-bounty-hunter-19e5ddb1",
     "awesome_remote_mcp_pr": "https://github.com/punkpeye/awesome-remote-mcp-servers/pull/7837",
     "awesome_x402_pr": "https://github.com/xpaysh/awesome-x402/pull/2578",
-    "verify_onchain": true,
-    "current_started_at": "1797861970",
     "sessions": {
       "1796894326": {
         "total_requests": 69,
@@ -3742,10 +3704,682 @@
           "mcpwatch-index/0.2 (+https://www.mcpwatch.io/probe)",
           "python-httpx/0.28.1"
         ]
+      },
+      "1797918022": {
+        "total_requests": 166,
+        "page_and_discovery_hits": 19,
+        "mcp_hits": 20,
+        "x402_challenges_issued": 117,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 7,
+          "notifications/initialized": 5,
+          "tools/list": 3,
+          "server/discover": 2,
+          "prompts/list": 1,
+          "resources/list": 1
+        },
+        "mcp_tool_calls": {},
+        "mcp_errors": {},
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 20,
+          "/": 7,
+          "/api/v1/x402/ping": 6,
+          "/api/v1/agent/web-search": 5,
+          "/api/v1/market/dex-quote": 4,
+          "/api/v1/audit/anchor": 4,
+          "/api/v1/agent/injection-check": 4,
+          "/api/v1/github/repo-audit": 4,
+          "/api/v1/agent/web-extract": 4,
+          "/api/v1/market/funding-board": 4,
+          "/api/v1/base/tx-preflight": 4,
+          "/api/v1/market/signals-15m": 4,
+          "/api/v1/market/early-protocols": 4,
+          "/api/v1/shield/url": 4,
+          "/api/v1/market/token-verdict": 4
+        },
+        "recent_user_agents": [
+          "GenesisEdgeWarmup/1.0",
+          "synthfide-agent-score/1 (+https://synthfide.com/agents/)",
+          "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; KeenableBot/1.0; ",
+          "taifoon-content-probe/1 (+https://www.taifoon.io/v1/agents/readiness/summary; on",
+          "agent-tools.cloud-crawler/0.1 (+https://agent-tools.cloud/bot)",
+          "python-httpx2/2.9.1",
+          "Glama/1.0 (+https://glama.ai/bot)",
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)",
+          "contextdogbot/0.1 (+https://contextdog.com/bot)",
+          "alalanet-prober/1.0 (+https://alalanet.com/prober)",
+          "node",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "curl/8.21.0",
+          "python-httpx/0.28.1",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)"
+        ]
+      },
+      "1797920821": {
+        "total_requests": 97,
+        "page_and_discovery_hits": 13,
+        "mcp_hits": 16,
+        "x402_challenges_issued": 67,
+        "trial_calls_total": 1,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {
+          "/api/v1/agent/aeo-audit": 1
+        },
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "notifications/initialized": 4,
+          "tools/list": 4,
+          "initialize": 4,
+          "prompts/list": 1,
+          "resources/list": 1,
+          "resources/templates/list": 1,
+          "server/discover": 1
+        },
+        "mcp_tool_calls": {},
+        "mcp_errors": {},
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 16,
+          "/": 6,
+          "/api/v1/market/llm-compute-index": 4,
+          "/api/v1/agent/aeo-audit": 4,
+          "/api/v1/agent/aeo-pack": 4,
+          "/api/v1/x402/ping": 3,
+          "/api/v1/agent/injection-check": 3,
+          "/api/v1/market/early-protocols": 3,
+          "/api/v1/market/funding-board": 3,
+          "/api/v1/market/signals-15m": 3,
+          "/api/v1/market/token-verdict": 3,
+          "/api/v1/audit/anchor": 3,
+          "/api/v1/base/wallet-intel": 3,
+          "/api/v1/github/repo-audit": 3,
+          "/api/v1/agent/domain-enrich": 3
+        },
+        "recent_user_agents": [
+          "GenesisEdgeWarmup/1.0",
+          "agentprobe/0.1.0 (+https://agentprobe.org/methodology; read-only liveness probe)",
+          "python-httpx/0.28.1",
+          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/15",
+          "node",
+          "GenesisVerify/1.0",
+          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
+          "ainet-probe/0.1 (+https://ainet.149.130.166.34.nip.io)",
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "EveryMCP-Probe/1.0 (+https://everymcp.ai/probe)",
+          "agent-tools.cloud-crawler/0.1 (+https://agent-tools.cloud/bot)",
+          "RankSharkBot/1.0 (+https://rankshark.pro/bot)",
+          "Go-http-client/2.0",
+          "SealKeeperBot/1.0 (+https://sealkeeper.run/checks)"
+        ]
+      },
+      "1797922958": {
+        "total_requests": 3380,
+        "page_and_discovery_hits": 282,
+        "mcp_hits": 521,
+        "x402_challenges_issued": 1974,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 164,
+          "notifications/initialized": 132,
+          "tools/list": 111,
+          "server/discover": 27,
+          "prompts/list": 22,
+          "resources/list": 22,
+          "tools/call": 7,
+          "resources/templates/list": 4,
+          "mcp-index/does-not-exist": 1,
+          "signal_lab/audit_probe_unknown_method": 1
+        },
+        "mcp_tool_calls": {
+          "api_v1_x402_ping": 4,
+          "__mcp_index_nonexistent__": 1,
+          "api_v1_shield_threat": 1,
+          "get_gateway_catalog": 1
+        },
+        "mcp_errors": {
+          "method_not_found:mcp-index/does-not-exist": 1,
+          "method_not_found:signal_lab/audit_probe_unknown_method": 1
+        },
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 521,
+          "/api/v1/x402/ping": 131,
+          "/": 90,
+          "/api/v1/agent/web-search": 76,
+          "/api/v1/agent/injection-check": 75,
+          "/api/v1/agent/web-extract": 75,
+          "/api/v1/shield/threat": 75,
+          "/api/v1/shield/url": 74,
+          "/api/v1/market/early-protocols": 73,
+          "/api/v1/market/token-verdict": 73,
+          "/api/v1/market/funding-board": 72,
+          "/api/v1/market/signals-15m": 72,
+          "/api/v1/audit/anchor": 71,
+          "/api/v1/shield/batch-threat": 59,
+          "/api/v1/market/dex-quote": 58
+        },
+        "recent_user_agents": [
+          "node",
+          "GenesisEdgeWarmup/1.0",
+          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/14",
+          "Bun/1.1.45",
+          "keyless-hunt-acceptance/1.0",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "Talaria",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "Glama/1.0 (+https://glama.ai/bot)",
+          "alalanet-prober/1.0 (+https://alalanet.com/prober)",
+          "python-httpx/0.28.1",
+          "Hello from Palo Alto Networks, find out more about our scans in https://docs-cor",
+          "ai-sdk/0.0.0-test bun/1.4.2",
+          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
+          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
+        ]
+      },
+      "1797954618": {
+        "total_requests": 1817,
+        "page_and_discovery_hits": 180,
+        "mcp_hits": 307,
+        "x402_challenges_issued": 1286,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "paid_endpoints": {
+          "/api/v1/x402/ping": 1
+        },
+        "mcp_methods": {
+          "initialize": 97,
+          "notifications/initialized": 81,
+          "tools/list": 63,
+          "resources/list": 16,
+          "prompts/list": 16,
+          "server/discover": 15,
+          "tools/call": 5,
+          "resources/templates/list": 3
+        },
+        "mcp_tool_calls": {
+          "api_v1_x402_ping": 5
+        },
+        "mcp_errors": {},
+        "total_paid_calls": 1,
+        "revenue_collected_usd": 0.001,
+        "top_paths": {
+          "/mcp": 307,
+          "/api/v1/x402/ping": 86,
+          "/api/v1/agent/injection-check": 51,
+          "/": 49,
+          "/api/v1/shield/threat": 49,
+          "/api/v1/market/early-protocols": 48,
+          "/api/v1/market/funding-board": 48,
+          "/api/v1/market/signals-15m": 48,
+          "/api/v1/market/token-verdict": 48,
+          "/api/v1/shield/url": 48,
+          "/api/v1/audit/anchor": 47,
+          "/api/v1/agent/web-search": 47,
+          "/api/v1/agent/web-extract": 47,
+          "/api/v1/base/wallet-intel": 35,
+          "/api/v1/github/repo-audit": 35
+        },
+        "recent_user_agents": [
+          "ainet-probe/0.1 (+https://ainet.149.130.166.34.nip.io)",
+          "GenesisEdgeWarmup/1.0",
+          "Mozilla/5.0 (compatible; LoungeBot/1.0; +https://lounge.ai)",
+          "node",
+          "curl/8.7.1",
+          "atpp-scan/1.0 (+https://trust.redthreadsec.com/technical)",
+          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)",
+          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/15",
+          "python-httpx/0.28.1",
+          "alalanet-prober/1.0 (+https://alalanet.com/prober)",
+          "Mozilla/5.0 (PayCensus census; +https://paycensus.com)",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "Glama/1.0 (+https://glama.ai/bot)",
+          "StoaBot/0.1.0 (+https://stoa.assert.gr)"
+        ]
+      },
+      "1797978367": {
+        "total_requests": 2471,
+        "page_and_discovery_hits": 215,
+        "mcp_hits": 533,
+        "x402_challenges_issued": 1653,
+        "trial_calls_total": 11,
+        "trial_exhausted_402": 6,
+        "trial_endpoints": {
+          "/api/v1/base/wallet-age": 3,
+          "/api/v1/agent/web-search": 1,
+          "/api/v1/agent/domain-enrich": 1,
+          "/api/v1/shield/url": 1,
+          "/api/v1/base/wallet-intel": 1,
+          "/api/v1/x402/ping": 1,
+          "/api/v1/shield/threat": 1,
+          "/api/v1/agent/web-extract": 1,
+          "/api/v1/agent/injection-check": 1
+        },
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 159,
+          "notifications/initialized": 124,
+          "tools/list": 104,
+          "prompts/list": 36,
+          "resources/list": 34,
+          "server/discover": 18,
+          "tools/call": 9,
+          "notification": 2,
+          "resources/templates/list": 2,
+          "ping": 1,
+          "boternity/index-unknown-method": 1
+        },
+        "mcp_tool_calls": {
+          "api_v1_x402_ping": 4,
+          "free_try_endpoint": 1,
+          "api_v1_agent_deep_research": 1,
+          "__verifymcp_auth_probe_f85bfb7949b1bfe3__": 1,
+          "free_base_gas_pulse": 1,
+          "get_gateway_catalog": 1
+        },
+        "mcp_errors": {
+          "method_not_found:boternity/index-unknown-method": 1
+        },
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 533,
+          "/api/v1/x402/ping": 111,
+          "/api/v1/agent/web-extract": 66,
+          "/api/v1/shield/threat": 66,
+          "/": 65,
+          "/api/v1/shield/url": 65,
+          "/api/v1/agent/injection-check": 65,
+          "/api/v1/agent/web-search": 64,
+          "/api/v1/audit/anchor": 62,
+          "/api/v1/market/early-protocols": 61,
+          "/api/v1/market/funding-board": 60,
+          "/api/v1/market/token-verdict": 60,
+          "/api/v1/market/signals-15m": 60,
+          "/api/v1/base/wallet-age": 48,
+          "/api/v1/shield/batch-threat": 46
+        },
+        "recent_user_agents": [
+          "MCP-Cloud-AboutBot/1.0 (+https://github.com/mcp-cloud)",
+          "mcp-scraper/1.0 (+https://mcp-cloud.ai)",
+          "python-httpx2/2.9.1",
+          "python-requests/2.33.0",
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+          "alalanet-prober/1.0 (+https://alalanet.com/prober)",
+          "node",
+          "RNWY-ToolListRead/1.2 (+https://rnwy.com/methodology)",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "python-httpx/0.28.1",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)",
+          "satohub-agent-collect/1.0 (+https://satohub.ai; x402 verify, read-only, no payme",
+          "satohub-x402-candidates/1.0 (+https://satohub.ai; discovery, read-only)",
+          "GenesisEdgeWarmup/1.0"
+        ]
+      },
+      "1798007360": {
+        "total_requests": 1954,
+        "page_and_discovery_hits": 170,
+        "mcp_hits": 381,
+        "x402_challenges_issued": 1342,
+        "trial_calls_total": 1,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {
+          "/api/v1/agent/package-trust": 1
+        },
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 122,
+          "notifications/initialized": 98,
+          "tools/list": 77,
+          "prompts/list": 19,
+          "resources/list": 19,
+          "server/discover": 18,
+          "tools/call": 8,
+          "resources/templates/list": 5,
+          "mcp-index/does-not-exist": 1,
+          "signal_lab/audit_probe_unknown_method": 1
+        },
+        "mcp_tool_calls": {
+          "api_v1_x402_ping": 3,
+          "get_gateway_catalog": 2,
+          "__mcp_index_nonexistent__": 1,
+          "api_v1_market_polymarket_edge": 1,
+          "api_v1_harness_audit_pr": 1
+        },
+        "mcp_errors": {
+          "method_not_found:mcp-index/does-not-exist": 1,
+          "method_not_found:signal_lab/audit_probe_unknown_method": 1
+        },
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 381,
+          "/api/v1/x402/ping": 88,
+          "/": 51,
+          "/api/v1/agent/web-search": 51,
+          "/api/v1/agent/web-extract": 51,
+          "/api/v1/market/token-verdict": 49,
+          "/api/v1/agent/injection-check": 49,
+          "/api/v1/shield/url": 49,
+          "/api/v1/market/signals-15m": 47,
+          "/api/v1/market/funding-board": 47,
+          "/api/v1/shield/threat": 47,
+          "/api/v1/audit/anchor": 47,
+          "/api/v1/market/early-protocols": 45,
+          "/api/v1/base/wallet-age": 39,
+          "/api/v1/github/repo-audit": 39
+        },
+        "recent_user_agents": [
+          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/14",
+          "SingularityLayer-HealthCheck/1.0 (+https://studio.x402layer.cc)",
+          "alalanet-prober/1.0 (+https://alalanet.com/prober)",
+          "python-httpx/0.28.1",
+          "Mozilla/5.0 (compatible; LoungeBot/1.0; +https://lounge.ai)",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "node",
+          "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+          "RankSharkBot/1.0 (+https://rankshark.pro/bot)",
+          "Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot",
+          "Glama/1.0 (+https://glama.ai/bot)",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
+          "Waggle/1.0 (+https://waggle.zone)",
+          "GenesisEdgeWarmup/1.0"
+        ]
+      },
+      "1798031275": {
+        "total_requests": 3288,
+        "page_and_discovery_hits": 305,
+        "mcp_hits": 715,
+        "x402_challenges_issued": 2123,
+        "trial_calls_total": 1,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {
+          "/api/v1/agent/aeo-audit": 1
+        },
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 215,
+          "notifications/initialized": 172,
+          "tools/list": 147,
+          "prompts/list": 37,
+          "resources/list": 36,
+          "server/discover": 31,
+          "tools/call": 24,
+          "resources/templates/list": 10,
+          "bursia/no_existe": 2,
+          "eth_chainId": 1,
+          "notification": 1
+        },
+        "mcp_tool_calls": {
+          "api_v1_x402_ping": 6,
+          "free_base_gas_pulse": 5,
+          "get_gateway_catalog": 4,
+          "api_v1_shield_threat": 2,
+          "api_v1_agent_domain_enrich": 1,
+          "api_v1_market_dex_quote": 1,
+          "api_v1_agent_extract_structured": 1,
+          "api_v1_market_polymarket_edge": 1,
+          "api_v1_agent_package_trust": 1,
+          "api_v1_agent_safe_fetch": 1,
+          "api_v1_agent_skill_audit": 1
+        },
+        "mcp_errors": {
+          "method_not_found:bursia/no_existe": 2,
+          "method_not_found:eth_chainId": 1
+        },
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 715,
+          "/api/v1/x402/ping": 156,
+          "/": 107,
+          "/api/v1/agent/web-extract": 86,
+          "/api/v1/market/signals-15m": 85,
+          "/api/v1/agent/web-search": 84,
+          "/api/v1/market/early-protocols": 83,
+          "/api/v1/agent/injection-check": 83,
+          "/api/v1/shield/url": 83,
+          "/api/v1/market/token-verdict": 82,
+          "/api/v1/shield/threat": 81,
+          "/api/v1/market/funding-board": 80,
+          "/api/v1/audit/anchor": 80,
+          "/api/v1/market/defi-yield": 58,
+          "/api/v1/base/tx-preflight": 57
+        },
+        "recent_user_agents": [
+          "GenesisEdgeWarmup/1.0",
+          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/14",
+          "agent-trust-probe/1.0 (+/ranking)",
+          "node",
+          "Neuralese-GlassBox-Hunter/1.0",
+          "opportunity-scanner/0.2",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "alalanet-prober/1.0 (+https://alalanet.com/prober)",
+          "AgentValCon-collector/1.0 (+https://agentconcierge.biz/; contact@agentconcierge.",
+          "SealKeeperBot/1.0 (+https://sealkeeper.run/checks)",
+          "SingularityLayer-HealthCheck/1.0 (+https://studio.x402layer.cc)",
+          "SuperAgent-Bibliothek/1.0 (read-only)",
+          "python-httpx/0.28.1",
+          "Mozilla/5.0"
+        ]
+      },
+      "1798075399": {
+        "total_requests": 2239,
+        "page_and_discovery_hits": 186,
+        "mcp_hits": 565,
+        "x402_challenges_issued": 1465,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 186,
+          "notifications/initialized": 147,
+          "tools/list": 120,
+          "prompts/list": 26,
+          "server/discover": 24,
+          "resources/list": 24,
+          "tools/call": 14,
+          "resources/templates/list": 4,
+          "notification": 1,
+          "message/send": 1,
+          "SendMessage": 1,
+          "tasks/send": 1
+        },
+        "mcp_tool_calls": {
+          "get_gateway_catalog": 5,
+          "api_v1_x402_ping": 2,
+          "api_v1_base_tx_preflight": 1,
+          "api_v1_guard_compress_and_protect": 1,
+          "api_v1_agent_deep_research": 1,
+          "free_base_gas_pulse": 1,
+          "api_v1_shield_batch_threat": 1,
+          "api_v1_shield_threat": 1,
+          "api_v1_agent_domain_enrich": 1
+        },
+        "mcp_errors": {
+          "method_not_found:message/send": 1,
+          "method_not_found:SendMessage": 1,
+          "method_not_found:tasks/send": 1
+        },
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 565,
+          "/api/v1/x402/ping": 113,
+          "/api/v1/market/token-verdict": 58,
+          "/api/v1/agent/injection-check": 57,
+          "/api/v1/shield/url": 56,
+          "/api/v1/shield/threat": 55,
+          "/api/v1/agent/web-extract": 55,
+          "/api/v1/market/funding-board": 54,
+          "/api/v1/market/signals-15m": 54,
+          "/api/v1/market/early-protocols": 53,
+          "/api/v1/agent/web-search": 52,
+          "/api/v1/audit/anchor": 51,
+          "/": 47,
+          "/api/v1/shield/batch-threat": 41,
+          "/api/v1/base/tx-preflight": 40
+        },
+        "recent_user_agents": [
+          "fmf-internal/directory-test",
+          "Neuralese-GlassBox-Hunter/1.0",
+          "AgentRecord/1.0 (+https://agentrecord.llpro.ai/llms.txt; daily liveness census; ",
+          "reliability-bureau-spike/0.1",
+          "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.4; +http",
+          "synthvisa-mcp-status/0.2.0 (+https://mcp.synthvisa.com/about)",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; KeenableBot/1.0; ",
+          "agentsieve-bot/0.1 (+https://agentsieve.dev/bot; read-only checks)",
+          "strata-observatory/1 (+https://github.com/strataobservatory; strata@luiscalvorui",
+          "python-httpx/0.28.1",
+          "MCPScope-Active-Probe/1.2 (+https://mcpscope.eu)",
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)",
+          "Mozilla/5.0 (compatible; AgentNativeBot/1.0; +https://crawler.agentnativeco.ai/)"
+        ]
+      },
+      "1798115885": {
+        "total_requests": 79,
+        "page_and_discovery_hits": 15,
+        "mcp_hits": 11,
+        "x402_challenges_issued": 48,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 3,
+          "tools/list": 3,
+          "notifications/initialized": 2,
+          "resources/list": 1,
+          "prompts/list": 1
+        },
+        "mcp_tool_calls": {},
+        "mcp_errors": {},
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 11,
+          "/": 6,
+          "/.well-known/oauth-authorization-server": 2,
+          "/api/v1/audit/anchor": 2,
+          "/api/v1/base/wallet-intel": 2,
+          "/api/v1/harness/audit-pr": 2,
+          "/api/v1/guard/compress-and-protect": 2,
+          "/api/v1/market/polymarket-edge": 2,
+          "/api/v1/agent/package-trust": 2,
+          "/api/v1/agent/injection-check": 2,
+          "/api/v1/mcp/audit-server": 2,
+          "/api/v1/shield/batch-threat": 2,
+          "/api/v1/base/wallet-age": 2,
+          "/api/v1/market/early-protocols": 2,
+          "/api/v1/github/repo-audit": 2
+        },
+        "recent_user_agents": [
+          "GenesisEdgeWarmup/1.0",
+          "python-httpx/0.28.1",
+          "unknown",
+          "SingularityLayer-HealthCheck/1.0 (+https://studio.x402layer.cc)",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "GenesisVerify/1.0",
+          "x402-observer/1.0 (uptime+trust monitor; +https://x402-trust.com/trust)",
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
+          "Go-http-client/2.0",
+          "Go-http-client/1.1"
+        ]
+      },
+      "1798116512": {
+        "total_requests": 853,
+        "page_and_discovery_hits": 99,
+        "mcp_hits": 184,
+        "x402_challenges_issued": 497,
+        "trial_calls_total": 2,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {
+          "/api/v1/agent/aeo-audit": 1,
+          "/api/v1/agent/domain-enrich": 1
+        },
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 58,
+          "notifications/initialized": 42,
+          "tools/list": 37,
+          "server/discover": 11,
+          "resources/list": 9,
+          "prompts/list": 9,
+          "tools/call": 6,
+          "notification": 2,
+          "bursia/no_existe": 1
+        },
+        "mcp_tool_calls": {
+          "api_v1_x402_ping": 2,
+          "__verifymcp_auth_probe_59c4a01157fae8a7__": 1,
+          "__verifymcp_auth_probe_eddfab8acb8d49f0__": 1,
+          "api_v1_shield_threat": 1,
+          "get_gateway_catalog": 1
+        },
+        "mcp_errors": {
+          "invalid_json": 2,
+          "method_not_found:bursia/no_existe": 1
+        },
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 184,
+          "/": 67,
+          "/api/v1/x402/ping": 34,
+          "/api/v1/market/token-verdict": 20,
+          "/api/v1/market/early-protocols": 20,
+          "/api/v1/market/signals-15m": 19,
+          "/api/v1/market/funding-board": 19,
+          "/api/v1/shield/threat": 19,
+          "/api/v1/shield/url": 19,
+          "/api/v1/agent/web-search": 19,
+          "/api/v1/agent/injection-check": 19,
+          "/api/v1/agent/web-extract": 19,
+          "/api/v1/audit/anchor": 19,
+          "/api/v1/agent/domain-enrich": 15,
+          "/api/v1/base/tx-preflight": 14
+        },
+        "recent_user_agents": [
+          "BrickBlueBot/0.1 (+https://brick.blue/bot?h=genesis-x402-gateway.onrender.com; a",
+          "GenesisEdgeWarmup/1.0",
+          "python-httpx/0.28.1",
+          "Glama/1.0 (+https://glama.ai/bot)",
+          "TestedMCPBot/1.0 (+https://mcp.moskiworld.com/about/; directory health check, ha",
+          "python-httpx2/2.18.1",
+          "Mozilla/5.0 (compatible; ExaSearchBot/1.0; +https://crawler.exa.ai/)",
+          "ai-sdk/0.0.0-test bun/1.4.2",
+          "SealKeeperBot/1.0 (+https://sealkeeper.run/checks)",
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:137.0) Gecko/20100101 Firefox/1",
+          "ASR-Revenue/1.0 (+https://agentserviceranking.com)",
+          "Bun/1.1.45",
+          "node",
+          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)"
+        ]
       }
     },
     "paid_endpoints": {
-      "/api/v1/x402/ping": 6
+      "/api/v1/x402/ping": 7
     }
   },
   "radar_opportunities": [
@@ -3873,10 +4507,10 @@
   "three_tracks": {
     "track_1_x402_gateway": {
       "name": "Activo Pasivo M2M (Genesis x402 Gateway)",
-      "status": "ONLINE",
-      "revenue_usd": 0.006,
-      "total_requests": 53723,
-      "mcp_hits": 16898
+      "status": "UNKNOWN",
+      "revenue_usd": 0.007,
+      "total_requests": 70067,
+      "mcp_hits": 20151
     },
     "track_2_zero_kyc_radar": {
       "name": "Radar Bounties Zero-KYC + Escrow On-Chain",
@@ -3903,116 +4537,12 @@
     }
   },
   "hermes_activity": {
-    "updated_at": "2026-12-22T05:36:43Z",
+    "updated_at": "2026-12-25T20:56:38Z",
     "mission": "Crecimiento autónomo continuo (Base USDC + Solana USDC) via x402 Gateway y Bounties Zero-KYC",
     "provider": "Python Autónomo (--no-agent · 0 tokens · 0% GPU)",
     "entries": [
       {
-        "timestamp": "2026-12-22T05:36:43Z",
-        "job": "x402-optimizer",
-        "analyzed": "x402: 3956 peticiones sesión (0 compras reales no-ping, 40.0% bots). Competencia x402dash líder: 112.62 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 7 paths | Cache HITs on pass 2: 6/7 | Avg Edge latency: 74.8 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-        "created_artifacts": [
-          "tools/hermes_continuous_engine.py",
-          "data/hermes_kpi_state.json",
-          "dashboard/data.json"
-        ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $48.66 | Pagos x402: 6 | Warmed 7 paths | Cache HITs on pass 2: 6/7 | Avg Edge latency: 74.8 ms",
-        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-      },
-      {
-        "timestamp": "2026-12-22T05:05:05Z",
-        "job": "x402-optimizer",
-        "analyzed": "x402: 3698 peticiones sesión (0 compras reales no-ping, 40.0% bots). Competencia x402dash líder: 110.05 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-        "created_artifacts": [
-          "tools/hermes_continuous_engine.py",
-          "data/hermes_kpi_state.json",
-          "dashboard/data.json"
-        ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.89 | Pagos x402: 6 | Edge precalentado",
-        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-      },
-      {
-        "timestamp": "2026-12-22T04:00:45Z",
-        "job": "x402-optimizer",
-        "analyzed": "x402: 3226 peticiones sesión (0 compras reales no-ping, 66.7% bots). Competencia x402dash líder: 110.15 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-        "created_artifacts": [
-          "tools/hermes_continuous_engine.py",
-          "data/hermes_kpi_state.json",
-          "dashboard/data.json"
-        ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.67 | Pagos x402: 6 | Edge precalentado",
-        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-      },
-      {
-        "timestamp": "2026-12-22T01:59:20Z",
-        "job": "x402-optimizer",
-        "analyzed": "x402: 2709 peticiones sesión (0 compras reales no-ping, 66.7% bots). Competencia x402dash líder: 110.33 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-        "created_artifacts": [
-          "tools/hermes_continuous_engine.py",
-          "data/hermes_kpi_state.json",
-          "dashboard/data.json"
-        ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.69 | Pagos x402: 6 | Edge precalentado",
-        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-      },
-      {
-        "timestamp": "2026-12-21T23:57:16Z",
-        "job": "x402-optimizer",
-        "analyzed": "x402: 2351 peticiones sesión (0 compras reales no-ping, 53.3% bots). Competencia x402dash líder: 110.28 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-        "created_artifacts": [
-          "tools/hermes_continuous_engine.py",
-          "data/hermes_kpi_state.json",
-          "dashboard/data.json"
-        ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.69 | Pagos x402: 6 | Edge precalentado",
-        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-      },
-      {
-        "timestamp": "2026-12-21T22:56:11Z",
-        "job": "x402-optimizer",
-        "analyzed": "x402: 2085 peticiones sesión (0 compras reales no-ping, 60.0% bots). Competencia x402dash líder: 110.31 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-        "created_artifacts": [
-          "tools/hermes_continuous_engine.py",
-          "data/hermes_kpi_state.json",
-          "dashboard/data.json"
-        ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.54 | Pagos x402: 6 | Edge precalentado",
-        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-      },
-      {
-        "timestamp": "2026-12-21T21:31:14Z",
-        "job": "x402-optimizer",
-        "analyzed": "x402: 1884 peticiones sesión (0 compras reales no-ping, 80.0% bots). Competencia x402dash líder: 110.37 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 197.1 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-        "created_artifacts": [
-          "tools/hermes_continuous_engine.py",
-          "data/hermes_kpi_state.json",
-          "dashboard/data.json"
-        ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.49 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 197.1 ms",
-        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-      },
-      {
-        "timestamp": "2026-12-21T20:59:41Z",
-        "job": "x402-optimizer",
-        "analyzed": "x402: 1740 peticiones sesión (0 compras reales no-ping, 53.3% bots). Competencia x402dash líder: 110.32 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 7 paths | Cache HITs on pass 2: 6/7 | Avg Edge latency: 163.6 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-        "created_artifacts": [
-          "tools/hermes_continuous_engine.py",
-          "data/hermes_kpi_state.json",
-          "dashboard/data.json"
-        ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $48.66 | Pagos x402: 6 | Warmed 7 paths | Cache HITs on pass 2: 6/7 | Avg Edge latency: 163.6 ms",
-        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-      },
-      {
-        "timestamp": "2026-12-21T19:49:57Z",
+        "timestamp": "2026-12-25T20:56:38Z",
         "job": "x402-optimizer",
         "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
         "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
@@ -4021,11 +4551,11 @@
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $48.66 | Pagos x402: 6 | Edge precalentado",
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-21T18:59:57Z",
+        "timestamp": "2026-12-25T19:46:37Z",
         "job": "x402-optimizer",
         "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
         "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
@@ -4034,11 +4564,11 @@
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $48.66 | Pagos x402: 6 | Edge precalentado",
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-21T17:49:07Z",
+        "timestamp": "2026-12-25T18:45:18Z",
         "job": "x402-optimizer",
         "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
         "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
@@ -4047,11 +4577,11 @@
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $48.66 | Pagos x402: 6 | Edge precalentado",
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-21T16:56:52Z",
+        "timestamp": "2026-12-25T17:44:36Z",
         "job": "x402-optimizer",
         "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
         "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
@@ -4060,11 +4590,11 @@
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $48.66 | Pagos x402: 6 | Edge precalentado",
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-21T16:06:25Z",
+        "timestamp": "2026-12-25T16:43:04Z",
         "job": "x402-optimizer",
         "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
         "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
@@ -4073,163 +4603,267 @@
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.53 | Pagos x402: 6 | Edge precalentado",
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-21T15:33:32Z",
+        "timestamp": "2026-12-25T15:18:29Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 371 peticiones sesión (0 compras reales no-ping, 66.7% bots). Competencia x402dash líder: 110.36 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 61.0 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.57 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 61.0 ms",
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-21T15:02:26Z",
+        "timestamp": "2026-12-25T14:41:10Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 267 peticiones sesión (0 compras reales no-ping, 60.0% bots). Competencia x402dash líder: 110.37 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 62.2 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.56 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 62.2 ms",
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-21T14:31:32Z",
+        "timestamp": "2026-12-25T13:40:14Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 99 peticiones sesión (0 compras reales no-ping, 60.0% bots). Competencia x402dash líder: 110.38 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 61.7 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.57 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 61.7 ms",
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-21T14:00:31Z",
+        "timestamp": "2026-12-25T12:39:15Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 1420 peticiones sesión (0 compras reales no-ping, 66.7% bots). Competencia x402dash líder: 110.43 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 61.8 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.55 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 61.8 ms",
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-21T13:29:33Z",
+        "timestamp": "2026-12-25T11:08:22Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 1282 peticiones sesión (0 compras reales no-ping, 46.7% bots). Competencia x402dash líder: 112.29 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 56.7 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.57 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 56.7 ms",
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-21T12:58:28Z",
+        "timestamp": "2026-12-25T09:36:17Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 1128 peticiones sesión (0 compras reales no-ping, 66.7% bots). Competencia x402dash líder: 110.24 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 65.1 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.62 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 65.1 ms",
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-21T12:26:52Z",
+        "timestamp": "2026-12-25T08:25:43Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 971 peticiones sesión (0 compras reales no-ping, 73.3% bots). Competencia x402dash líder: 110.3 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 80.7 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.67 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 80.7 ms",
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-21T11:54:54Z",
+        "timestamp": "2026-12-25T06:30:05Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 831 peticiones sesión (0 compras reales no-ping, 40.0% bots). Competencia x402dash líder: 110.36 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 71.0 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.67 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 71.0 ms",
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-21T11:23:32Z",
+        "timestamp": "2026-12-25T05:22:00Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 662 peticiones sesión (0 compras reales no-ping, 66.7% bots). Competencia x402dash líder: 110.43 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 59.4 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.69 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 59.4 ms",
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-21T10:52:30Z",
+        "timestamp": "2026-12-25T03:17:11Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 545 peticiones sesión (0 compras reales no-ping, 46.7% bots). Competencia x402dash líder: 110.44 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 57.4 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.7 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 57.4 ms",
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-21T10:21:38Z",
+        "timestamp": "2026-12-25T01:28:14Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 394 peticiones sesión (0 compras reales no-ping, 40.0% bots). Competencia x402dash líder: 110.44 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 61.4 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.77 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 61.4 ms",
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       },
       {
-        "timestamp": "2026-12-21T09:50:29Z",
+        "timestamp": "2026-12-25T00:27:05Z",
         "job": "x402-optimizer",
-        "analyzed": "x402: 264 peticiones sesión (0 compras reales no-ping, 66.7% bots). Competencia x402dash líder: 110.46 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 0 []",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 63.8 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
         "created_artifacts": [
           "tools/hermes_continuous_engine.py",
           "data/hermes_kpi_state.json",
           "dashboard/data.json"
         ],
-        "kpi_snapshot": "Base: 48.662359 USDC | 4 Wallets: $69.78 | Pagos x402: 6 | Warmed 43 paths | Cache HITs on pass 2: 42/43 | Avg Edge latency: 63.8 ms",
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+      },
+      {
+        "timestamp": "2026-12-24T23:13:50Z",
+        "job": "x402-optimizer",
+        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "created_artifacts": [
+          "tools/hermes_continuous_engine.py",
+          "data/hermes_kpi_state.json",
+          "dashboard/data.json"
+        ],
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+      },
+      {
+        "timestamp": "2026-12-24T22:16:52Z",
+        "job": "x402-optimizer",
+        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "created_artifacts": [
+          "tools/hermes_continuous_engine.py",
+          "data/hermes_kpi_state.json",
+          "dashboard/data.json"
+        ],
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+      },
+      {
+        "timestamp": "2026-12-24T20:39:18Z",
+        "job": "x402-optimizer",
+        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "created_artifacts": [
+          "tools/hermes_continuous_engine.py",
+          "data/hermes_kpi_state.json",
+          "dashboard/data.json"
+        ],
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+      },
+      {
+        "timestamp": "2026-12-24T19:22:02Z",
+        "job": "x402-optimizer",
+        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "created_artifacts": [
+          "tools/hermes_continuous_engine.py",
+          "data/hermes_kpi_state.json",
+          "dashboard/data.json"
+        ],
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+      },
+      {
+        "timestamp": "2026-12-24T18:21:31Z",
+        "job": "x402-optimizer",
+        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "created_artifacts": [
+          "tools/hermes_continuous_engine.py",
+          "data/hermes_kpi_state.json",
+          "dashboard/data.json"
+        ],
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+      },
+      {
+        "timestamp": "2026-12-24T17:28:59Z",
+        "job": "x402-optimizer",
+        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "created_artifacts": [
+          "tools/hermes_continuous_engine.py",
+          "data/hermes_kpi_state.json",
+          "dashboard/data.json"
+        ],
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+      },
+      {
+        "timestamp": "2026-12-24T16:57:59Z",
+        "job": "x402-optimizer",
+        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "created_artifacts": [
+          "tools/hermes_continuous_engine.py",
+          "data/hermes_kpi_state.json",
+          "dashboard/data.json"
+        ],
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
+        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+      },
+      {
+        "timestamp": "2026-12-24T16:13:14Z",
+        "job": "x402-optimizer",
+        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "created_artifacts": [
+          "tools/hermes_continuous_engine.py",
+          "data/hermes_kpi_state.json",
+          "dashboard/data.json"
+        ],
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $70.98 | Pagos x402: 7 | Edge precalentado",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       }
     ]
