@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-25T20:56:39.076641+00:00",
+  "updated_at": "2026-12-25T21:32:03.460081+00:00",
   "summary": {
-    "total_liquid_usd": 48.66,
-    "base_l2_usdc": 48.663359,
+    "total_liquid_usd": 70.79,
+    "base_l2_usdc": 48.664359,
     "active_eval_usd": 0,
     "cycle_pending_usd": 425.0,
     "historical_settled_usdc": 47.03,
     "zero_kyc_compliance": "100% Estricto",
-    "last_audit": "2026-12-25T20:56:39.076641+00:00",
+    "last_audit": "2026-12-25T21:32:03.460081+00:00",
     "active_pipeline_count": 10,
     "active_pipeline_usd": 425.0,
     "virtuals_acp_seller": {
@@ -17,28 +17,28 @@
     }
   },
   "wallet_audit": {
-    "total_liquid_usd": 48.66,
+    "total_liquid_usd": 70.79,
     "settlement_wallet_0x8366": {
       "address": "0x8366bCe3a2D379De7656D7A67015789FaF999f20",
       "network": "Base L2 / Ethereum",
-      "usdc_base": 48.663359,
-      "usdc_eth": 0.0,
-      "total_usd": 48.66
+      "usdc_base": 48.664359,
+      "usdc_eth": 1.17,
+      "total_usd": 49.83
     },
     "secondary_wallet_0x8e25": {
       "address": "0x8e2576c3418cEcA3970ea16F1047EfC5b881820F",
       "network": "BSC / Base",
-      "bnb_bsc": 0.0,
-      "total_usd": 0.0,
-      "eth_base": 0.0
+      "bnb_bsc": 1e-06,
+      "total_usd": 0.18,
+      "eth_base": 0.000112
     },
     "principal_wallet_0xe1A55": {
       "address": "0xe1A55a0F760D9B6188D7f31304A5F751d82dd7a1",
       "network": "BSC / Base",
-      "usdc_base": 0.0,
-      "bnb_bsc": 0.0,
+      "usdc_base": 0.049,
+      "bnb_bsc": 0.044489,
       "eth_base": 0.0,
-      "total_usd": 0.0
+      "total_usd": 20.78
     },
     "secundaria_wallet_0x5fdF8": {
       "address": "0x5fdF8ee103052648a2c654CD2ce99a1b07B1bfd6",
@@ -52,20 +52,20 @@
       {
         "name": "Bounties",
         "address": "0x8366bCe3a2D379De7656D7A67015789FaF999f20",
-        "total_usd": 48.66,
-        "detail": "Base 48.66 USDC · ETH 0.00 USDC"
+        "total_usd": 49.83,
+        "detail": "Base 48.66 USDC · ETH 1.17 USDC"
       },
       {
         "name": "A eliminar",
         "address": "0x8e2576c3418cEcA3970ea16F1047EfC5b881820F",
-        "total_usd": 0.0,
-        "detail": "Base 0.000000 ETH · BSC 0.000000 BNB"
+        "total_usd": 0.18,
+        "detail": "Base 0.000112 ETH · BSC 0.000001 BNB"
       },
       {
         "name": "Principal",
         "address": "0xe1A55a0F760D9B6188D7f31304A5F751d82dd7a1",
-        "total_usd": 0.0,
-        "detail": "BSC 0.000000 BNB · Base 0.0000 USDC"
+        "total_usd": 20.78,
+        "detail": "BSC 0.044489 BNB · Base 0.0490 USDC"
       },
       {
         "name": "Secundaria",
@@ -226,15 +226,15 @@
   "dispersion_pending_usd": 500.0,
   "last_updated": "2026-12-01 09:33:21 UTC",
   "x402_gateway": {
-    "status": "UNKNOWN",
+    "status": "ONLINE",
     "url": "https://genesis-x402-gateway.onrender.com",
     "stats_url": "https://genesis-x402-gateway.onrender.com/stats",
-    "total_paid_calls": 7,
-    "revenue_collected_usd": 0.007,
-    "total_requests": 70067,
-    "page_and_discovery_hits": 7373,
-    "mcp_hits": 20151,
-    "x402_challenges_issued": 37315,
+    "total_paid_calls": 3,
+    "revenue_collected_usd": 0.003,
+    "total_requests": 70108,
+    "page_and_discovery_hits": 7384,
+    "mcp_hits": 20162,
+    "x402_challenges_issued": 37330,
     "trial_calls_total": 55,
     "trial_exhausted_402": 27,
     "trial_endpoints": {
@@ -254,12 +254,12 @@
       "/api/v1/market/early-protocols": 1
     },
     "mcp_methods": {
-      "initialize": 6341,
-      "notifications/initialized": 5076,
-      "tools/list": 4353,
+      "initialize": 6345,
+      "notifications/initialized": 5079,
+      "tools/list": 4355,
       "server/discover": 1194,
-      "prompts/list": 591,
-      "resources/list": 574,
+      "prompts/list": 592,
+      "resources/list": 575,
       "tools/call": 462,
       "resources/templates/list": 90,
       "notification": 34,
@@ -304,24 +304,61 @@
       "method_not_found:prompts/get": 1,
       "method_not_found:24": 1
     },
-    "endpoints_count": 14,
-    "pricing": {},
+    "endpoints_count": 36,
+    "pricing": {
+      "/api/v1/x402/ping": 0.001,
+      "/api/v1/agent/injection-check": 0.002,
+      "/api/v1/agent/web-search": 0.002,
+      "/api/v1/agent/web-extract": 0.003,
+      "/api/v1/shield/url": 0.002,
+      "/api/v1/shield/threat": 0.003,
+      "/api/v1/shield/batch-threat": 0.01,
+      "/api/v1/market/dex-quote": 0.005,
+      "/api/v1/base/wallet-age": 0.003,
+      "/api/v1/market/defi-yield": 0.004,
+      "/api/v1/market/llm-compute-index": 0.005,
+      "/api/v1/market/early-protocols": 0.005,
+      "/api/v1/market/funding-board": 0.008,
+      "/api/v1/market/signals-15m": 0.01,
+      "/api/v1/market/token-verdict": 0.015,
+      "/api/v1/audit/anchor": 0.02,
+      "/api/v1/base/wallet-intel": 0.004,
+      "/api/v1/github/repo-audit": 0.005,
+      "/api/v1/agent/domain-enrich": 0.004,
+      "/api/v1/agent/aeo-audit": 0.015,
+      "/api/v1/agent/aeo-pack": 0.1,
+      "/api/v1/base/tx-preflight": 0.005,
+      "/api/v1/agent/package-trust": 0.004,
+      "/api/v1/mcp/audit-server": 0.005,
+      "/api/v1/agent/openapi-to-mcp": 0.005,
+      "/api/v1/agent/safe-fetch": 0.005,
+      "/api/v1/agent/skill-audit": 0.02,
+      "/api/v1/market/polymarket-edge": 0.015,
+      "/api/v1/agent/extract-structured": 0.015,
+      "/api/v1/agent/deep-research": 0.015,
+      "/api/v1/intel/threat-feed": 0.015,
+      "/api/v1/intel/arb-history": 0.015,
+      "/api/v1/guard/compress-and-protect": 0.005,
+      "/api/v1/webhooks/register": 0.005,
+      "/api/v1/harness/audit-pr": 0.015,
+      "/api/v1/credits/purchase": 0.25
+    },
     "top_paths": {
-      "/mcp": 20151,
-      "/api/v1/x402/ping": 3278,
-      "/": 2101,
+      "/mcp": 20162,
+      "/api/v1/x402/ping": 3279,
+      "/": 2108,
       "/api/v1/agent/injection-check": 1581,
       "/api/v1/agent/web-extract": 1572,
       "/api/v1/agent/web-search": 1561,
       "/api/v1/shield/threat": 1554,
-      "/api/v1/market/token-verdict": 1548,
-      "/api/v1/market/funding-board": 1504,
-      "/api/v1/market/early-protocols": 1495,
+      "/api/v1/market/token-verdict": 1550,
+      "/api/v1/market/funding-board": 1506,
+      "/api/v1/market/early-protocols": 1497,
       "/api/v1/shield/url": 1486,
-      "/api/v1/market/signals-15m": 1482,
-      "/api/v1/audit/anchor": 1444,
+      "/api/v1/market/signals-15m": 1484,
+      "/api/v1/audit/anchor": 1445,
       "/health": 1255,
-      "/openapi.json": 831
+      "/openapi.json": 832
     },
     "recent_user_agents": [
       "alalanet-prober/1.0 (+https://alalanet.com/prober)",
@@ -353,6 +390,8 @@
     "tensorblock_url": "https://tensorblock.co/mcp/servers/github-dextermos-dev-genesis-bounty-hunter-19e5ddb1",
     "awesome_remote_mcp_pr": "https://github.com/punkpeye/awesome-remote-mcp-servers/pull/7837",
     "awesome_x402_pr": "https://github.com/xpaysh/awesome-x402/pull/2578",
+    "verify_onchain": true,
+    "current_started_at": "1798233837",
     "sessions": {
       "1796894326": {
         "total_requests": 69,
@@ -2616,9 +2655,7 @@
           "/api/v1/agent/safe-fetch": 10,
           "/api/v1/x402/ping": 1
         },
-        "paid_endpoints": {
-          "/api/v1/x402/ping": 1
-        },
+        "paid_endpoints": {},
         "mcp_methods": {
           "initialize": 345,
           "notifications/initialized": 274,
@@ -2651,8 +2688,8 @@
           "method_not_found:bursia/no_existe": 1,
           "method_not_found:boternity/index-unknown-method": 1
         },
-        "total_paid_calls": 1,
-        "revenue_collected_usd": 0.001,
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
         "top_paths": {
           "/mcp": 1081,
           "/api/v1/x402/ping": 187,
@@ -2975,9 +3012,7 @@
         "trial_calls_total": 0,
         "trial_exhausted_402": 0,
         "trial_endpoints": {},
-        "paid_endpoints": {
-          "/api/v1/x402/ping": 1
-        },
+        "paid_endpoints": {},
         "mcp_methods": {
           "initialize": 503,
           "notifications/initialized": 416,
@@ -3017,8 +3052,8 @@
           "method_not_found:mcp-index/does-not-exist": 1,
           "method_not_found:signal_lab/audit_probe_unknown_method": 1
         },
-        "total_paid_calls": 1,
-        "revenue_collected_usd": 0.001,
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
         "top_paths": {
           "/mcp": 1653,
           "/api/v1/x402/ping": 315,
@@ -3443,9 +3478,7 @@
           "/api/v1/agent/aeo-audit": 1,
           "/api/v1/agent/safe-fetch": 1
         },
-        "paid_endpoints": {
-          "/api/v1/x402/ping": 1
-        },
+        "paid_endpoints": {},
         "mcp_methods": {
           "initialize": 326,
           "notifications/initialized": 255,
@@ -3469,8 +3502,8 @@
         "mcp_errors": {
           "method_not_found:bursia/no_existe": 1
         },
-        "total_paid_calls": 1,
-        "revenue_collected_usd": 0.001,
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
         "top_paths": {
           "/mcp": 1019,
           "/api/v1/x402/ping": 214,
@@ -3896,9 +3929,7 @@
         "trial_calls_total": 0,
         "trial_exhausted_402": 0,
         "trial_endpoints": {},
-        "paid_endpoints": {
-          "/api/v1/x402/ping": 1
-        },
+        "paid_endpoints": {},
         "mcp_methods": {
           "initialize": 97,
           "notifications/initialized": 81,
@@ -3913,8 +3944,8 @@
           "api_v1_x402_ping": 5
         },
         "mcp_errors": {},
-        "total_paid_calls": 1,
-        "revenue_collected_usd": 0.001,
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
         "top_paths": {
           "/mcp": 307,
           "/api/v1/x402/ping": 86,
@@ -4376,10 +4407,62 @@
           "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
           "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)"
         ]
+      },
+      "1798233837": {
+        "total_requests": 41,
+        "page_and_discovery_hits": 11,
+        "mcp_hits": 11,
+        "x402_challenges_issued": 15,
+        "trial_calls_total": 0,
+        "trial_exhausted_402": 0,
+        "trial_endpoints": {},
+        "paid_endpoints": {},
+        "mcp_methods": {
+          "initialize": 4,
+          "notifications/initialized": 3,
+          "tools/list": 2,
+          "resources/list": 1,
+          "prompts/list": 1
+        },
+        "mcp_tool_calls": {},
+        "mcp_errors": {},
+        "total_paid_calls": 0,
+        "revenue_collected_usd": 0.0,
+        "top_paths": {
+          "/mcp": 11,
+          "/": 7,
+          "/api/v1/shield/batch-threat": 2,
+          "/api/v1/market/early-protocols": 2,
+          "/api/v1/market/funding-board": 2,
+          "/api/v1/market/signals-15m": 2,
+          "/api/v1/market/token-verdict": 2,
+          "/api/v1/audit/anchor": 1,
+          "/api/v1/x402/ping": 1,
+          "/llms.txt": 1,
+          "/openapi.json": 1,
+          "/.well-known/x402": 1,
+          "/.well-known/agent-card.json": 1,
+          "/api/v1/market/llm-compute-index": 1,
+          "/.env": 1
+        },
+        "recent_user_agents": [
+          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/14",
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+          "SentinelOracle/0.1 (+https://glimind.com/opt-out; liveness-only, never invokes t",
+          "alalanet-prober/1.0 (+https://alalanet.com/prober)",
+          "GenesisEdgeWarmup/1.0",
+          "SealKeeperBot/1.0 (+https://sealkeeper.run/checks)",
+          "node",
+          "lumiere-paycheck-prober/1.0 (+https://lumierepaycheck.org)",
+          "x402-observer/1.0 (uptime+trust monitor; +https://x402-trust.com/trust)",
+          "mcpbeat/0.1 (+https://mcpbeat.com/bot/; liveness check)",
+          "Go-http-client/2.0",
+          "Go-http-client/1.1"
+        ]
       }
     },
     "paid_endpoints": {
-      "/api/v1/x402/ping": 7
+      "/api/v1/x402/ping": 3
     }
   },
   "radar_opportunities": [
@@ -4507,10 +4590,10 @@
   "three_tracks": {
     "track_1_x402_gateway": {
       "name": "Activo Pasivo M2M (Genesis x402 Gateway)",
-      "status": "UNKNOWN",
-      "revenue_usd": 0.007,
-      "total_requests": 70067,
-      "mcp_hits": 20151
+      "status": "ONLINE",
+      "revenue_usd": 0.003,
+      "total_requests": 70108,
+      "mcp_hits": 20162
     },
     "track_2_zero_kyc_radar": {
       "name": "Radar Bounties Zero-KYC + Escrow On-Chain",
@@ -4537,10 +4620,23 @@
     }
   },
   "hermes_activity": {
-    "updated_at": "2026-12-25T20:56:38Z",
+    "updated_at": "2026-12-25T21:27:47Z",
     "mission": "Crecimiento autónomo continuo (Base USDC + Solana USDC) via x402 Gateway y Bounties Zero-KYC",
     "provider": "Python Autónomo (--no-agent · 0 tokens · 0% GPU)",
     "entries": [
+      {
+        "timestamp": "2026-12-25T21:27:47Z",
+        "job": "x402-optimizer",
+        "analyzed": "x402: 11 peticiones sesión (0 compras reales no-ping, 57.1% bots). Competencia x402dash líder: 141.45 ms (get-query). PRs distribución abiertos: 9 (punkpeye/awesome-mcp-servers#22480, punkpeye/awesome-remote-mcp-servers#7837). Bytex items with comments or state!=open: 12 [(1646, 'open', 2, 'feat(community): add Bollinger RSI mean-reversion '), (1707, 'open', 2, 'feat(examples): add Bybit spot sandbox config'), (1710, 'open', 2, 'feat(indicators): add Williams %R (WilliamsPercent'), (2048, 'open', 2, 'feat(community): add ADX EMA trend-following strat'), (2051, 'open', 2, 'feat(community): add Donchian MACD momentum breako'), (2201, 'open', 2, 'feat(community): add Keltner RSI trend-pullback st'), (2205, 'open', 2, 'feat(community): add Supertrend EMA continuation s'), (2211, 'open', 2, 'feat(community): add Ichimoku Cloud breakout strat'), (2212, 'open', 2, 'feat(community): add Parabolic SAR Aroon trend str'), (2284, 'open', 2, 'feat(community): add Linear Regression HMA trend s'), (2285, 'open', 2, 'feat(community): add CMO VWAP mean-reversion strat'), (2286, 'open', 2, 'feat(community): add OBV ROC DEMA breakout strateg')]",
+        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Warmed 7 paths | Cache HITs on pass 2: 6/7 | Avg Edge latency: 337.1 ms. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
+        "created_artifacts": [
+          "tools/hermes_continuous_engine.py",
+          "data/hermes_kpi_state.json",
+          "dashboard/data.json"
+        ],
+        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Warmed 7 paths | Cache HITs on pass 2: 6/7 | Avg Edge latency: 337.1 ms",
+        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
+      },
       {
         "timestamp": "2026-12-25T20:56:38Z",
         "job": "x402-optimizer",
@@ -4851,19 +4947,6 @@
           "dashboard/data.json"
         ],
         "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $48.66 | Pagos x402: 7 | Edge precalentado",
-        "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
-      },
-      {
-        "timestamp": "2026-12-24T16:13:14Z",
-        "job": "x402-optimizer",
-        "analyzed": "x402: 0 peticiones sesión (0 compras reales no-ping, 0.0% bots). Competencia x402dash líder: OK. PRs distribución abiertos: 0 (). Bytex 21 envíos sin cambios",
-        "improved_or_implemented": "Ciclo autónomo Python (0 tokens, 0% GPU) ejecutado: Edge precalentado. Actualizado benchmark en vivo de x402dash + BYTEX y sincronizados saldos on-chain.",
-        "created_artifacts": [
-          "tools/hermes_continuous_engine.py",
-          "data/hermes_kpi_state.json",
-          "dashboard/data.json"
-        ],
-        "kpi_snapshot": "Base: 48.663359 USDC | 4 Wallets: $70.98 | Pagos x402: 7 | Edge precalentado",
         "user_action_required": "Opcional: revisar alertas de distribución externa (x402-dist-03)"
       }
     ]

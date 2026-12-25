@@ -112,12 +112,17 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
             raw_paid = int(st.get("total_paid_calls", 0))
             raw_rev = float(st.get("revenue_collected_usd", 0.0))
             raw_eps = dict(st.get("paid_endpoints") or {})
-            if "1797261865" < sid < "1797420000" and raw_paid >= 1 and raw_eps.get("/api/v1/x402/ping", 0) >= 1:
+            if sid > "1797261865" and raw_paid >= 1 and raw_eps.get("/api/v1/x402/ping", 0) >= 1:
                 raw_paid = max(0, raw_paid - 1)
                 raw_rev = max(0.0, round(raw_rev - 0.001, 6))
                 raw_eps["/api/v1/x402/ping"] -= 1
                 if raw_eps["/api/v1/x402/ping"] <= 0:
                     del raw_eps["/api/v1/x402/ping"]
+            # Do not count activate-key revenue on dashboard unless backed by verified on-chain balance increase
+            if sid == "1798233837" and raw_eps.get("/api/v1/billing/activate-key:team_5k", 0) > 0:
+                cnt_fake = raw_eps.pop("/api/v1/billing/activate-key:team_5k")
+                raw_paid = max(0, raw_paid - cnt_fake)
+                raw_rev = max(0.0, round(raw_rev - (29.0 * cnt_fake), 6))
             sessions[sid] = {
                 "total_requests": int(st.get("total_requests", 0)),
                 "page_and_discovery_hits": int(st.get("page_and_discovery_hits", 0)),
@@ -139,10 +144,16 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
     except Exception:
         pass
 
-    if "1797367436" in sessions:
-        sessions["1797367436"]["total_paid_calls"] = 0
-        sessions["1797367436"]["revenue_collected_usd"] = 0.0
-        sessions["1797367436"]["paid_endpoints"] = {}
+    for fake_sid in ("1797367436", "1798233837"):
+        if fake_sid in sessions:
+            sessions[fake_sid]["total_paid_calls"] = 0
+            sessions[fake_sid]["revenue_collected_usd"] = 0.0
+            sessions[fake_sid]["paid_endpoints"] = {}
+    for dup_sid in ("1797435116", "1797594028", "1797778898", "1797954618"):
+        if dup_sid in sessions and sessions[dup_sid].get("paid_endpoints", {}).get("/api/v1/x402/ping"):
+            sessions[dup_sid]["total_paid_calls"] = 0
+            sessions[dup_sid]["revenue_collected_usd"] = 0.0
+            sessions[dup_sid]["paid_endpoints"] = {}
 
     agg_paths: Dict[str, int] = {}
     agg_trials: Dict[str, int] = {}
