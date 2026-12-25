@@ -408,11 +408,12 @@ class LiveX402MicroServiceServer:
                     timeout=6,
                 )
                 latest_hex = blk_resp.json().get("result") if blk_resp.status_code == 200 else None
-                if isinstance(latest_hex, str) and latest_hex.startswith("0x"):
-                    if int(latest_hex, 16) - int(tx_block_hex, 16) > 900:
-                        return {"ok": False, "error": "Base L2 transaction proof expired (>30 min old; replay rejected)"}
+                if not (isinstance(latest_hex, str) and latest_hex.startswith("0x")):
+                    return {"ok": False, "error": "Unable to verify Base L2 block freshness via RPC; please retry"}
+                if int(latest_hex, 16) - int(tx_block_hex, 16) > 900:
+                    return {"ok": False, "error": "Base L2 transaction proof expired (>30 min old; replay rejected)"}
             except Exception:
-                pass
+                return {"ok": False, "error": "Unable to verify Base L2 block freshness via RPC; please retry"}
 
         expected_to_topic = "0x" + self.OFFICIAL_SETTLEMENT_WALLET.lower().replace("0x", "").zfill(64)
         min_units = int(round(min_usdc_amount * 1_000_000))
@@ -1308,7 +1309,12 @@ class LiveX402MicroServiceServer:
         out_hash = hashlib.sha256(json.dumps(result, sort_keys=True, default=str).encode("utf-8")).hexdigest()
         ts = int(receipt_obj.get("timestamp") or time.time())
         canonical = f"{endpoint}|{in_hash}|{out_hash}|{ts}|{self.OFFICIAL_SETTLEMENT_WALLET}"
-        signing_key = os.getenv("GENESIS_RECEIPT_SECRET", self.OFFICIAL_SETTLEMENT_WALLET).encode("utf-8")
+        env_secret = os.getenv("GENESIS_RECEIPT_SECRET", "").strip()
+        if not env_secret:
+            if not getattr(self, "_ephemeral_receipt_secret", None):
+                self._ephemeral_receipt_secret = os.urandom(32).hex()
+            env_secret = self._ephemeral_receipt_secret
+        signing_key = env_secret.encode("utf-8")
         sig = hmac.new(signing_key, canonical.encode("utf-8"), hashlib.sha256).hexdigest()
         return {
             "receipt_id": f"rcpt_{sig[:16]}",
@@ -3707,6 +3713,12 @@ window.addEventListener('DOMContentLoaded', function() {{
             ],
         }
 
+    @app.get("/about", include_in_schema=False)
+    @app.get("/contact", include_in_schema=False)
+    @app.get("/team", include_in_schema=False)
+    def info_redirect_root():
+        return Response(status_code=302, headers={"Location": "/"})
+
     @app.get("/checkout/starter", include_in_schema=False)
     def checkout_starter_redirect():
         return Response(status_code=302, headers={"Location": "/?plan=team_5k#activateBox"})
@@ -5080,15 +5092,21 @@ window.addEventListener('DOMContentLoaded', function() {{
         required_usd = server_instance.credit_ledger.PLAN_PRICING_USD.get(plan, 15.0)
         if server_instance.verify_onchain:
             if tx_hash.startswith("0x") and len(tx_hash) == 66:
+                consumed_key = tx_hash
                 v = server_instance.verify_base_usdc_payment(tx_hash, required_usd)
             elif re.fullmatch(r"[0-9a-fA-F]{64}", tx_hash):
+                consumed_key = f"nano:{tx_hash.upper()}"
                 v = server_instance.verify_nano_xno_payment(tx_hash, required_usd)
             elif re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{80,96}", tx_hash):
+                consumed_key = f"solana:{tx_hash}"
                 v = server_instance.verify_solana_usdc_payment(tx_hash, required_usd)
             else:
                 return JSONResponse({"ok": False, "error": "Invalid tx_hash format"}, status_code=400)
             if not v.get("ok"):
                 return JSONResponse({"ok": False, "error": v.get("error", "Payment verification failed")}, status_code=402)
+            issued = server_instance.credit_ledger.issue_key_for_payment(plan=plan, tx_hash=tx_hash)
+            server_instance._mark_tx_consumed(consumed_key, f"/api/v1/billing/activate-key:{plan}", required_usd)
+            return JSONResponse(issued, status_code=200)
         issued = server_instance.credit_ledger.issue_key_for_payment(plan=plan, tx_hash=tx_hash)
         return JSONResponse(issued, status_code=200)
 
