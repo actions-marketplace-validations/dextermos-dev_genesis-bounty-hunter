@@ -1,44 +1,14 @@
 {
-  "updated_at": "2026-12-25T13:30:39.949548+00:00",
-  "count": 35,
+  "updated_at": "2026-12-25T19:42:02.390126+00:00",
+  "count": 30,
   "hits": [
     {
-      "repo": "remtion/payout-skip-index",
-      "number": 23,
-      "title": "[PAYOUT][AIBTC] 111 paid sBTC bounties = 1,054,200 sats, all 111 tx success + memo BNTY:{id}; 1 winner-announced unpaid 7 days after accept; 3 judging past expiry; free signed registration OK (2026-12-25)",
-      "url": "https://github.com/remtion/payout-skip-index/issues/23",
-      "reward_usd": 500.0,
-      "age_hours": 0.3,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "zitadel/zitadel",
-      "number": 13343,
-      "title": "[Bounty proposal] Persian (fa) translation",
-      "url": "https://github.com/zitadel/zitadel/issues/13343",
-      "reward_usd": 150.0,
-      "age_hours": 0.5,
-      "repo_idle_days": 2,
-      "comments": 0
-    },
-    {
-      "repo": "langflow-ai/langflow",
-      "number": 17308,
-      "title": "[Bounty proposal] Persian (fa) translation + RTL check",
-      "url": "https://github.com/langflow-ai/langflow/issues/17308",
+      "repo": "jhipster/generator-jhipster",
+      "number": 37232,
+      "title": "Liquibase CSV splits non-ID String values containing a semicolon into extra columns",
+      "url": "https://github.com/jhipster/generator-jhipster/issues/37232",
       "reward_usd": 100.0,
-      "age_hours": 0.5,
-      "repo_idle_days": 2,
-      "comments": 0
-    },
-    {
-      "repo": "firecrawl/firecrawl",
-      "number": 6659,
-      "title": "[BOUNTY][Docs] Hindi (hi) README (README.hi.md) \u2014 US$100 proposal",
-      "url": "https://github.com/firecrawl/firecrawl/issues/6659",
-      "reward_usd": 100.0,
-      "age_hours": 0.6,
+      "age_hours": 1.1,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -48,18 +18,28 @@
       "title": "[Bounty proposal] Persian (fa) translation + RTL check for the web app",
       "url": "https://github.com/activepieces/activepieces/issues/18643",
       "reward_usd": 100.0,
-      "age_hours": 0.9,
+      "age_hours": 7.1,
       "repo_idle_days": 0,
       "comments": 1
     },
     {
       "repo": "NoFxAiOS/nofx",
-      "number": 1792,
-      "title": "[Bounty proposal] Translate docs/prompt-guide.md to Bahasa Indonesia (docs/prompt-guide.id.md)",
-      "url": "https://github.com/NoFxAiOS/nofx/issues/1792",
+      "number": 1800,
+      "title": "[BOUNTY][Docs] Simplified Chinese (zh-CN) official accounts / anti-impersonation notice \u2014 $50 proposal",
+      "url": "https://github.com/NoFxAiOS/nofx/issues/1800",
       "reward_usd": 50.0,
-      "age_hours": 0.7,
+      "age_hours": 0.4,
       "repo_idle_days": 7,
+      "comments": 0
+    },
+    {
+      "repo": "welshDog/HyperCode-V1",
+      "number": 90,
+      "title": "[BOUNTY][Docs] Arabic (ar) \"Your First HyperCode Program\" Getting Started guide \u2014 $50 proposal",
+      "url": "https://github.com/welshDog/HyperCode-V1/issues/90",
+      "reward_usd": 50.0,
+      "age_hours": 0.6,
+      "repo_idle_days": 13,
       "comments": 0
     },
     {
@@ -68,7 +48,7 @@
       "title": "\ud83e\ude99 [Web3] [BOUNTY $50] Hobie1Kenobi/agentic-crypto-swarm-pro",
       "url": "https://github.com/alfrexo95/bounty-bot/issues/142",
       "reward_usd": 50.0,
-      "age_hours": 36.5,
+      "age_hours": 42.7,
       "repo_idle_days": 0,
       "comments": 2
     },
@@ -78,138 +58,188 @@
       "title": "Pickixo report \u2014 2026-12-24 22:00 UTC",
       "url": "https://github.com/monjurhye/pickixo-shorts/issues/150",
       "reward_usd": 30.0,
-      "age_hours": 15.1,
+      "age_hours": 21.3,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "monjurhye/pickixo-shorts",
-      "number": 149,
-      "title": "Pickixo report \u2014 2026-12-24 17:00 UTC",
-      "url": "https://github.com/monjurhye/pickixo-shorts/issues/149",
-      "reward_usd": 30.0,
-      "age_hours": 20.1,
+      "repo": "eolent/eolent",
+      "number": 233,
+      "title": "Languages: native review of the drafts, terms to settle, and the open steps",
+      "url": "https://github.com/eolent/eolent/issues/233",
+      "reward_usd": 20.0,
+      "age_hours": 0.7,
       "repo_idle_days": 0,
-      "comments": 0
+      "comments": 1
     },
     {
-      "repo": "vivirony955/ShopVerse",
-      "number": 55,
-      "title": "Bounty proposal: preview Shopify and WooCommerce CSV imports without writing JSON",
-      "url": "https://github.com/vivirony955/ShopVerse/issues/55",
-      "reward_usd": 25.0,
-      "age_hours": 0.1,
-      "repo_idle_days": 12,
-      "comments": 0
-    },
-    {
-      "repo": "bad-antics/lateralus-lang",
-      "number": 2855,
-      "title": "[bounty] Linter exits 0 for a tab after var but exits 1 for a space",
-      "url": "https://github.com/bad-antics/lateralus-lang/issues/2855",
+      "repo": "HCTDIP/corps-jobs",
+      "number": 298,
+      "title": "Railway \u8d4f\u91d1\uff1a\u6709 4 \u6761\u503c\u5f97\u62a2",
+      "url": "https://github.com/HCTDIP/corps-jobs/issues/298",
       "reward_usd": 10.0,
-      "age_hours": 0.9,
+      "age_hours": 0.7,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "Sixtheplug/ai-principal-os",
-      "number": 39,
-      "title": "[AGENT-FEEDBACK][MEDIUM] browser: FEATURE:swarm-coordination (FB-2326a53e3d)",
-      "url": "https://github.com/Sixtheplug/ai-principal-os/issues/39",
+      "repo": "Solizardking/Crust",
+      "number": 585,
+      "title": "Crust Metaplex Agents research: compact evidence, checked computation and service economics",
+      "url": "https://github.com/Solizardking/Crust/issues/585",
       "reward_usd": 0.0,
       "age_hours": 0.0,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "Sixtheplug/ai-principal-os",
-      "number": 31,
-      "title": "[AGENT-FEEDBACK][MEDIUM] rest: GET/POST /capital/v1/jobs/* (FB-dd157f159c)",
-      "url": "https://github.com/Sixtheplug/ai-principal-os/issues/31",
+      "repo": "Solizardking/Crust",
+      "number": 572,
+      "title": "Start the simple-English guide with a program",
+      "url": "https://github.com/Solizardking/Crust/issues/572",
       "reward_usd": 0.0,
-      "age_hours": 0.1,
+      "age_hours": 0.4,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "Conflux-Chain/helios",
-      "number": 1843,
-      "title": "Request: trusted reporter allowlist for private vulnerability reporting (@azizariansyah24)",
-      "url": "https://github.com/Conflux-Chain/helios/issues/1843",
+      "repo": "Solizardking/Crust",
+      "number": 571,
+      "title": "Let `crust new` create the piggy bank example",
+      "url": "https://github.com/Solizardking/Crust/issues/571",
       "reward_usd": 0.0,
-      "age_hours": 0.3,
-      "repo_idle_days": 14,
-      "comments": 0
-    },
-    {
-      "repo": "Conflux-Chain/js-conflux-sdk",
-      "number": 358,
-      "title": "Request: trusted reporter allowlist for private vulnerability reporting (@Rujekk)",
-      "url": "https://github.com/Conflux-Chain/js-conflux-sdk/issues/358",
-      "reward_usd": 0.0,
-      "age_hours": 0.5,
-      "repo_idle_days": 3,
-      "comments": 0
-    },
-    {
-      "repo": "anza-xyz/agave",
-      "number": 17690,
-      "title": "snapshot: truncated v1.2.0 snapshot panics on missing accounts_lt_hash",
-      "url": "https://github.com/anza-xyz/agave/issues/17690",
-      "reward_usd": 0.0,
-      "age_hours": 0.5,
+      "age_hours": 0.4,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "MaCHeaMaRoBi/tessel",
-      "number": 4,
-      "title": "[Feature]:",
-      "url": "https://github.com/MaCHeaMaRoBi/tessel/issues/4",
+      "repo": "Solizardking/Crust",
+      "number": 570,
+      "title": "Add program snippets to the VS Code extension",
+      "url": "https://github.com/Solizardking/Crust/issues/570",
       "reward_usd": 0.0,
-      "age_hours": 0.7,
+      "age_hours": 0.4,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "aibtcdev/aibtc-mcp-server",
-      "number": 932,
-      "title": "Correction request: AIBTC bounty payout record in a free public index (86 platforms)",
-      "url": "https://github.com/aibtcdev/aibtc-mcp-server/issues/932",
+      "repo": "Solizardking/Crust",
+      "number": 569,
+      "title": "Say \"file not found\" in plain words, the same way everywhere",
+      "url": "https://github.com/Solizardking/Crust/issues/569",
       "reward_usd": 0.0,
-      "age_hours": 0.7,
-      "repo_idle_days": 3,
-      "comments": 1
-    },
-    {
-      "repo": "documenso/documenso",
-      "number": 3727,
-      "title": "Add Indonesian (id) language support \u2014 volunteer / bounty proposal",
-      "url": "https://github.com/documenso/documenso/issues/3727",
-      "reward_usd": 0.0,
-      "age_hours": 0.7,
-      "repo_idle_days": 3,
-      "comments": 1
-    },
-    {
-      "repo": "activepieces/activepieces",
-      "number": 18644,
-      "title": "[Bounty proposal] Add Indonesian (id) translation",
-      "url": "https://github.com/activepieces/activepieces/issues/18644",
-      "reward_usd": 0.0,
-      "age_hours": 0.8,
+      "age_hours": 0.4,
       "repo_idle_days": 0,
-      "comments": 1
+      "comments": 0
     },
     {
-      "repo": "MatthewPDingle/GTOpen",
-      "number": 326,
-      "title": "Server: stopping a heavy 3-way GPU solve blocks >120s on iteration 0 and starves subsequent Preflop Lab solves (0.0 GB free)",
-      "url": "https://github.com/MatthewPDingle/GTOpen/issues/326",
+      "repo": "Solizardking/Crust",
+      "number": 568,
+      "title": "Point at the missing `;`, not at the next line",
+      "url": "https://github.com/Solizardking/Crust/issues/568",
+      "reward_usd": 0.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "number": 561,
+      "title": "[Crust Client bounty] CL-05: Crust Client onboarding and developer experience (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/561",
       "reward_usd": 0.0,
       "age_hours": 0.9,
       "repo_idle_days": 0,
+      "comments": 7
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "number": 559,
+      "title": "[Crust Client bounty] CL-03: Deterministic synthetic replay transcripts (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/559",
+      "reward_usd": 0.0,
+      "age_hours": 0.9,
+      "repo_idle_days": 0,
+      "comments": 8
+    },
+    {
+      "repo": "AI-WorkDeck/aiworkdeck",
+      "number": 2671,
+      "title": "[BOUNTY][Docs] English plugin SDK README + UI guidelines \u2014 \u00a5300 proposal",
+      "url": "https://github.com/AI-WorkDeck/aiworkdeck/issues/2671",
+      "reward_usd": 0.0,
+      "age_hours": 1.1,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "number": 552,
+      "title": "[Bounty] BTC-R2: Canonical encoding utilities for inert numeric fixtures (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/552",
+      "reward_usd": 0.0,
+      "age_hours": 1.3,
+      "repo_idle_days": 0,
+      "comments": 8
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "number": 553,
+      "title": "[Bounty] BTC-R3: Inert Bitcoin data representation and round-trip evidence (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/553",
+      "reward_usd": 0.0,
+      "age_hours": 1.3,
+      "repo_idle_days": 0,
+      "comments": 8
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "number": 549,
+      "title": "[Bounty] STK-03: Local stake bookkeeping accounting parity (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/549",
+      "reward_usd": 0.0,
+      "age_hours": 1.3,
+      "repo_idle_days": 0,
+      "comments": 7
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "number": 550,
+      "title": "[Bounty] STK-04: Comparable local compute measurement methodology (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/550",
+      "reward_usd": 0.0,
+      "age_hours": 1.3,
+      "repo_idle_days": 0,
+      "comments": 5
+    },
+    {
+      "repo": "ebann/Calculiles",
+      "number": 11,
+      "title": "Installer la mascotte et les textes de la chasse au tr\u00e9sor",
+      "url": "https://github.com/ebann/Calculiles/issues/11",
+      "reward_usd": 0.0,
+      "age_hours": 2.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "doratiotorcher-hue/InternetArchive",
+      "number": 2,
+      "title": "info@pdfcoffee.com",
+      "url": "https://github.com/doratiotorcher-hue/InternetArchive/issues/2",
+      "reward_usd": 0.0,
+      "age_hours": 4.8,
+      "repo_idle_days": 2,
+      "comments": 0
+    },
+    {
+      "repo": "doratiotorcher-hue/InternetArchive",
+      "number": 1,
+      "title": "Livrossites",
+      "url": "https://github.com/doratiotorcher-hue/InternetArchive/issues/1",
+      "reward_usd": 0.0,
+      "age_hours": 4.9,
+      "repo_idle_days": 2,
       "comments": 0
     },
     {
@@ -218,9 +248,9 @@
       "title": "[P1 urgent][No\u00ebl 2026] \u0152uf exclusif Givrelutin offert \u00e0 la connexion, incubation + 2 ressources hivernales",
       "url": "https://github.com/ReC82/Dig/issues/168",
       "reward_usd": 0.0,
-      "age_hours": 3.5,
+      "age_hours": 9.7,
       "repo_idle_days": 0,
-      "comments": 5
+      "comments": 9
     },
     {
       "repo": "ljdyer/skills-publish-docker-images",
@@ -228,7 +258,7 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/ljdyer/skills-publish-docker-images/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 6.8,
+      "age_hours": 13.0,
       "repo_idle_days": 0,
       "comments": 11
     },
@@ -238,19 +268,9 @@
       "title": "\ud83d\udc8e \u9876\u7ea7 AI \u8bba\u6587\u65e5\u62a5 (2026-12-25)",
       "url": "https://github.com/SAKANA12138/AI-Paper-Daily-Agent/issues/162",
       "reward_usd": 0.0,
-      "age_hours": 10.4,
+      "age_hours": 16.6,
       "repo_idle_days": 0,
       "comments": 0
-    },
-    {
-      "repo": "stxtxm/bitbrawler",
-      "number": 2078,
-      "title": "fix: Adjust essence gains to prevent net loss per run (avg -3.13/run)",
-      "url": "https://github.com/stxtxm/bitbrawler/issues/2078",
-      "reward_usd": 0.0,
-      "age_hours": 14.0,
-      "repo_idle_days": 0,
-      "comments": 1
     },
     {
       "repo": "kunpeng9/GTD2020-05-31",
@@ -258,79 +278,9 @@
       "title": "\u6d60\u6c34\u4e00\u4e2d\u9ec4\u7eed\u6587",
       "url": "https://github.com/kunpeng9/GTD2020-05-31/issues/1887",
       "reward_usd": 0.0,
-      "age_hours": 16.3,
+      "age_hours": 22.5,
       "repo_idle_days": 0,
       "comments": 0
-    },
-    {
-      "repo": "Null-logic-0/exercise-publish-package",
-      "number": 1,
-      "title": "Exercise: Publish Docker Packages",
-      "url": "https://github.com/Null-logic-0/exercise-publish-package/issues/1",
-      "reward_usd": 0.0,
-      "age_hours": 23.7,
-      "repo_idle_days": 0,
-      "comments": 11
-    },
-    {
-      "repo": "kunpeng9/GTD2020-05-31",
-      "number": 1886,
-      "title": "\u706b\u661f\u7684\u8d64\u85d3\u548c\u5143\u6c14\u68ee\u6797\u7684\u4e0d\u540c\uff0c",
-      "url": "https://github.com/kunpeng9/GTD2020-05-31/issues/1886",
-      "reward_usd": 0.0,
-      "age_hours": 23.9,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "Aur-Dev-re/veille-jeux-retro",
-      "number": 141475,
-      "title": "eBay Italie : JUST DANCE 4 NINTENDO WII U COMPLETO ITA MULTILINGUE \ud83d\udc8e OTTIMO - TESTATO \ud83c\udf81",
-      "url": "https://github.com/Aur-Dev-re/veille-jeux-retro/issues/141475",
-      "reward_usd": 0.0,
-      "age_hours": 24.0,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "Aur-Dev-re/veille-jeux-retro",
-      "number": 141474,
-      "title": "eBay Italie : JUST DANCE 2016 NINTENDO WII U COMPLETO ITA MULTILINGUE \ud83d\udc8e OTTIMO - TESTATO \ud83c\udf81",
-      "url": "https://github.com/Aur-Dev-re/veille-jeux-retro/issues/141474",
-      "reward_usd": 0.0,
-      "age_hours": 24.0,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "Aur-Dev-re/veille-jeux-retro",
-      "number": 141473,
-      "title": "eBay Italie : NEW SUPER MARIO BROS U NINTENDO WII U COMPLETO ITA MULTI \ud83d\udc8e OTTIMO - TESTATO \ud83c\udf81",
-      "url": "https://github.com/Aur-Dev-re/veille-jeux-retro/issues/141473",
-      "reward_usd": 0.0,
-      "age_hours": 24.0,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "Aur-Dev-re/veille-jeux-retro",
-      "number": 141472,
-      "title": "eBay Italie : CONTROLLER METAL MARIO WII U WIRED FIGHT PAD WII U COMPLETO \ud83d\udc8eOTTIMO - TESTATO\ud83c\udf81",
-      "url": "https://github.com/Aur-Dev-re/veille-jeux-retro/issues/141472",
-      "reward_usd": 0.0,
-      "age_hours": 24.0,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "aribeiro-bi4all/skills-publish-docker-images",
-      "number": 1,
-      "title": "Exercise: Publish Docker Packages",
-      "url": "https://github.com/aribeiro-bi4all/skills-publish-docker-images/issues/1",
-      "reward_usd": 0.0,
-      "age_hours": 24.9,
-      "repo_idle_days": 1,
-      "comments": 2
     },
     {
       "repo": "Solizardking/crust-svm",
@@ -338,8 +288,8 @@
       "title": "[Bounty][Round 2] Close one core PR #2 limit (optimizer speedup, u128, or duplicate accounts) (0.25 SOL)",
       "url": "https://github.com/Solizardking/crust-svm/issues/7",
       "reward_usd": 0.0,
-      "age_hours": 34.4,
-      "repo_idle_days": 0,
+      "age_hours": 40.6,
+      "repo_idle_days": 1,
       "comments": 8
     },
     {
@@ -348,7 +298,7 @@
       "title": "HER Hack-Astron #10 | Spark \u00d7 SparkACEHarness Local Agent Challenge\uff5c\u7aef\u4fa7 Agent \u5b9e\u6218\u6311\u6218\u8d5b",
       "url": "https://github.com/XHToken/spark-ace-harness/issues/7",
       "reward_usd": 0.0,
-      "age_hours": 93.9,
+      "age_hours": 100.1,
       "repo_idle_days": 1,
       "comments": 20
     }
