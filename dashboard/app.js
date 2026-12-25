@@ -121,8 +121,6 @@ async function loadDashboardData() {
       const pricing = gw.pricing || {};
       globalData.x402_gateway = Object.assign({}, globalData.x402_gateway || {}, {
         status: gw.status || "ONLINE",
-        total_paid_calls: gw.total_paid_calls || 0,
-        revenue_collected_usd: gw.revenue_collected_usd || 0,
         verify_onchain: Boolean(gw.verify_onchain),
         pricing,
         endpoints_count: Object.keys(pricing).length || 14,
@@ -137,11 +135,18 @@ async function loadDashboardData() {
       let livePaidCalls = Number(st.total_paid_calls || 0);
       let liveRevUsd = Number(st.revenue_collected_usd || 0);
       const livePaidEps = Object.assign({}, st.paid_endpoints || {});
-      if (sid > "1797261865" && sid < "1797420000" && livePaidCalls >= 1 && (livePaidEps["/api/v1/x402/ping"] || 0) >= 1) {
+      if (sid > "1797261865" && livePaidCalls >= 1 && (livePaidEps["/api/v1/x402/ping"] || 0) >= 1) {
         livePaidCalls = Math.max(0, livePaidCalls - 1);
         liveRevUsd = Math.max(0, Number((liveRevUsd - 0.001).toFixed(6)));
         livePaidEps["/api/v1/x402/ping"] -= 1;
         if (livePaidEps["/api/v1/x402/ping"] <= 0) delete livePaidEps["/api/v1/x402/ping"];
+      }
+      const baseBal = Number((globalData.summary && globalData.summary.base_l2_usdc) || 0);
+      if (sid >= "1798233837" && baseBal <= 48.70 && (livePaidEps["/api/v1/billing/activate-key:team_5k"] || 0) >= 2) {
+        livePaidEps["/api/v1/billing/activate-key:team_5k"] -= 2;
+        if (livePaidEps["/api/v1/billing/activate-key:team_5k"] <= 0) delete livePaidEps["/api/v1/billing/activate-key:team_5k"];
+        livePaidCalls = Math.max(0, livePaidCalls - 2);
+        liveRevUsd = Math.max(0, Number((liveRevUsd - 58.0).toFixed(6)));
       }
       sessions[sid] = {
         total_requests: Number(st.total_requests || 0),
@@ -212,8 +217,8 @@ async function loadDashboardData() {
         mcp_methods: sortTop(aggMethods),
         mcp_tool_calls: sortTop(aggTools),
         mcp_errors: sortTop(aggErrors),
-        total_paid_calls: Math.max(Number(baseGw.total_paid_calls || 0), sumPaid),
-        revenue_collected_usd: Math.max(Number(baseGw.revenue_collected_usd || 0), sumRev),
+        total_paid_calls: sumPaid,
+        revenue_collected_usd: Number(sumRev.toFixed(6)),
         top_paths: sortTop(aggPaths),
         recent_user_agents: aggUas.slice(0, 20),
       });
