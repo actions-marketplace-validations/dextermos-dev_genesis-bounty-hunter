@@ -118,11 +118,13 @@ def sync_dashboard_live(data_path: str = DATA_JSON_PATH) -> Dict[str, Any]:
                 raw_eps["/api/v1/x402/ping"] -= 1
                 if raw_eps["/api/v1/x402/ping"] <= 0:
                     del raw_eps["/api/v1/x402/ping"]
-            # Do not count activate-key revenue on dashboard unless backed by verified on-chain balance increase
-            if sid == "1798233837" and raw_eps.get("/api/v1/billing/activate-key:team_5k", 0) > 0:
-                cnt_fake = raw_eps.pop("/api/v1/billing/activate-key:team_5k")
-                raw_paid = max(0, raw_paid - cnt_fake)
-                raw_rev = max(0.0, round(raw_rev - (29.0 * cnt_fake), 6))
+            # Do not count Render's pre-existing 2x team_5k ($58) baseline unless Base USDC balance actually increased above $48.70
+            if sid >= "1798233837" and usdc_base <= 48.70 and raw_eps.get("/api/v1/billing/activate-key:team_5k", 0) >= 2:
+                raw_eps["/api/v1/billing/activate-key:team_5k"] -= 2
+                if raw_eps["/api/v1/billing/activate-key:team_5k"] <= 0:
+                    del raw_eps["/api/v1/billing/activate-key:team_5k"]
+                raw_paid = max(0, raw_paid - 2)
+                raw_rev = max(0.0, round(raw_rev - 58.0, 6))
             sessions[sid] = {
                 "total_requests": int(st.get("total_requests", 0)),
                 "page_and_discovery_hits": int(st.get("page_and_discovery_hits", 0)),

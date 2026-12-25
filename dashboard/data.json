@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-25T21:32:03.460081+00:00",
+  "updated_at": "2026-12-25T21:34:47.731822+00:00",
   "summary": {
-    "total_liquid_usd": 70.79,
+    "total_liquid_usd": 70.83,
     "base_l2_usdc": 48.664359,
     "active_eval_usd": 0,
     "cycle_pending_usd": 425.0,
     "historical_settled_usdc": 47.03,
     "zero_kyc_compliance": "100% Estricto",
-    "last_audit": "2026-12-25T21:32:03.460081+00:00",
+    "last_audit": "2026-12-25T21:34:47.731822+00:00",
     "active_pipeline_count": 10,
     "active_pipeline_usd": 425.0,
     "virtuals_acp_seller": {
@@ -17,7 +17,7 @@
     }
   },
   "wallet_audit": {
-    "total_liquid_usd": 70.79,
+    "total_liquid_usd": 70.83,
     "settlement_wallet_0x8366": {
       "address": "0x8366bCe3a2D379De7656D7A67015789FaF999f20",
       "network": "Base L2 / Ethereum",
@@ -38,7 +38,7 @@
       "usdc_base": 0.049,
       "bnb_bsc": 0.044489,
       "eth_base": 0.0,
-      "total_usd": 20.78
+      "total_usd": 20.82
     },
     "secundaria_wallet_0x5fdF8": {
       "address": "0x5fdF8ee103052648a2c654CD2ce99a1b07B1bfd6",
@@ -64,7 +64,7 @@
       {
         "name": "Principal",
         "address": "0xe1A55a0F760D9B6188D7f31304A5F751d82dd7a1",
-        "total_usd": 20.78,
+        "total_usd": 20.82,
         "detail": "BSC 0.044489 BNB · Base 0.0490 USDC"
       },
       {
@@ -231,10 +231,10 @@
     "stats_url": "https://genesis-x402-gateway.onrender.com/stats",
     "total_paid_calls": 3,
     "revenue_collected_usd": 0.003,
-    "total_requests": 70108,
+    "total_requests": 70110,
     "page_and_discovery_hits": 7384,
     "mcp_hits": 20162,
-    "x402_challenges_issued": 37330,
+    "x402_challenges_issued": 37332,
     "trial_calls_total": 55,
     "trial_exhausted_402": 27,
     "trial_endpoints": {
@@ -350,7 +350,7 @@
       "/api/v1/agent/injection-check": 1581,
       "/api/v1/agent/web-extract": 1572,
       "/api/v1/agent/web-search": 1561,
-      "/api/v1/shield/threat": 1554,
+      "/api/v1/shield/threat": 1556,
       "/api/v1/market/token-verdict": 1550,
       "/api/v1/market/funding-board": 1506,
       "/api/v1/market/early-protocols": 1497,
@@ -4409,10 +4409,10 @@
         ]
       },
       "1798233837": {
-        "total_requests": 41,
+        "total_requests": 43,
         "page_and_discovery_hits": 11,
         "mcp_hits": 11,
-        "x402_challenges_issued": 15,
+        "x402_challenges_issued": 17,
         "trial_calls_total": 0,
         "trial_exhausted_402": 0,
         "trial_endpoints": {},
@@ -4436,14 +4436,14 @@
           "/api/v1/market/funding-board": 2,
           "/api/v1/market/signals-15m": 2,
           "/api/v1/market/token-verdict": 2,
+          "/api/v1/shield/threat": 2,
           "/api/v1/audit/anchor": 1,
           "/api/v1/x402/ping": 1,
           "/llms.txt": 1,
           "/openapi.json": 1,
           "/.well-known/x402": 1,
           "/.well-known/agent-card.json": 1,
-          "/api/v1/market/llm-compute-index": 1,
-          "/.env": 1
+          "/api/v1/market/llm-compute-index": 1
         },
         "recent_user_agents": [
           "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/14",
@@ -4592,7 +4592,7 @@
       "name": "Activo Pasivo M2M (Genesis x402 Gateway)",
       "status": "ONLINE",
       "revenue_usd": 0.003,
-      "total_requests": 70108,
+      "total_requests": 70110,
       "mcp_hits": 20162
     },
     "track_2_zero_kyc_radar": {
