@@ -3336,14 +3336,17 @@ def create_fastapi_app(verify_onchain: bool = True):
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Genesis Sovereign x402 Gateway &mdash; AEO Auditor, B2B Enrichment &amp; Web3 Security APIs</title>
-<meta name="description" content="Zero-KYC pay-per-request SaaS & MCP APIs settled in USDC on Base L2: AEO AI-Readiness Auditor, B2B Domain Enrichment, Web3 Security Firewall, and n8n automation.">
-<meta property="og:title" content="Genesis Sovereign x402 Gateway — AEO Auditor & AI Agent APIs">
+<link rel="canonical" href="https://genesis-x402-edge.dextermos-485.workers.dev/">
+<title>Genesis x402 — AEO Audit, B2B &amp; Web3 APIs</title>
+<meta name="description" content="Zero-KYC pay-per-request SaaS & MCP APIs settled in USDC on Base L2: AEO AI-Readiness Auditor, B2B Enrichment, Web3 Security & n8n tools.">
+<meta property="og:title" content="Genesis x402 — AEO Audit & AI Agent APIs">
+<meta property="og:description" content="Zero-KYC pay-per-request SaaS & MCP APIs settled in USDC on Base L2: AEO AI-Readiness Auditor, B2B Enrichment, Web3 Security & n8n tools.">
 <meta property="og:image" content="https://genesis-x402-edge.dextermos-485.workers.dev/logo.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/jpeg" href="/logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<script type="application/ld+json">{{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Genesis Sovereign x402 Gateway","applicationCategory":"DeveloperApplication","operatingSystem":"Web, MCP, n8n","offers":{{"@type":"Offer","price":"0.001","priceCurrency":"USD"}}}}</script>
+<script type="application/ld+json">{{"@context":"https://schema.org","@graph":[{{"@type":"SoftwareApplication","name":"Genesis Sovereign x402 Gateway","url":"https://genesis-x402-edge.dextermos-485.workers.dev/","applicationCategory":"DeveloperApplication","operatingSystem":"Web, MCP, n8n","offers":{{"@type":"Offer","price":"0.001","priceCurrency":"USD"}}}},{{"@type":"Organization","name":"Genesis Sovereign x402","url":"https://genesis-x402-edge.dextermos-485.workers.dev/","sameAs":["https://github.com/dextermos-dev","https://ai.lounge.ai/@dextermos","https://www.npmjs.com/package/@dextermos/genesis-x402-mcp"]}}]}}</script>
 <style>
 :root{{--bg:#060b14;--surface:#0d1526;--surface2:#111c33;--border:rgba(56,189,248,0.16);--text:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8;--emerald:#10b981;--amber:#f59e0b}}
 *{{box-sizing:border-box}}
