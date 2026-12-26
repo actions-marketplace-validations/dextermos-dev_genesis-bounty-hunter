@@ -3446,6 +3446,16 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
         <button class="btn btn-ghost" style="padding:7px 12px;font-size:12px;border-color:rgba(56,189,248,0.4);color:#7dd3fc" onclick="subscribeAeoAlert()">Notify Me Monthly</button>
         <span id="alertStatus" style="color:#34d399"></span>
       </div>
+      <details style="margin-top:6px">
+        <summary style="font-size:11.5px;color:var(--muted);cursor:pointer">See sample monthly alert email</summary>
+        <pre style="margin-top:6px;font-size:11.5px">Subject: [AEO Alert] yourdomain.com dropped from 85 (B) to 60 (C) — ClaudeBot blocked
+What changed: robots.txt now blocks ClaudeBot &amp; PerplexityBot; /docs/pricing lost dateModified JSON-LD.
+Exact fix for /robots.txt:
+User-agent: ClaudeBot
+Allow: /
+User-agent: PerplexityBot
+Allow: /</pre>
+      </details>
     </div>
   </section>
 
@@ -3806,6 +3816,19 @@ window.addEventListener('DOMContentLoaded', function() {{
     def info_redirect_root():
         return Response(status_code=302, headers={"Location": "/"})
 
+    @app.get("/swagger.json", include_in_schema=False)
+    def swagger_redirect():
+        return Response(status_code=302, headers={"Location": "/openapi.json"})
+
+    @app.get("/version", include_in_schema=False)
+    @app.get("/info", include_in_schema=False)
+    def version_redirect():
+        return Response(status_code=302, headers={"Location": "/health"})
+
+    @app.get("/metrics", include_in_schema=False)
+    def metrics_redirect():
+        return Response(status_code=302, headers={"Location": "/stats"})
+
     @app.get("/checkout/starter", include_in_schema=False)
     def checkout_starter_redirect():
         return Response(status_code=302, headers={"Location": "/?plan=team_5k#activateBox"})
@@ -3944,6 +3967,8 @@ window.addEventListener('DOMContentLoaded', function() {{
                 f"<input name='em' type='email' placeholder='you@company.com' style='width:220px'/>"
                 f"<button class='btn' style='background:#1e293b;color:#7dd3fc' type='submit'>Notify Me Monthly</button>"
                 f"<span id='t_alert_st' style='margin-left:10px;font-size:12.5px'></span>"
+                f"<details style='margin-top:8px'><summary style='font-size:12px;color:#94a3b8;cursor:pointer'>See sample monthly alert email</summary>"
+                f"<pre style='margin-top:6px;padding:10px;border-radius:8px;background:#070d19;border:1px solid #1e293b;font-size:11.5px;color:#cbd5e1;overflow-x:auto'>Subject: [AEO Alert] yourdomain.com dropped from 85 (B) to 60 (C) — ClaudeBot blocked\nWhat changed: robots.txt blocks ClaudeBot &amp; PerplexityBot; /docs/pricing lost dateModified JSON-LD.\nExact fix: User-agent: ClaudeBot\\nAllow: /</pre></details>"
                 f"</form>"
                 f"<div style='margin-top:16px;font-size:13px'><a style='color:#34d399;margin-right:14px' href='/'>Full Side-by-Side Auditor</a>"
                 f"<a style='color:#94a3b8;margin-right:14px' href='/api/v1/sample/agent/aeo-audit'>Free JSON Schema Sample ($0)</a>"
