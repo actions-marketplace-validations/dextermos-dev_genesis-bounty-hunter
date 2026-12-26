@@ -3532,7 +3532,8 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
       </select>
       <button class="btn btn-emerald" onclick="payWithBaseWallet()">Pay with Wallet (Base USDC)</button>
       <button class="btn btn-ghost" onclick="togglePayQr()">Mobile QR (Base / Solana)</button>
-      <a class="btn btn-ghost" href="https://jumper.exchange/?toChain=8453&amp;toToken=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener" onclick="trackFunnel('card_bridge_click')">Bridge / Swap to Base USDC &rarr;</a>
+      <a class="btn btn-ghost" href="https://pay.coinbase.com/buy/select-asset?addresses=%7B%22{server_instance.OFFICIAL_SETTLEMENT_WALLET}%22%3A%5B%22base%22%5D%7D&amp;assets=%5B%22USDC%22%5D" target="_blank" rel="noopener" onclick="trackFunnel('card_onramp_click')">Card / Apple Pay &rarr; Base USDC</a>
+      <a class="btn btn-ghost" href="https://jumper.exchange/?toChain=8453&amp;toToken=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener" onclick="trackFunnel('card_bridge_click')">Bridge / Swap &rarr;</a>
     </div>
     <div id="active_key_banner" style="display:none;margin-top:10px;padding:8px 12px;border-radius:8px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);font-size:12px;color:#34d399"></div>
     <div id="qr_box" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:#070d19;border:1px solid rgba(148,163,184,0.2)"></div>
