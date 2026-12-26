@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-25T23:52:04.782428+00:00",
+  "updated_at": "2026-12-26T05:37:39.769316+00:00",
   "endpoints_live": 36,
   "x402dash_indexed": 0,
   "metrics": {
-    "real_api_and_mcp_hits": 413,
+    "real_api_and_mcp_hits": 1802,
     "paid_calls": 2,
     "revenue_usd": 58.0,
-    "paid_conversion_pct": 0.4843,
-    "mcp_tools_list": 21,
-    "mcp_tools_call": 4,
-    "mcp_call_ratio_pct": 19.05,
+    "paid_conversion_pct": 0.111,
+    "mcp_tools_list": 96,
+    "mcp_tools_call": 9,
+    "mcp_call_ratio_pct": 9.38,
     "trial_calls_total": 0,
-    "not_found_hits": 18
+    "not_found_hits": 24
   },
   "gaps": {
     "non_get_query_count": 0,
@@ -30,7 +30,8 @@
     ]
   },
   "recommendations": [
-    "Inspect 18 404 hits in /stats to capture missing discovery/API paths.",
-    "36 endpoints not yet registered on x402dash.com (next batch: ['/api/v1/x402/ping', '/api/v1/agent/injection-check', '/api/v1/agent/web-search'])."
+    "Inspect 24 404 hits in /stats to capture missing discovery/API paths.",
+    "36 endpoints not yet registered on x402dash.com (next batch: ['/api/v1/x402/ping', '/api/v1/agent/injection-check', '/api/v1/agent/web-search']).",
+    "MCP tools/call ratio is 9.38% (9/96); sharpen top tool descriptions."
   ]
 }
