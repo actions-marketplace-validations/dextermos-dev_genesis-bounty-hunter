@@ -1,14 +1,24 @@
 {
-  "updated_at": "2026-12-25T23:51:22.472077+00:00",
-  "count": 28,
+  "updated_at": "2026-12-26T05:37:01.850225+00:00",
+  "count": 33,
   "hits": [
     {
-      "repo": "relayhop/ClaudeEarnSelf-runtime",
-      "number": 1358,
-      "title": "[demand] high-priority 2026-12-25T22:08",
-      "url": "https://github.com/relayhop/ClaudeEarnSelf-runtime/issues/1358",
+      "repo": "Bx1-dev/bounty-board",
+      "number": 133,
+      "title": "[BOUNTY $10000] turfin-logic/bounty-finder-bot#10 \u2014 \ud83d\udee1\ufe0f [BOUNTY PATROL]: Etsy (1 HIGH/CRIT candidates | $10,000)",
+      "url": "https://github.com/Bx1-dev/bounty-board/issues/133",
+      "reward_usd": 10000.0,
+      "age_hours": 0.3,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "go-gitea/gitea",
+      "number": 41179,
+      "title": "[Proposal] Complete zh-CN translation on Crowdin (116 missing keys) \u2014 US$100 via Open Collective",
+      "url": "https://github.com/go-gitea/gitea/issues/41179",
       "reward_usd": 100.0,
-      "age_hours": 1.7,
+      "age_hours": 2.8,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -18,7 +28,7 @@
       "title": "[Bounty Proposal][UGC/Video] Beginner walkthrough: record, edit & share your first Cap video + written guide \u2014 $100",
       "url": "https://github.com/CapSoftware/Cap/issues/6423",
       "reward_usd": 100.0,
-      "age_hours": 2.6,
+      "age_hours": 8.3,
       "repo_idle_days": 0,
       "comments": 1
     },
@@ -28,49 +38,19 @@
       "title": "[Bounty proposal] Persian (fa) translation + RTL check for the web app",
       "url": "https://github.com/activepieces/activepieces/issues/18643",
       "reward_usd": 100.0,
-      "age_hours": 11.2,
+      "age_hours": 17.0,
       "repo_idle_days": 0,
       "comments": 1
     },
     {
-      "repo": "Rohank143/BountyScout",
-      "number": 231,
-      "title": "\ud83c\udfaf Bounty Alert: 15 New Opportunityies found",
-      "url": "https://github.com/Rohank143/BountyScout/issues/231",
+      "repo": "firecrawl/firecrawl",
+      "number": 6676,
+      "title": "[BOUNTY][Docs] Malayalam (ml) README (README.ml.md) \u2014 US$75 proposal",
+      "url": "https://github.com/firecrawl/firecrawl/issues/6676",
       "reward_usd": 75.0,
       "age_hours": 1.2,
       "repo_idle_days": 0,
       "comments": 0
-    },
-    {
-      "repo": "dev-kp-eloper/BountyScout",
-      "number": 1890,
-      "title": "\ud83c\udfaf Bounty Alert: 13 New Opportunityies found",
-      "url": "https://github.com/dev-kp-eloper/BountyScout/issues/1890",
-      "reward_usd": 75.0,
-      "age_hours": 1.3,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "freedom-winds/BountyScout",
-      "number": 1539,
-      "title": "\ud83c\udfaf Bounty Alert: 17 New Opportunityies found",
-      "url": "https://github.com/freedom-winds/BountyScout/issues/1539",
-      "reward_usd": 50.0,
-      "age_hours": 1.4,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "NoFxAiOS/nofx",
-      "number": 1803,
-      "title": "[BOUNTY CLAIM] Proposal: Traditional Chinese FAQ (zh-TW) \u2014 US$50",
-      "url": "https://github.com/NoFxAiOS/nofx/issues/1803",
-      "reward_usd": 50.0,
-      "age_hours": 1.5,
-      "repo_idle_days": 7,
-      "comments": 1
     },
     {
       "repo": "alfrexo95/bounty-bot",
@@ -78,109 +58,189 @@
       "title": "\ud83e\ude99 [Web3] [BOUNTY $50] Hobie1Kenobi/agentic-crypto-swarm-pro",
       "url": "https://github.com/alfrexo95/bounty-bot/issues/142",
       "reward_usd": 50.0,
-      "age_hours": 46.8,
+      "age_hours": 52.6,
       "repo_idle_days": 0,
       "comments": 2
     },
     {
-      "repo": "vivirony955/ShopVerse",
-      "number": 57,
-      "title": "Bounty proposal: preserve product rows in CR-only CSV exports",
-      "url": "https://github.com/vivirony955/ShopVerse/issues/57",
-      "reward_usd": 35.0,
+      "repo": "Bx1-dev/bounty-board",
+      "number": 132,
+      "title": "[BOUNTY $25] bad-antics/lateralus-lang#2897 \u2014 [bounty] Eligibility check for a two-lane ferry loading Python port",
+      "url": "https://github.com/Bx1-dev/bounty-board/issues/132",
+      "reward_usd": 25.0,
       "age_hours": 0.9,
-      "repo_idle_days": 13,
+      "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "monjurhye/pickixo-shorts",
-      "number": 150,
-      "title": "Pickixo report \u2014 2026-12-24 22:00 UTC",
-      "url": "https://github.com/monjurhye/pickixo-shorts/issues/150",
-      "reward_usd": 30.0,
-      "age_hours": 25.5,
+      "repo": "bad-antics/lateralus-lang",
+      "number": 2897,
+      "title": "[bounty] Eligibility check for a two-lane ferry loading Python port",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/2897",
+      "reward_usd": 25.0,
+      "age_hours": 1.0,
       "repo_idle_days": 0,
-      "comments": 0
+      "comments": 1
     },
     {
       "repo": "Bx1-dev/bounty-board",
-      "number": 123,
-      "title": "[BOUNTY $25] bad-antics/lateralus-lang#2863 \u2014 [bounty] Python port of a thermal printer row cooldown simulator",
-      "url": "https://github.com/Bx1-dev/bounty-board/issues/123",
+      "number": 131,
+      "title": "[BOUNTY $25] bad-antics/lateralus-lang#2896 \u2014 [bounty] Python port \u2014 cold-chain temperature excursion summary",
+      "url": "https://github.com/Bx1-dev/bounty-board/issues/131",
       "reward_usd": 25.0,
-      "age_hours": 1.2,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "cxlinux-ai/cx-distro",
-      "number": 107,
-      "title": "Package profiles accept both rc.1 > rc.01 and rc.01 > rc.1",
-      "url": "https://github.com/cxlinux-ai/cx-distro/issues/107",
-      "reward_usd": 25.0,
-      "age_hours": 1.4,
-      "repo_idle_days": 1,
-      "comments": 0
-    },
-    {
-      "repo": "VlcekM/MeitouClient",
-      "number": 3783,
-      "title": "Feedback: invisable stuff",
-      "url": "https://github.com/VlcekM/MeitouClient/issues/3783",
-      "reward_usd": 0.0,
-      "age_hours": 0.0,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "nobosslab/quietbill",
-      "number": 5,
-      "title": "Shop",
-      "url": "https://github.com/nobosslab/quietbill/issues/5",
-      "reward_usd": 0.0,
-      "age_hours": 0.2,
-      "repo_idle_days": 0,
-      "comments": 3
-    },
-    {
-      "repo": "Hunter-Resurgence/hunter-resurgence",
-      "number": 2513,
-      "title": "Release bot says \"live now\" for changes that need the next launcher",
-      "url": "https://github.com/Hunter-Resurgence/hunter-resurgence/issues/2513",
-      "reward_usd": 0.0,
       "age_hours": 1.0,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "jejellyroll-fr/fpdb-3",
-      "number": 1661,
-      "title": "[Audit][P1] iPoker \u2014 identify historical tournament entry, fee and prize discrepancies without rewriting data",
-      "url": "https://github.com/jejellyroll-fr/fpdb-3/issues/1661",
-      "reward_usd": 0.0,
-      "age_hours": 1.2,
+      "repo": "bad-antics/lateralus-lang",
+      "number": 2896,
+      "title": "[bounty] Python port \u2014 cold-chain temperature excursion summary",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/2896",
+      "reward_usd": 25.0,
+      "age_hours": 1.0,
+      "repo_idle_days": 0,
+      "comments": 1
+    },
+    {
+      "repo": "turfin-logic/bounty-finder-bot",
+      "number": 10,
+      "title": "\ud83d\udee1\ufe0f [BOUNTY PATROL]: Etsy (1 HIGH/CRIT candidates | $10,000)",
+      "url": "https://github.com/turfin-logic/bounty-finder-bot/issues/10",
+      "reward_usd": 10.0,
+      "age_hours": 0.3,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "Limit-Theory-Redux/ltheory",
-      "number": 1328,
-      "title": "Rescue jobs: you're offered pay to save a ship from yourself",
-      "url": "https://github.com/Limit-Theory-Redux/ltheory/issues/1328",
+      "repo": "Conflux-Chain/js-conflux-sdk",
+      "number": 368,
+      "title": "Request: trusted reporter allowlist for private vulnerability reporting (@Javi77777)",
+      "url": "https://github.com/Conflux-Chain/js-conflux-sdk/issues/368",
       "reward_usd": 0.0,
-      "age_hours": 1.7,
+      "age_hours": 0.1,
+      "repo_idle_days": 4,
+      "comments": 0
+    },
+    {
+      "repo": "Conflux-Chain/helios",
+      "number": 1846,
+      "title": "Request: trusted reporter allowlist for private vulnerability reporting (@Javi77777)",
+      "url": "https://github.com/Conflux-Chain/helios/issues/1846",
+      "reward_usd": 0.0,
+      "age_hours": 0.1,
+      "repo_idle_days": 14,
+      "comments": 0
+    },
+    {
+      "repo": "zoka-network/zokanetwork",
+      "number": 2,
+      "title": "[Bug bounty][Low][Web wallet] Malformed percent-encoding in a payment QR amount throws URIError and silently breaks the scan flow",
+      "url": "https://github.com/zoka-network/zokanetwork/issues/2",
+      "reward_usd": 0.0,
+      "age_hours": 0.2,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "OKIKOG2115YT2137HO69BDG420/PlayGround",
-      "number": 8,
-      "title": "\ud83d\udd25 AMONG US \u00d7 BRAWL STARS \u2013 ULTIMATE CROSSOVER EDITION",
-      "url": "https://github.com/OKIKOG2115YT2137HO69BDG420/PlayGround/issues/8",
+      "repo": "zoka-network/zokanetwork",
+      "number": 1,
+      "title": "[Bug bounty][High][Pool/Stratum] Duplicate-share set is cleared wholesale at 100k entries, allowing valid shares to be replayed for repeated pool credit",
+      "url": "https://github.com/zoka-network/zokanetwork/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 1.8,
+      "age_hours": 0.2,
       "repo_idle_days": 0,
-      "comments": 3
+      "comments": 1
+    },
+    {
+      "repo": "angeloasante/Diaspora_AI_Visa_data",
+      "number": 587,
+      "title": "[Data Issue] Malawi tourist entry still marked visa-free for GB and CA",
+      "url": "https://github.com/angeloasante/Diaspora_AI_Visa_data/issues/587",
+      "reward_usd": 0.0,
+      "age_hours": 0.6,
+      "repo_idle_days": 14,
+      "comments": 0
+    },
+    {
+      "repo": "nobosslab/quietbill",
+      "number": 12,
+      "title": "Shop",
+      "url": "https://github.com/nobosslab/quietbill/issues/12",
+      "reward_usd": 0.0,
+      "age_hours": 0.7,
+      "repo_idle_days": 0,
+      "comments": 2
+    },
+    {
+      "repo": "william-cohen/stroids-io",
+      "number": 117,
+      "title": "A crown on the leader, and a pointer to them",
+      "url": "https://github.com/william-cohen/stroids-io/issues/117",
+      "reward_usd": 0.0,
+      "age_hours": 0.8,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "number": 668,
+      "title": "[Crust Bot bounty] BOT-05: Crust Bot multilingual onboarding and parity audit (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/668",
+      "reward_usd": 0.0,
+      "age_hours": 1.0,
+      "repo_idle_days": 0,
+      "comments": 7
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "number": 666,
+      "title": "[Crust Bot bounty] BOT-03: Crust Bot MCP, bounty API and Studio read-only surface verification (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/666",
+      "reward_usd": 0.0,
+      "age_hours": 1.0,
+      "repo_idle_days": 0,
+      "comments": 5
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "number": 665,
+      "title": "[Crust Bot bounty] BOT-02: Crust Bot offline CTC1 replay and exact-ELF verification reproduction (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/665",
+      "reward_usd": 0.0,
+      "age_hours": 1.0,
+      "repo_idle_days": 0,
+      "comments": 5
+    },
+    {
+      "repo": "Solizardking/Crust",
+      "number": 664,
+      "title": "[Crust Bot bounty] BOT-01: Crust Bot one-shot onboarding and first verified .crust program receipt (0.25 SOL)",
+      "url": "https://github.com/Solizardking/Crust/issues/664",
+      "reward_usd": 0.0,
+      "age_hours": 1.0,
+      "repo_idle_days": 0,
+      "comments": 5
+    },
+    {
+      "repo": "ThyMrMan/fo3fnv-in-fo4",
+      "number": 365,
+      "title": "The merged distant view ignores the load order, so YUP wins over mods that load after it",
+      "url": "https://github.com/ThyMrMan/fo3fnv-in-fo4/issues/365",
+      "reward_usd": 0.0,
+      "age_hours": 1.3,
+      "repo_idle_days": 2,
+      "comments": 0
+    },
+    {
+      "repo": "anjanneogi13/daily-stock-agent",
+      "number": 722,
+      "title": "\ud83d\udcca Weekly Report \u2014 2026-12-26",
+      "url": "https://github.com/anjanneogi13/daily-stock-agent/issues/722",
+      "reward_usd": 0.0,
+      "age_hours": 4.4,
+      "repo_idle_days": 0,
+      "comments": 0
     },
     {
       "repo": "artctrlsupesu-ctrl/ai-hard-core",
@@ -188,7 +248,7 @@
       "title": "ASTERION: METEORITE UI REWORK \u2014 design and page-swipe first, then functionality and performance",
       "url": "https://github.com/artctrlsupesu-ctrl/ai-hard-core/issues/98",
       "reward_usd": 0.0,
-      "age_hours": 2.4,
+      "age_hours": 8.1,
       "repo_idle_days": 4,
       "comments": 0
     },
@@ -198,7 +258,7 @@
       "title": "[P1][Diglings] Collection fossile multi-types \u2014 \u0153ufs limit\u00e9s, tirage al\u00e9atoire commun \u00e0 10 % d\u00e8s 250 m",
       "url": "https://github.com/ReC82/Dig/issues/177",
       "reward_usd": 0.0,
-      "age_hours": 8.9,
+      "age_hours": 14.7,
       "repo_idle_days": 0,
       "comments": 4
     },
@@ -208,7 +268,7 @@
       "title": "info@pdfcoffee.com",
       "url": "https://github.com/doratiotorcher-hue/InternetArchive/issues/2",
       "reward_usd": 0.0,
-      "age_hours": 9.0,
+      "age_hours": 14.7,
       "repo_idle_days": 2,
       "comments": 0
     },
@@ -218,7 +278,7 @@
       "title": "Livrossites",
       "url": "https://github.com/doratiotorcher-hue/InternetArchive/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 9.0,
+      "age_hours": 14.8,
       "repo_idle_days": 2,
       "comments": 0
     },
@@ -228,7 +288,7 @@
       "title": "[P1 urgent][No\u00ebl] Niviko \u2014 corriger l'incubateur \u00e9v\u00e9nementiel et valider les exp\u00e9ditions hivernales",
       "url": "https://github.com/ReC82/Dig/issues/168",
       "reward_usd": 0.0,
-      "age_hours": 13.8,
+      "age_hours": 19.6,
       "repo_idle_days": 0,
       "comments": 10
     },
@@ -238,7 +298,7 @@
       "title": "Exercise: Publish Docker Packages",
       "url": "https://github.com/ljdyer/skills-publish-docker-images/issues/1",
       "reward_usd": 0.0,
-      "age_hours": 17.1,
+      "age_hours": 22.9,
       "repo_idle_days": 0,
       "comments": 11
     },
@@ -248,18 +308,8 @@
       "title": "\ud83d\udc8e \u9876\u7ea7 AI \u8bba\u6587\u65e5\u62a5 (2026-12-25)",
       "url": "https://github.com/SAKANA12138/AI-Paper-Daily-Agent/issues/162",
       "reward_usd": 0.0,
-      "age_hours": 20.8,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "kunpeng9/GTD2020-05-31",
-      "number": 1887,
-      "title": "\u6d60\u6c34\u4e00\u4e2d\u9ec4\u7eed\u6587",
-      "url": "https://github.com/kunpeng9/GTD2020-05-31/issues/1887",
-      "reward_usd": 0.0,
-      "age_hours": 26.7,
-      "repo_idle_days": 0,
+      "age_hours": 26.6,
+      "repo_idle_days": 1,
       "comments": 0
     },
     {
@@ -268,7 +318,7 @@
       "title": "[Bounty][Round 2] Close one core PR #2 limit (optimizer speedup, u128, or duplicate accounts) (0.25 SOL)",
       "url": "https://github.com/Solizardking/crust-svm/issues/7",
       "reward_usd": 0.0,
-      "age_hours": 44.7,
+      "age_hours": 50.5,
       "repo_idle_days": 1,
       "comments": 8
     },
@@ -278,7 +328,7 @@
       "title": "HER Hack-Astron #10 | Spark \u00d7 SparkACEHarness Local Agent Challenge\uff5c\u7aef\u4fa7 Agent \u5b9e\u6218\u6311\u6218\u8d5b",
       "url": "https://github.com/XHToken/spark-ace-harness/issues/7",
       "reward_usd": 0.0,
-      "age_hours": 104.3,
+      "age_hours": 110.0,
       "repo_idle_days": 1,
       "comments": 20
     }

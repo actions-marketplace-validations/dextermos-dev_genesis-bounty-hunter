@@ -3336,14 +3336,17 @@ def create_fastapi_app(verify_onchain: bool = True):
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Genesis Sovereign x402 Gateway &mdash; AEO Auditor, B2B Enrichment &amp; Web3 Security APIs</title>
-<meta name="description" content="Zero-KYC pay-per-request SaaS & MCP APIs settled in USDC on Base L2: AEO AI-Readiness Auditor, B2B Domain Enrichment, Web3 Security Firewall, and n8n automation.">
-<meta property="og:title" content="Genesis Sovereign x402 Gateway — AEO Auditor & AI Agent APIs">
+<link rel="canonical" href="https://genesis-x402-edge.dextermos-485.workers.dev/">
+<title>Genesis x402 — AEO Audit, B2B &amp; Web3 APIs</title>
+<meta name="description" content="Zero-KYC pay-per-request SaaS & MCP APIs settled in USDC on Base L2: AEO AI-Readiness Auditor, B2B Enrichment, Web3 Security & n8n tools.">
+<meta property="og:title" content="Genesis x402 — AEO Audit & AI Agent APIs">
+<meta property="og:description" content="Zero-KYC pay-per-request SaaS & MCP APIs settled in USDC on Base L2: AEO AI-Readiness Auditor, B2B Enrichment, Web3 Security & n8n tools.">
 <meta property="og:image" content="https://genesis-x402-edge.dextermos-485.workers.dev/logo.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/jpeg" href="/logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<script type="application/ld+json">{{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Genesis Sovereign x402 Gateway","applicationCategory":"DeveloperApplication","operatingSystem":"Web, MCP, n8n","offers":{{"@type":"Offer","price":"0.001","priceCurrency":"USD"}}}}</script>
+<script type="application/ld+json">{{"@context":"https://schema.org","@graph":[{{"@type":"SoftwareApplication","name":"Genesis Sovereign x402 Gateway","url":"https://genesis-x402-edge.dextermos-485.workers.dev/","applicationCategory":"DeveloperApplication","operatingSystem":"Web, MCP, n8n","offers":{{"@type":"Offer","price":"0.001","priceCurrency":"USD"}}}},{{"@type":"Organization","name":"Genesis Sovereign x402","url":"https://genesis-x402-edge.dextermos-485.workers.dev/","sameAs":["https://github.com/dextermos-dev","https://ai.lounge.ai/@dextermos","https://www.npmjs.com/package/@dextermos/genesis-x402-mcp"]}}]}}</script>
 <style>
 :root{{--bg:#060b14;--surface:#0d1526;--surface2:#111c33;--border:rgba(56,189,248,0.16);--text:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8;--emerald:#10b981;--amber:#f59e0b}}
 *{{box-sizing:border-box}}
@@ -3446,6 +3449,16 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
         <button class="btn btn-ghost" style="padding:7px 12px;font-size:12px;border-color:rgba(56,189,248,0.4);color:#7dd3fc" onclick="subscribeAeoAlert()">Notify Me Monthly</button>
         <span id="alertStatus" style="color:#34d399"></span>
       </div>
+      <details style="margin-top:6px">
+        <summary style="font-size:11.5px;color:var(--muted);cursor:pointer">See sample monthly alert email</summary>
+        <pre style="margin-top:6px;font-size:11.5px">Subject: [AEO Alert] yourdomain.com dropped from 85 (B) to 60 (C) — ClaudeBot blocked
+What changed: robots.txt now blocks ClaudeBot &amp; PerplexityBot; /docs/pricing lost dateModified JSON-LD.
+Exact fix for /robots.txt:
+User-agent: ClaudeBot
+Allow: /
+User-agent: PerplexityBot
+Allow: /</pre>
+      </details>
     </div>
   </section>
 
@@ -3806,6 +3819,19 @@ window.addEventListener('DOMContentLoaded', function() {{
     def info_redirect_root():
         return Response(status_code=302, headers={"Location": "/"})
 
+    @app.get("/swagger.json", include_in_schema=False)
+    def swagger_redirect():
+        return Response(status_code=302, headers={"Location": "/openapi.json"})
+
+    @app.get("/version", include_in_schema=False)
+    @app.get("/info", include_in_schema=False)
+    def version_redirect():
+        return Response(status_code=302, headers={"Location": "/health"})
+
+    @app.get("/metrics", include_in_schema=False)
+    def metrics_redirect():
+        return Response(status_code=302, headers={"Location": "/stats"})
+
     @app.get("/checkout/starter", include_in_schema=False)
     def checkout_starter_redirect():
         return Response(status_code=302, headers={"Location": "/?plan=team_5k#activateBox"})
@@ -3944,6 +3970,8 @@ window.addEventListener('DOMContentLoaded', function() {{
                 f"<input name='em' type='email' placeholder='you@company.com' style='width:220px'/>"
                 f"<button class='btn' style='background:#1e293b;color:#7dd3fc' type='submit'>Notify Me Monthly</button>"
                 f"<span id='t_alert_st' style='margin-left:10px;font-size:12.5px'></span>"
+                f"<details style='margin-top:8px'><summary style='font-size:12px;color:#94a3b8;cursor:pointer'>See sample monthly alert email</summary>"
+                f"<pre style='margin-top:6px;padding:10px;border-radius:8px;background:#070d19;border:1px solid #1e293b;font-size:11.5px;color:#cbd5e1;overflow-x:auto'>Subject: [AEO Alert] yourdomain.com dropped from 85 (B) to 60 (C) — ClaudeBot blocked\nWhat changed: robots.txt blocks ClaudeBot &amp; PerplexityBot; /docs/pricing lost dateModified JSON-LD.\nExact fix: User-agent: ClaudeBot\\nAllow: /</pre></details>"
                 f"</form>"
                 f"<div style='margin-top:16px;font-size:13px'><a style='color:#34d399;margin-right:14px' href='/'>Full Side-by-Side Auditor</a>"
                 f"<a style='color:#94a3b8;margin-right:14px' href='/api/v1/sample/agent/aeo-audit'>Free JSON Schema Sample ($0)</a>"
