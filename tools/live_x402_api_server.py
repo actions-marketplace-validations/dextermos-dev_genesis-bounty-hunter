@@ -233,6 +233,20 @@ class LiveX402MicroServiceServer:
                 )
                 """
             )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS affiliate_referrals (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    tx_key TEXT UNIQUE NOT NULL,
+                    ref_wallet TEXT NOT NULL,
+                    plan TEXT NOT NULL,
+                    gross_usd REAL NOT NULL,
+                    commission_usd REAL NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'owed',
+                    created_at INTEGER NOT NULL
+                )
+                """
+            )
             conn.commit()
             row = conn.execute(
                 "SELECT COUNT(*), COALESCE(SUM(amount_usdc), 0.0) FROM x402_consumed_txs"
@@ -286,6 +300,82 @@ class LiveX402MicroServiceServer:
         except Exception:
             return 0
 
+    def record_affiliate_referral(
+        self, tx_key: str, ref_wallet: str, plan: str, gross_usd: float
+    ) -> Optional[Dict[str, Any]]:
+        ref = str(ref_wallet or "").strip()
+        if not re.fullmatch(r"0x[0-9a-fA-F]{40}", ref):
+            return None
+        if ref.lower() == self.OFFICIAL_SETTLEMENT_WALLET.lower():
+            return None
+        commission = round(float(gross_usd) * 0.30, 4)
+        os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS affiliate_referrals (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    tx_key TEXT UNIQUE NOT NULL,
+                    ref_wallet TEXT NOT NULL,
+                    plan TEXT NOT NULL,
+                    gross_usd REAL NOT NULL,
+                    commission_usd REAL NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'owed',
+                    created_at INTEGER NOT NULL
+                )
+                """
+            )
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO affiliate_referrals (tx_key, ref_wallet, plan, gross_usd, commission_usd, status, created_at)
+                VALUES (?, ?, ?, ?, ?, 'owed', ?)
+                """,
+                (tx_key, ref.lower(), plan, float(gross_usd), commission, int(time.time())),
+            )
+            conn.commit()
+        return {"ref_wallet": ref, "commission_usd": commission, "rate": "30%"}
+
+    def get_partner_stats(self, ref_wallet: str) -> Dict[str, Any]:
+        ref = str(ref_wallet or "").strip()
+        if not re.fullmatch(r"0x[0-9a-fA-F]{40}", ref):
+            return {"ok": False, "error": "Valid Base/EVM 0x wallet address required."}
+        if not os.path.exists(self.db_path):
+            return {"ok": True, "ref_wallet": ref, "referrals": 0, "commission_owed_usd": 0.0, "commission_paid_usd": 0.0, "rate": "30%"}
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS affiliate_referrals (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    tx_key TEXT UNIQUE NOT NULL,
+                    ref_wallet TEXT NOT NULL,
+                    plan TEXT NOT NULL,
+                    gross_usd REAL NOT NULL,
+                    commission_usd REAL NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'owed',
+                    created_at INTEGER NOT NULL
+                )
+                """
+            )
+            rows = conn.execute(
+                "SELECT status, COUNT(*), COALESCE(SUM(commission_usd), 0.0) FROM affiliate_referrals WHERE ref_wallet = ? GROUP BY status",
+                (ref.lower(),),
+            ).fetchall()
+        owed, paid, cnt = 0.0, 0.0, 0
+        for st, c, s in rows:
+            cnt += int(c or 0)
+            if st == "paid":
+                paid += float(s or 0.0)
+            else:
+                owed += float(s or 0.0)
+        return {
+            "ok": True,
+            "ref_wallet": ref,
+            "referrals": cnt,
+            "commission_owed_usd": round(owed, 4),
+            "commission_paid_usd": round(paid, 4),
+            "rate": "30%",
+        }
+
     def _is_tx_consumed(self, tx_hash: str) -> bool:
         with sqlite3.connect(self.db_path) as conn:
             row = conn.execute(
@@ -309,6 +399,20 @@ class LiveX402MicroServiceServer:
                     baseline_score INTEGER,
                     created_at INTEGER NOT NULL,
                     UNIQUE(email, domain)
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS affiliate_referrals (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    tx_key TEXT UNIQUE NOT NULL,
+                    ref_wallet TEXT NOT NULL,
+                    plan TEXT NOT NULL,
+                    gross_usd REAL NOT NULL,
+                    commission_usd REAL NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'owed',
+                    created_at INTEGER NOT NULL
                 )
                 """
             )
@@ -3549,7 +3653,17 @@ Allow: /</pre>
       <a class="btn btn-ghost" href="https://jumper.exchange/?toChain=8453&amp;toToken=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener" onclick="trackFunnel('card_bridge_click')">Bridge / Swap &rarr;</a>
     </div>
     <div id="active_key_banner" style="display:none;margin-top:10px;padding:8px 12px;border-radius:8px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);font-size:12px;color:#34d399"></div>
+    <div id="ref_active_banner" style="display:none;margin-top:8px;padding:6px 10px;border-radius:8px;background:rgba(56,189,248,.10);border:1px solid rgba(56,189,248,.30);font-size:12px;color:#7dd3fc"></div>
     <div id="qr_box" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:#070d19;border:1px solid rgba(148,163,184,0.2)"></div>
+    <details style="margin-top:10px;padding:10px 14px;background:#070d19">
+      <summary style="font-size:13px;color:#34d399">Earn up to $29.70 USDC per referral (30% Zero-KYC Partner Link)</summary>
+      <div style="margin-top:10px;font-size:12.5px;color:var(--muted)">Paste your Base/EVM <code>0x...</code> wallet to generate a permissionless referral link. Anyone who activates a Pack via your link credits <strong>30% USDC</strong> to your wallet (no account, no KYC). <a href="/partners" style="color:var(--accent)">Partner Dashboard &rarr;</a></div>
+      <div class="input-row" style="margin-top:8px">
+        <input id="partner_wallet_in" placeholder="0xYourBaseWalletAddress" style="font-size:13px;padding:9px 12px" />
+        <button class="btn btn-ghost" onclick="genPartnerLink()">Generate &amp; Copy Link</button>
+      </div>
+      <div id="partner_link_out" style="margin-top:8px;font-size:12px;color:#34d399"></div>
+    </details>
     <details style="margin-top:12px;padding:10px 14px;background:#070d19">
       <summary style="font-size:13px;color:var(--muted)">Or pay manually via Base / Solana / Nano address &amp; paste TX hash</summary>
       <div style="margin:10px 0">
@@ -3708,7 +3822,9 @@ function activatePack(retriesLeft) {{
   if (!tx) {{ out.textContent = 'Please paste your USDC/Nano transaction hash.'; return; }}
   trackFunnel('activate_key_submit');
   out.textContent = 'Verifying on-chain...';
-  fetch('/api/v1/billing/activate-key', {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify({{plan:plan, tx_hash:tx}})}})
+  var refW = '';
+  try {{ refW = localStorage.getItem('genesis_ref_wallet') || ''; }} catch(_) {{}}
+  fetch('/api/v1/billing/activate-key', {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify({{plan:plan, tx_hash:tx, ref_wallet:refW}})}})
     .then(r => r.json())
     .then(d => {{
       if (!d.ok && retriesLeft > 0 && /not found/i.test(d.error || '')) {{
@@ -3784,9 +3900,35 @@ function renderActiveKeyBanner() {{
     b.style.display = 'none';
   }}
 }}
+function genPartnerLink() {{
+  var w = (document.getElementById('partner_wallet_in').value || '').trim();
+  var out = document.getElementById('partner_link_out');
+  if (!/^0x[0-9a-fA-F]{{40}}$/.test(w)) {{ out.style.color = '#f87171'; out.textContent = 'Enter a valid 0x... Base/EVM wallet address.'; return; }}
+  var link = 'https://genesis-x402-edge.dextermos-485.workers.dev/?ref=' + w;
+  copyText(link);
+  out.style.color = '#34d399';
+  out.innerHTML = 'Copied: <code>' + link + '</code> (30% USDC on every Pack)';
+}}
+function renderRefBanner() {{
+  var b = document.getElementById('ref_active_banner');
+  if (!b) return;
+  var r = '';
+  try {{ r = localStorage.getItem('genesis_ref_wallet') || ''; }} catch(_) {{}}
+  if (r) {{
+    b.style.display = 'block';
+    b.innerHTML = 'Partner attribution active: <code>' + r.slice(0, 8) + '...' + r.slice(-4) + '</code> (30% USDC share)';
+  }} else {{
+    b.style.display = 'none';
+  }}
+}}
 window.addEventListener('DOMContentLoaded', function() {{
   renderActiveKeyBanner();
   var qs = new URLSearchParams(window.location.search);
+  var ref = (qs.get('ref') || '').trim();
+  if (/^0x[0-9a-fA-F]{{40}}$/.test(ref)) {{
+    try {{ localStorage.setItem('genesis_ref_wallet', ref); }} catch(_) {{}}
+  }}
+  renderRefBanner();
   var u = qs.get('url');
   var d = qs.get('domain');
   var c = qs.get('comp');
@@ -3839,6 +3981,42 @@ window.addEventListener('DOMContentLoaded', function() {{
     @app.get("/checkout/pro", include_in_schema=False)
     def checkout_pro_redirect():
         return Response(status_code=302, headers={"Location": "/?plan=pro_25k#activateBox"})
+
+    @app.get("/api/v1/partners/{wallet}", include_in_schema=False)
+    def partner_stats_api(wallet: str):
+        res = server_instance.get_partner_stats(wallet)
+        return JSONResponse(res, status_code=200 if res.get("ok") else 400)
+
+    @app.get("/partners", include_in_schema=False)
+    def partners_page():
+        page = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zero-KYC 30% USDC Partner Program | Genesis x402</title>
+<style>body{margin:0;background:#060b14;color:#f1f5f9;font-family:system-ui,-apple-system,sans-serif;line-height:1.6}.wrap{max-width:760px;margin:0 auto;padding:36px 20px}.card{background:#0d1526;border:1px solid rgba(56,189,248,.22);border-radius:14px;padding:22px;margin-top:18px}input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(148,163,184,.28);background:#070d19;color:#fff;font-size:14px;box-sizing:border-box}.btn{margin-top:10px;padding:11px 16px;border:none;border-radius:10px;background:#10b981;color:#04120c;font-weight:700;cursor:pointer}code{background:rgba(148,163,184,.15);padding:2px 6px;border-radius:5px}</style></head>
+<body><div class="wrap">
+<a href="/" style="color:#38bdf8;text-decoration:none;font-size:13px">&larr; Back to Genesis x402 Gateway</a>
+<h1 style="margin:12px 0 6px">Zero-KYC Partner Program (30% USDC)</h1>
+<p style="color:#94a3b8;margin:0">Share any audit or tool link with <code>?ref=0xYourBaseWallet</code> and earn <strong>30% USDC</strong> on every Pack ($2.70 on $9, $5.70 on $19, $8.70 on $29, $29.70 on $99). No signup, no KYC.</p>
+<div class="card">
+  <label for="pw" style="font-weight:700;font-size:14px">Your Base / EVM Wallet (0x...)</label>
+  <input id="pw" placeholder="0x8366bCe3a2D379De7656D7A67015789FaF999f20" style="margin-top:8px" />
+  <button class="btn" onclick="checkPartner()">Generate Links &amp; Check Earnings</button>
+  <div id="pout" style="margin-top:14px;font-size:13px;color:#cbd5e1"></div>
+</div>
+<script>
+function checkPartner(){
+  var w = (document.getElementById('pw').value||'').trim();
+  var out = document.getElementById('pout');
+  if(!/^0x[0-9a-fA-F]{40}$/.test(w)){out.textContent='Enter a valid 0x... wallet.';return;}
+  var base = 'https://genesis-x402-edge.dextermos-485.workers.dev';
+  fetch('/api/v1/partners/'+w).then(r=>r.json()).then(d=>{
+    out.innerHTML = '<div><strong>Home link:</strong> <code>'+base+'/?ref='+w+'</code></div>'
+      + '<div style="margin-top:6px"><strong>Free tool link:</strong> <code>'+base+'/tools/robots-txt-ai-check?ref='+w+'</code></div>'
+      + '<div style="margin-top:10px">Referrals: <strong>'+(d.referrals||0)+'</strong> &middot; Owed: <strong>$'+(d.commission_owed_usd||0)+' USDC</strong> &middot; Paid: <strong>$'+(d.commission_paid_usd||0)+' USDC</strong></div>';
+  });
+}
+</script></div></body></html>"""
+        return HTMLResponse(content=page, status_code=200)
 
     @app.get("/report/{domain}", include_in_schema=False)
     def programmatic_seo_report(domain: str, download: int = 0):
@@ -5208,6 +5386,7 @@ window.addEventListener('DOMContentLoaded', function() {{
             body = {}
         plan = str(body.get("plan", "token_guard_pro"))
         tx_hash = str(body.get("tx_hash", "")).strip()
+        ref_wallet = str(body.get("ref_wallet", "")).strip()
         if not tx_hash:
             return JSONResponse({"ok": False, "error": "tx_hash (Base 0x... or Nano 64-hex) required"}, status_code=400)
         required_usd = server_instance.credit_ledger.PLAN_PRICING_USD.get(plan, 15.0)
@@ -5227,8 +5406,14 @@ window.addEventListener('DOMContentLoaded', function() {{
                 return JSONResponse({"ok": False, "error": v.get("error", "Payment verification failed")}, status_code=402)
             issued = server_instance.credit_ledger.issue_key_for_payment(plan=plan, tx_hash=tx_hash)
             server_instance._mark_tx_consumed(consumed_key, f"/api/v1/billing/activate-key:{plan}", required_usd)
+            ref_info = server_instance.record_affiliate_referral(consumed_key, ref_wallet, plan, required_usd)
+            if ref_info:
+                issued["referral_credited"] = ref_info
             return JSONResponse(issued, status_code=200)
         issued = server_instance.credit_ledger.issue_key_for_payment(plan=plan, tx_hash=tx_hash)
+        ref_info = server_instance.record_affiliate_referral(tx_hash, ref_wallet, plan, required_usd)
+        if ref_info:
+            issued["referral_credited"] = ref_info
         return JSONResponse(issued, status_code=200)
 
     @app.post("/api/v1/webhooks/ingest/{endpoint_id}")
