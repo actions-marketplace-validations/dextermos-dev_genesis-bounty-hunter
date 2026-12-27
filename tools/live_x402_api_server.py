@@ -3556,7 +3556,10 @@ th,td{{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(148,163,184,
       <details style="margin-top:6px">
         <summary style="font-size:11.5px;color:var(--muted);cursor:pointer">See sample monthly alert email</summary>
         <pre style="margin-top:6px;font-size:11.5px">Subject: [AEO Alert] yourdomain.com dropped from 85 (B) to 60 (C) — ClaudeBot blocked
-What changed: robots.txt now blocks ClaudeBot &amp; PerplexityBot; /docs/pricing lost dateModified JSON-LD.
+What changed:
+- robots.txt now blocks ClaudeBot &amp; PerplexityBot
+- CDN/WAF returned HTTP 403 on /docs (robots.txt Allow won't lift a WAF rule — allowlist verified AI crawler User-Agents/ASNs in Cloudflare/WAF)
+- /docs/pricing bumped dateModified while main-text SHA-256 hash stayed identical (avoid fake-freshness penalties)
 Exact fix for /robots.txt:
 User-agent: ClaudeBot
 Allow: /
@@ -4149,7 +4152,7 @@ function checkPartner(){
                 f"<button class='btn' style='background:#1e293b;color:#7dd3fc' type='submit'>Notify Me Monthly</button>"
                 f"<span id='t_alert_st' style='margin-left:10px;font-size:12.5px'></span>"
                 f"<details style='margin-top:8px'><summary style='font-size:12px;color:#94a3b8;cursor:pointer'>See sample monthly alert email</summary>"
-                f"<pre style='margin-top:6px;padding:10px;border-radius:8px;background:#070d19;border:1px solid #1e293b;font-size:11.5px;color:#cbd5e1;overflow-x:auto'>Subject: [AEO Alert] yourdomain.com dropped from 85 (B) to 60 (C) — ClaudeBot blocked\nWhat changed: robots.txt blocks ClaudeBot &amp; PerplexityBot; /docs/pricing lost dateModified JSON-LD.\nExact fix: User-agent: ClaudeBot\\nAllow: /</pre></details>"
+                f"<pre style='margin-top:6px;padding:10px;border-radius:8px;background:#070d19;border:1px solid #1e293b;font-size:11.5px;color:#cbd5e1;overflow-x:auto'>Subject: [AEO Alert] yourdomain.com dropped from 85 (B) to 60 (C) — ClaudeBot blocked\nWhat changed: robots.txt blocks ClaudeBot; WAF returned 403 (allowlist AI bots in CDN/WAF, not just robots.txt); dateModified moved without main-text hash change.\nExact fix: User-agent: ClaudeBot\\nAllow: /</pre></details>"
                 f"</form>"
                 f"<div style='margin-top:16px;font-size:13px'><a style='color:#34d399;margin-right:14px' href='/'>Full Side-by-Side Auditor</a>"
                 f"<a style='color:#94a3b8;margin-right:14px' href='/api/v1/sample/agent/aeo-audit'>Free JSON Schema Sample ($0)</a>"
