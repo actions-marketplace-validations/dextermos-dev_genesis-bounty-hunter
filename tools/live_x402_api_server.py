@@ -3977,6 +3977,36 @@ window.addEventListener('DOMContentLoaded', function() {{
     def metrics_redirect():
         return Response(status_code=302, headers={"Location": "/stats"})
 
+    @app.get("/mcp.json", include_in_schema=False)
+    @app.get("/.cursor/mcp.json", include_in_schema=False)
+    def mcp_json_discovery():
+        return JSONResponse({
+            "mcpServers": {
+                "genesis-x402": {
+                    "type": "http",
+                    "url": "https://genesis-x402-edge.dextermos-485.workers.dev/mcp",
+                    "description": "Genesis Sovereign x402 Gateway: 39 MCP tools (3 free + 36 pay-per-request USDC on Base L2 / Nano XNO)."
+                }
+            }
+        }, status_code=200)
+
+    @app.get("/.well-known/agents.json", include_in_schema=False)
+    def well_known_agents_redirect():
+        return Response(status_code=302, headers={"Location": "/.well-known/agent.json"})
+
+    @app.get("/discovery/resources", include_in_schema=False)
+    def discovery_resources_redirect():
+        return Response(status_code=302, headers={"Location": "/.well-known/x402"})
+
+    @app.get("/favicon.png", include_in_schema=False)
+    def favicon_png_redirect():
+        return Response(status_code=302, headers={"Location": "/logo.jpg"})
+
+    @app.api_route("/api/mcp", methods=["GET", "POST"], include_in_schema=False)
+    @app.api_route("/mcp/v1", methods=["GET", "POST"], include_in_schema=False)
+    def mcp_alias_redirect():
+        return Response(status_code=307, headers={"Location": "/mcp"})
+
     @app.get("/checkout/starter", include_in_schema=False)
     def checkout_starter_redirect():
         return Response(status_code=302, headers={"Location": "/?plan=team_5k#activateBox"})
