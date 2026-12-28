@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-27T20:36:01.444781+00:00",
+  "updated_at": "2026-12-28T00:53:22.338430+00:00",
   "endpoints_live": 36,
   "x402dash_indexed": 0,
   "metrics": {
-    "real_api_and_mcp_hits": 2195,
+    "real_api_and_mcp_hits": 3034,
     "paid_calls": 2,
     "revenue_usd": 58.0,
-    "paid_conversion_pct": 0.0911,
-    "mcp_tools_list": 134,
-    "mcp_tools_call": 25,
-    "mcp_call_ratio_pct": 18.66,
+    "paid_conversion_pct": 0.0659,
+    "mcp_tools_list": 181,
+    "mcp_tools_call": 31,
+    "mcp_call_ratio_pct": 17.13,
     "trial_calls_total": 3,
-    "not_found_hits": 58
+    "not_found_hits": 71
   },
   "gaps": {
     "non_get_query_count": 0,
@@ -30,7 +30,7 @@
     ]
   },
   "recommendations": [
-    "Inspect 58 404 hits in /stats to capture missing discovery/API paths.",
+    "Inspect 71 404 hits in /stats to capture missing discovery/API paths.",
     "36 endpoints not yet registered on x402dash.com (next batch: ['/api/v1/x402/ping', '/api/v1/agent/injection-check', '/api/v1/agent/web-search'])."
   ]
 }
