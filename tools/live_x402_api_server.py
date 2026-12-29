@@ -300,19 +300,26 @@ class LiveX402MicroServiceServer:
             )
             conn.commit()
 
-    def _get_idempotent_response(self, idem_key: str) -> Optional[Dict[str, Any]]:
+    def _get_idempotent_response(self, idem_key: str, expected_fingerprint: str = "") -> Optional[Dict[str, Any]]:
         if not idem_key:
             return None
         cutoff = int(time.time()) - 86400
         with sqlite3.connect(self.db_path) as conn:
             row = conn.execute(
-                "SELECT response_json FROM x402_idempotency_cache WHERE idem_key = ? AND created_at >= ?",
+                "SELECT endpoint, response_json FROM x402_idempotency_cache WHERE idem_key = ? AND created_at >= ?",
                 (idem_key, cutoff),
             ).fetchone()
         if not row:
             return None
+        if expected_fingerprint and row[0] != expected_fingerprint:
+            return {
+                "status": 409,
+                "error": "idempotency_key_conflict",
+                "message": "X-Idempotency-Key was already used with a different endpoint or payload.",
+                "idempotency_key": idem_key[3:] if idem_key.startswith("v2:") else idem_key,
+            }
         try:
-            cached = json.loads(row[0])
+            cached = json.loads(row[1])
             if isinstance(cached, dict):
                 cached["idempotent_replay"] = True
                 return cached
@@ -377,19 +384,26 @@ class LiveX402MicroServiceServer:
             )
             conn.commit()
 
-    def _get_idempotent_response(self, idem_key: str) -> Optional[Dict[str, Any]]:
+    def _get_idempotent_response(self, idem_key: str, expected_fingerprint: str = "") -> Optional[Dict[str, Any]]:
         if not idem_key:
             return None
         cutoff = int(time.time()) - 86400
         with sqlite3.connect(self.db_path) as conn:
             row = conn.execute(
-                "SELECT response_json FROM x402_idempotency_cache WHERE idem_key = ? AND created_at >= ?",
+                "SELECT endpoint, response_json FROM x402_idempotency_cache WHERE idem_key = ? AND created_at >= ?",
                 (idem_key, cutoff),
             ).fetchone()
         if not row:
             return None
+        if expected_fingerprint and row[0] != expected_fingerprint:
+            return {
+                "status": 409,
+                "error": "idempotency_key_conflict",
+                "message": "X-Idempotency-Key was already used with a different endpoint or payload.",
+                "idempotency_key": idem_key[3:] if idem_key.startswith("v2:") else idem_key,
+            }
         try:
-            cached = json.loads(row[0])
+            cached = json.loads(row[1])
             if isinstance(cached, dict):
                 cached["idempotent_replay"] = True
                 return cached
@@ -494,19 +508,26 @@ class LiveX402MicroServiceServer:
             )
             conn.commit()
 
-    def _get_idempotent_response(self, idem_key: str) -> Optional[Dict[str, Any]]:
+    def _get_idempotent_response(self, idem_key: str, expected_fingerprint: str = "") -> Optional[Dict[str, Any]]:
         if not idem_key:
             return None
         cutoff = int(time.time()) - 86400
         with sqlite3.connect(self.db_path) as conn:
             row = conn.execute(
-                "SELECT response_json FROM x402_idempotency_cache WHERE idem_key = ? AND created_at >= ?",
+                "SELECT endpoint, response_json FROM x402_idempotency_cache WHERE idem_key = ? AND created_at >= ?",
                 (idem_key, cutoff),
             ).fetchone()
         if not row:
             return None
+        if expected_fingerprint and row[0] != expected_fingerprint:
+            return {
+                "status": 409,
+                "error": "idempotency_key_conflict",
+                "message": "X-Idempotency-Key was already used with a different endpoint or payload.",
+                "idempotency_key": idem_key[3:] if idem_key.startswith("v2:") else idem_key,
+            }
         try:
-            cached = json.loads(row[0])
+            cached = json.loads(row[1])
             if isinstance(cached, dict):
                 cached["idempotent_replay"] = True
                 return cached
@@ -2831,9 +2852,13 @@ class LiveX402MicroServiceServer:
                 "x402_quote": self.gateway.generate_x402_quote(task_id="preflight", cost_usdc=cost),
             }
 
-        idem_full_key = f"{endpoint}:{idempotency_key.strip()}" if idempotency_key and str(idempotency_key).strip() else ""
-        if idem_full_key and (auth_payment_header or allow_free_trial):
-            cached_resp = self._get_idempotent_response(idem_full_key)
+        idem_key_clean = idempotency_key.strip() if idempotency_key and str(idempotency_key).strip() else ""
+        payload_sha256 = hashlib.sha256(
+            json.dumps(payload or {}, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        idem_fingerprint = f"{endpoint}:{payload_sha256}"
+        if idem_key_clean and (auth_payment_header or allow_free_trial):
+            cached_resp = self._get_idempotent_response(f"v2:{idem_key_clean}", expected_fingerprint=idem_fingerprint)
             if cached_resp is not None:
                 return cached_resp
 
@@ -3189,8 +3214,8 @@ class LiveX402MicroServiceServer:
         }
         if settlement_response is not None:
             out["settlement_response"] = settlement_response
-        if idem_full_key and (auth_payment_header or allow_free_trial):
-            self._save_idempotent_response(idem_full_key, endpoint, out)
+        if idem_key_clean and (auth_payment_header or allow_free_trial):
+            self._save_idempotent_response(f"v2:{idem_key_clean}", idem_fingerprint, out)
         return out
 
 
@@ -5585,7 +5610,7 @@ function checkPartner(){
                 "jsonrpc": "2.0",
                 "id": rpc_id,
                 "result": {
-                    "isError": False,
+                    "isError": status_code >= 400,
                     "content": [{"type": "text", "text": json.dumps(res)}],
                     "structuredContent": res,
                     "_meta": mcp_meta,
