@@ -223,6 +223,16 @@ class LiveX402MicroServiceServer:
             )
             conn.execute(
                 """
+                CREATE TABLE IF NOT EXISTS x402_idempotency_cache (
+                    idem_key TEXT PRIMARY KEY,
+                    endpoint TEXT NOT NULL,
+                    response_json TEXT NOT NULL,
+                    created_at INTEGER NOT NULL
+                )
+                """
+            )
+            conn.execute(
+                """
                 CREATE TABLE IF NOT EXISTS aeo_alert_subscriptions (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     email TEXT NOT NULL,
@@ -289,6 +299,39 @@ class LiveX402MicroServiceServer:
                 (clean_email, clean_dom, baseline_score, int(time.time())),
             )
             conn.commit()
+
+    def _get_idempotent_response(self, idem_key: str) -> Optional[Dict[str, Any]]:
+        if not idem_key:
+            return None
+        cutoff = int(time.time()) - 86400
+        with sqlite3.connect(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT response_json FROM x402_idempotency_cache WHERE idem_key = ? AND created_at >= ?",
+                (idem_key, cutoff),
+            ).fetchone()
+        if not row:
+            return None
+        try:
+            cached = json.loads(row[0])
+            if isinstance(cached, dict):
+                cached["idempotent_replay"] = True
+                return cached
+        except Exception:
+            pass
+        return None
+
+    def _save_idempotent_response(self, idem_key: str, endpoint: str, out: Dict[str, Any]) -> None:
+        if not idem_key:
+            return
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO x402_idempotency_cache (idem_key, endpoint, response_json, created_at)
+                VALUES (?, ?, ?, ?)
+                """,
+                (idem_key, endpoint, json.dumps(out, ensure_ascii=False), int(time.time())),
+            )
+            conn.commit()
             cnt = int((conn.execute("SELECT COUNT(*) FROM aeo_alert_subscriptions").fetchone() or [0])[0])
         return {"ok": True, "email": clean_email, "domain": clean_dom, "cadence": "monthly", "total_subscribers": cnt}
 
@@ -331,6 +374,39 @@ class LiveX402MicroServiceServer:
                 VALUES (?, ?, ?, ?, ?, 'owed', ?)
                 """,
                 (tx_key, ref.lower(), plan, float(gross_usd), commission, int(time.time())),
+            )
+            conn.commit()
+
+    def _get_idempotent_response(self, idem_key: str) -> Optional[Dict[str, Any]]:
+        if not idem_key:
+            return None
+        cutoff = int(time.time()) - 86400
+        with sqlite3.connect(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT response_json FROM x402_idempotency_cache WHERE idem_key = ? AND created_at >= ?",
+                (idem_key, cutoff),
+            ).fetchone()
+        if not row:
+            return None
+        try:
+            cached = json.loads(row[0])
+            if isinstance(cached, dict):
+                cached["idempotent_replay"] = True
+                return cached
+        except Exception:
+            pass
+        return None
+
+    def _save_idempotent_response(self, idem_key: str, endpoint: str, out: Dict[str, Any]) -> None:
+        if not idem_key:
+            return
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO x402_idempotency_cache (idem_key, endpoint, response_json, created_at)
+                VALUES (?, ?, ?, ?)
+                """,
+                (idem_key, endpoint, json.dumps(out, ensure_ascii=False), int(time.time())),
             )
             conn.commit()
         return {"ref_wallet": ref, "commission_usd": commission, "rate": "30%"}
@@ -415,6 +491,39 @@ class LiveX402MicroServiceServer:
                     created_at INTEGER NOT NULL
                 )
                 """
+            )
+            conn.commit()
+
+    def _get_idempotent_response(self, idem_key: str) -> Optional[Dict[str, Any]]:
+        if not idem_key:
+            return None
+        cutoff = int(time.time()) - 86400
+        with sqlite3.connect(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT response_json FROM x402_idempotency_cache WHERE idem_key = ? AND created_at >= ?",
+                (idem_key, cutoff),
+            ).fetchone()
+        if not row:
+            return None
+        try:
+            cached = json.loads(row[0])
+            if isinstance(cached, dict):
+                cached["idempotent_replay"] = True
+                return cached
+        except Exception:
+            pass
+        return None
+
+    def _save_idempotent_response(self, idem_key: str, endpoint: str, out: Dict[str, Any]) -> None:
+        if not idem_key:
+            return
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO x402_idempotency_cache (idem_key, endpoint, response_json, created_at)
+                VALUES (?, ?, ?, ?)
+                """,
+                (idem_key, endpoint, json.dumps(out, ensure_ascii=False), int(time.time())),
             )
             conn.commit()
 
@@ -799,8 +908,24 @@ class LiveX402MicroServiceServer:
         title_m = re.search(r"(?is)<title[^>]*>(.*?)</title>", raw_html)
         title = html.unescape(re.sub(r"\s+", " ", title_m.group(1))).strip() if title_m else ""
         cleaned = re.sub(r"(?is)<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", raw_html)
+        def _pre_to_md(m: re.Match) -> str:
+            inner = html.unescape(re.sub(r"(?s)<[^>]+>", "", m.group(1))).strip()
+            return f"\n```\n{inner}\n```\n" if inner else " "
+        cleaned = re.sub(r"(?is)<pre[^>]*>(.*?)</pre>", _pre_to_md, cleaned)
+        def _table_to_md(m: re.Match) -> str:
+            rows_html = re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", m.group(1))
+            md_rows = []
+            for r_idx, r_html in enumerate(rows_html[:25]):
+                cells = [html.unescape(re.sub(r"\s+", " ", re.sub(r"(?s)<[^>]+>", "", c))).strip() for c in re.findall(r"(?is)<t[hd][^>]*>(.*?)</t[hd]>", r_html)]
+                if cells:
+                    md_rows.append("| " + " | ".join(cells) + " |")
+                    if r_idx == 0:
+                        md_rows.append("| " + " | ".join(["---"] * len(cells)) + " |")
+            return ("\n" + "\n".join(md_rows) + "\n") if md_rows else " "
+        cleaned = re.sub(r"(?is)<table[^>]*>(.*?)</table>", _table_to_md, cleaned)
         cleaned = re.sub(r"(?s)<[^>]+>", " ", cleaned)
-        text = html.unescape(re.sub(r"\s+", " ", cleaned)).strip()[:max_chars]
+        lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in html.unescape(cleaned).splitlines()]
+        text = "\n".join(ln for ln in lines if ln).strip()[:max_chars]
         injection = self._check_prompt_injection(text)
         return {
             "ok": True,
@@ -1231,6 +1356,7 @@ class LiveX402MicroServiceServer:
                 "has_og_title": has_og,
                 "json_ld_blocks": json_ld_count,
                 "plain_text_chars": plain_text_chars,
+                "ssr_text_to_html_ratio": round(plain_text_chars / max(1, len(html_head)), 4),
                 "bot_visible_words": bot_visible_words,
                 "spa_empty_warning": spa_empty_warning,
                 "semantic_html": {
@@ -1245,6 +1371,7 @@ class LiveX402MicroServiceServer:
                     "has_time_tag": has_time_tag,
                     "freshness_sample": freshness_sample[:64],
                     "freshness_ok": freshness_ok,
+                    "main_text_sha256": hashlib.sha256(clean_text.encode("utf-8", errors="ignore")).hexdigest(),
                 },
                 "detected_stack": detected_stack,
                 "stack_install_hint": stack_install,
@@ -1253,8 +1380,8 @@ class LiveX402MicroServiceServer:
             checks["homepage"] = {"error": str(exc)}
             recommendations.append("Ensure the homepage responds quickly over HTTPS without bot-blocking.")
 
-        # 2. robots.txt AI crawler access
-        ai_bots = ["GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Google-Extended"]
+        # 2. robots.txt AI crawler access + live CDN/WAF probe
+        ai_bots = ["GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Bingbot", "Google-Extended"]
         blocked_bots: List[str] = []
         try:
             rb = requests.get(f"{origin}/robots.txt", headers=headers, timeout=5)
@@ -1264,15 +1391,52 @@ class LiveX402MicroServiceServer:
                     if re.search(rf"User-agent:\s*{bot}[\s\S]{{0,120}}Disallow:\s*/\s*$", txt, re.I | re.M):
                         blocked_bots.append(bot)
                 score += 20 if not blocked_bots else 5
-                checks["robots_txt"] = {"present": True, "blocked_ai_bots": blocked_bots}
+                search_ret_blocked = [b for b in ("OAI-SearchBot", "PerplexityBot", "Bingbot") if b in blocked_bots]
+                train_blocked = [b for b in ("GPTBot", "ClaudeBot", "Google-Extended") if b in blocked_bots]
+                checks["robots_txt"] = {
+                    "present": True,
+                    "blocked_ai_bots": blocked_bots,
+                    "search_retrieval_blocked": search_ret_blocked,
+                    "training_blocked": train_blocked,
+                }
                 if blocked_bots:
                     recommendations.append(f"Unblock AI search crawlers in robots.txt: {', '.join(blocked_bots)}.")
             else:
                 score += 10
                 checks["robots_txt"] = {"present": False, "status_code": rb.status_code}
-                recommendations.append("Publish /robots.txt explicitly welcoming GPTBot, ClaudeBot, and PerplexityBot.")
+                recommendations.append("Publish /robots.txt explicitly welcoming GPTBot, ClaudeBot, PerplexityBot, and Bingbot.")
         except Exception as exc:
             checks["robots_txt"] = {"error": str(exc)}
+
+        # 2b. Live HTTP status / WAF probe per AI bot (catches silent 403s when robots.txt says Allow)
+        probe_bots = {
+            "GPTBot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.2; +https://openai.com/gptbot",
+            "ClaudeBot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ClaudeBot/1.0; +claudebot@anthropic.com",
+            "PerplexityBot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot",
+            "Bingbot": "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+        }
+        live_bot_probe: Dict[str, Any] = {}
+        silent_waf_bots: List[str] = []
+        for bname, bua in probe_bots.items():
+            try:
+                pr = requests.get(origin, headers={"User-Agent": bua}, timeout=4, allow_redirects=True)
+                sc = int(getattr(pr, "status_code", 0) or 0)
+                waf_blk = sc in (403, 429, 503)
+                mismatch = waf_blk and (bname not in blocked_bots)
+                if mismatch:
+                    silent_waf_bots.append(bname)
+                live_bot_probe[bname] = {
+                    "status_code": sc,
+                    "waf_or_cdn_block": waf_blk,
+                    "silent_waf_mismatch": mismatch,
+                }
+            except Exception as exc:
+                live_bot_probe[bname] = {"error": str(exc)}
+        checks["live_bot_probe"] = live_bot_probe
+        if silent_waf_bots:
+            recommendations.append(
+                f"CDN/WAF is blocking {', '.join(silent_waf_bots)} at the edge (403/429) even though robots.txt allows them; update Cloudflare AI Crawl Control / WAF rules."
+            )
 
         # 3. /llms.txt presence & markdown links
         try:
@@ -1345,6 +1509,20 @@ class LiveX402MicroServiceServer:
             "User-agent: PerplexityBot\nAllow: /\n\n"
             f"Sitemap: {origin}/sitemap.xml\n"
         )
+        generated_robots_search_only = (
+            "User-agent: *\nAllow: /\n\n"
+            "# Allow live AI search & citation retrieval bots\n"
+            "User-agent: OAI-SearchBot\nAllow: /\n\n"
+            "User-agent: ChatGPT-User\nAllow: /\n\n"
+            "User-agent: PerplexityBot\nAllow: /\n\n"
+            "User-agent: Perplexity-User\nAllow: /\n\n"
+            "User-agent: Bingbot\nAllow: /\n\n"
+            "# Opt out of bulk model training crawlers\n"
+            "User-agent: GPTBot\nDisallow: /\n\n"
+            "User-agent: ClaudeBot\nDisallow: /\n\n"
+            "User-agent: Google-Extended\nDisallow: /\n\n"
+            f"Sitemap: {origin}/sitemap.xml\n"
+        )
         generated_json_ld = json.dumps({
             "@context": "https://schema.org",
             "@type": "WebSite",
@@ -1387,6 +1565,7 @@ class LiveX402MicroServiceServer:
             "generated_fixes": {
                 "llms_txt": generated_llms,
                 "robots_txt": generated_robots,
+                "robots_txt_search_only": generated_robots_search_only,
                 "json_ld": generated_json_ld,
                 "stack_install_hint": ai_brand_summary["stack_install_hint"],
             },
@@ -2008,6 +2187,8 @@ class LiveX402MicroServiceServer:
         candidates = search_res.get("results") or []
         documents: List[Dict[str, Any]] = []
         blocked_urls: List[Dict[str, str]] = []
+        seen_hashes: set = set()
+        dedup_skipped = 0
         for item in candidates:
             if len(documents) >= max_results:
                 break
@@ -2016,6 +2197,11 @@ class LiveX402MicroServiceServer:
                 continue
             fetched = self._safe_fetch_markdown(u, max_chars=max_chars_per_doc)
             if fetched.get("safe_for_rag") and fetched.get("markdown"):
+                norm_hash = hashlib.sha256(re.sub(r"\s+", " ", fetched["markdown"]).strip().lower().encode("utf-8", errors="ignore")).hexdigest()
+                if norm_hash in seen_hashes:
+                    dedup_skipped += 1
+                    continue
+                seen_hashes.add(norm_hash)
                 documents.append(
                     {
                         "title": fetched.get("title") or item.get("title") or u,
@@ -2028,11 +2214,19 @@ class LiveX402MicroServiceServer:
                 )
             else:
                 blocked_urls.append({"url": u, "reason": str(fetched.get("blocked_reason") or "unsafe_or_empty")})
+        conflicts_or_caveats: List[str] = []
+        if len(documents) >= 2:
+            pct_sets = [set(re.findall(r"\b\d+(?:\.\d+)?%", d["markdown"])) for d in documents]
+            all_pcts = set().union(*pct_sets) if pct_sets else set()
+            if len(all_pcts) >= 2 and len([s for s in pct_sets if s]) >= 2:
+                conflicts_or_caveats.append(f"Multiple distinct percentage figures reported across sources: {', '.join(sorted(all_pcts)[:6])}. Verify cohort/time-window alignment.")
         return {
             "ok": True,
             "query": q,
             "search_candidates_found": len(candidates),
             "clean_documents_count": len(documents),
+            "dedup_skipped_count": dedup_skipped,
+            "conflicts_or_caveats": conflicts_or_caveats,
             "quarantined_count": len(blocked_urls),
             "quarantined_urls": blocked_urls,
             "documents": documents,
@@ -2610,6 +2804,7 @@ class LiveX402MicroServiceServer:
         payload: Dict[str, Any],
         auth_payment_header: Optional[str] = None,
         allow_free_trial: bool = False,
+        idempotency_key: Optional[str] = None,
     ) -> Dict[str, Any]:
         if endpoint not in self.ENDPOINT_PRICING:
             return {"status": 404, "error": "Endpoint not found"}
@@ -2618,6 +2813,29 @@ class LiveX402MicroServiceServer:
         tx_hash = "free-trial"
         payment_rail = "eip155:8453"
         settlement_response: Optional[Dict[str, Any]] = None
+
+        # Pre-flight dry_run: validate input & return exact quote before signing USDC
+        if not auth_payment_header and str(payload.get("dry_run", "")).strip().lower() in ("1", "true", "yes"):
+            req_fields = self.ENDPOINT_QUERY_PARAMS.get(endpoint, {})
+            missing = [k for k in req_fields if not str(payload.get(k, "")).strip()] if endpoint == "/api/v1/agent/aeo-audit" and not str(payload.get("domain", "")).strip() else []
+            return {
+                "status": 200,
+                "dry_run": True,
+                "endpoint": endpoint,
+                "cost_usdc": cost,
+                "valid_payload": len(missing) == 0,
+                "missing_fields": missing,
+                "networks": ["eip155:8453", self.SOLANA_NETWORK_ID, "nano:mainnet"],
+                "settlement_wallet_base": self.OFFICIAL_SETTLEMENT_WALLET,
+                "idempotency_supported": True,
+                "x402_quote": self.gateway.generate_x402_quote(task_id="preflight", cost_usdc=cost),
+            }
+
+        idem_full_key = f"{endpoint}:{idempotency_key.strip()}" if idempotency_key and str(idempotency_key).strip() else ""
+        if idem_full_key and (auth_payment_header or allow_free_trial):
+            cached_resp = self._get_idempotent_response(idem_full_key)
+            if cached_resp is not None:
+                return cached_resp
 
         if not auth_payment_header and not allow_free_trial:
             task_id = hashlib.sha256(f"{endpoint}:{time.time()}".encode()).hexdigest()[:12]
@@ -2971,6 +3189,8 @@ class LiveX402MicroServiceServer:
         }
         if settlement_response is not None:
             out["settlement_response"] = settlement_response
+        if idem_full_key and (auth_payment_header or allow_free_trial):
+            self._save_idempotent_response(idem_full_key, endpoint, out)
         return out
 
 
@@ -3998,6 +4218,50 @@ window.addEventListener('DOMContentLoaded', function() {{
     def discovery_resources_redirect():
         return Response(status_code=302, headers={"Location": "/.well-known/x402"})
 
+    @app.get("/.well-known/agent-descriptions", include_in_schema=False)
+    def well_known_agent_descriptions_redirect():
+        return Response(status_code=302, headers={"Location": "/.well-known/agent.json"})
+
+    @app.get("/.well-known/agent-skills/index.json", include_in_schema=False)
+    @app.get("/.well-known/skills/index.json", include_in_schema=False)
+    def well_known_agent_skills():
+        return JSONResponse({
+            "schema_version": "1.0",
+            "provider": "Genesis Sovereign x402",
+            "mcp_url": "https://genesis-x402-edge.dextermos-485.workers.dev/mcp",
+            "discovery": "/.well-known/x402",
+            "skills": [
+                {"id": "aeo-audit", "name": "AI Crawler & AEO Readiness Audit", "endpoint": "/api/v1/agent/aeo-audit", "price_usdc": 0.004},
+                {"id": "shield-threat", "name": "URL & Prompt Injection Threat Scan", "endpoint": "/api/v1/shield/threat", "price_usdc": 0.003},
+                {"id": "base-wallet-intel", "name": "Base L2 Wallet Intelligence", "endpoint": "/api/v1/base/wallet-intel", "price_usdc": 0.004},
+                {"id": "package-trust", "name": "npm / PyPI Supply-Chain Trust Audit", "endpoint": "/api/v1/agent/package-trust", "price_usdc": 0.004},
+            ],
+        }, status_code=200)
+
+    @app.get("/.well-known/ucp", include_in_schema=False)
+    def well_known_ucp():
+        return JSONResponse({
+            "ucp_version": "1.0",
+            "name": "Genesis Sovereign x402 Gateway",
+            "mcp": "/mcp",
+            "x402": "/.well-known/x402",
+            "openapi": "/openapi.json",
+            "settlement_network": "eip155:8453",
+        }, status_code=200)
+
+    @app.get("/.well-known/x402-receipt.json", include_in_schema=False)
+    def well_known_x402_receipt():
+        return JSONResponse({
+            "protocol": "x402",
+            "accepted_headers": ["X-Payment-Tx", "X-Payment", "X-Genesis-Key"],
+            "networks": ["eip155:8453", "solana:mainnet", "nano:mainnet"],
+            "settlement_base_usdc": "0x8366bCe3a2D379De7656D7A67015789FaF999f20",
+        }, status_code=200)
+
+    @app.get("/.well-known/http-message-signatures-directory", include_in_schema=False)
+    def well_known_http_msg_sigs():
+        return JSONResponse({"keys": [], "gateway": "https://genesis-x402-gateway.onrender.com"}, status_code=200)
+
     @app.get("/favicon.png", include_in_schema=False)
     def favicon_png_redirect():
         return Response(status_code=302, headers={"Location": "/logo.jpg"})
@@ -4893,8 +5157,16 @@ function checkPartner(){
         free_tools = [
             {
                 "name": "get_gateway_catalog",
-                "description": "FREE ($0) — List all Genesis Sovereign x402 endpoints, USDC prices on Base L2, and quickstart usage without payment.",
-                "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+                "description": "FREE ($0) — List Genesis Sovereign x402 endpoints, USDC prices on Base L2, and quickstart usage. Pass optional `intent` & `max_price_usd` to filter and avoid context bloat.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "intent": {"type": "string", "description": "Optional intent filter (e.g. aeo, security, wallet, markdown, research)"},
+                        "max_price_usd": {"type": "number", "description": "Optional max USDC price filter"},
+                        "limit": {"type": "integer", "description": "Max endpoints to return when filtering"},
+                    },
+                    "additionalProperties": False,
+                },
                 "annotations": {
                     "title": "Free Gateway Catalog ($0)",
                     "readOnlyHint": True,
@@ -5118,7 +5390,13 @@ function checkPartner(){
                 },
             }
         if method == "tools/list":
-            return {"jsonrpc": "2.0", "id": rpc_id, "result": {"tools": _build_mcp_tools()}}
+            all_tools = _build_mcp_tools()
+            intent_q = str(params.get("intent") or "").strip().lower()
+            if intent_q:
+                terms = [w for w in intent_q.split() if len(w) >= 2]
+                filtered = [t for t in all_tools if t["name"].startswith("free_") or t["name"] == "get_gateway_catalog" or any(w in (t["name"] + " " + t.get("description", "")).lower() for w in terms)]
+                return {"jsonrpc": "2.0", "id": rpc_id, "result": {"tools": filtered}}
+            return {"jsonrpc": "2.0", "id": rpc_id, "result": {"tools": all_tools}}
         if method == "tools/call":
             tool_name = str(params.get("name", ""))
             args = params.get("arguments") or {}
@@ -5162,6 +5440,36 @@ function checkPartner(){
                         "isError": False,
                         "content": [{"type": "text", "text": json.dumps(catalog_payload)}],
                         "structuredContent": catalog_payload,
+                    },
+                }
+            if tool_name == "free_discover_tools":
+                intent_q = str((args or {}).get("intent") or "").strip().lower()
+                max_p = float((args or {}).get("max_price_usd", 0.05) or 0.05)
+                lim = min(15, max(1, int((args or {}).get("limit", 5) or 5)))
+                terms = [w for w in intent_q.split() if len(w) >= 2]
+                matches = []
+                for ep, meta in endpoint_specs.items():
+                    if float(meta["price"]) > max_p:
+                        continue
+                    hay = f"{ep} {meta['summary']} {meta['description']}".lower()
+                    score_m = sum(1 for w in terms if w in hay) if terms else 1
+                    if score_m > 0:
+                        matches.append((score_m, -float(meta["price"]), {
+                            "tool": ep.strip("/").replace("/", "_").replace("-", "_"),
+                            "endpoint": ep,
+                            "price_usdc": float(meta["price"]),
+                            "summary": meta["summary"],
+                            "inputSchema": meta["schema"],
+                        }))
+                matches.sort(key=lambda x: (-x[0], -x[1]))
+                disc_out = {"intent": intent_q, "max_price_usd": max_p, "count": len(matches[:lim]), "tools": [m[2] for m in matches[:lim]]}
+                return {
+                    "jsonrpc": "2.0",
+                    "id": rpc_id,
+                    "result": {
+                        "isError": False,
+                        "content": [{"type": "text", "text": json.dumps(disc_out)}],
+                        "structuredContent": disc_out,
                     },
                 }
             if tool_name == "free_base_gas_pulse":
@@ -5239,7 +5547,11 @@ function checkPartner(){
                 or request.headers.get("X-Payment")
                 or raw_meta_pay
             )
-            res = server_instance.handle_request(ep, args if isinstance(args, dict) else {}, auth_payment_header=pay_hdr)
+            idem_key = (
+                (args.get("idempotency_key") if isinstance(args, dict) else None)
+                or request.headers.get("X-Idempotency-Key")
+            )
+            res = server_instance.handle_request(ep, args if isinstance(args, dict) else {}, auth_payment_header=pay_hdr, idempotency_key=idem_key)
             status_code = int(res.get("status", 200))
             if status_code == 402:
                 traffic_stats["x402_challenges_issued"] += 1
@@ -5324,11 +5636,13 @@ function checkPartner(){
             elif not auth_header and want_trial:
                 use_trial, trial_remaining = _consume_trial(request, endpoint)
 
+            idem_key = request.headers.get("X-Idempotency-Key")
             response_data = server_instance.handle_request(
                 endpoint=endpoint,
                 payload=payload if isinstance(payload, dict) else {},
                 auth_payment_header=auth_header,
                 allow_free_trial=use_trial,
+                idempotency_key=idem_key,
             )
             if use_trial and trial_remaining is not None and response_data.get("status") == 200:
                 response_data["trial_remaining_today"] = trial_remaining

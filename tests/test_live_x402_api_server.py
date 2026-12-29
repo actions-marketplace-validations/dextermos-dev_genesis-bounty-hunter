@@ -1817,6 +1817,126 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             self.assertGreaterEqual(dt["bot_eye"]["words_extracted"], 40)
             self.assertFalse(dt["bot_eye"]["spa_empty_warning"])
 
+    def test_37_preflight_dry_run_idempotency_and_multibot_aeo(self):
+        from fastapi.testclient import TestClient
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+
+        # 1. Pre-flight dry_run returns 200 with exact quote & valid_payload check
+        dr = client.get("/api/v1/agent/aeo-audit?dry_run=1&url=https://example.com")
+        self.assertEqual(dr.status_code, 200)
+        dr_j = dr.json()
+        self.assertTrue(dr_j["dry_run"])
+        self.assertTrue(dr_j["valid_payload"])
+        self.assertEqual(dr_j["cost_usdc"], 0.015)
+
+        # 2. Idempotency via X-Idempotency-Key avoids double charge on retry
+        import time as _t
+        valid_tx = "0x" + "1" * 64
+        idem_k = f"req-idem-{int(_t.time() * 1000)}"
+        before_cnt = int(client.get("/stats").json()["paid_endpoints"].get("/api/v1/x402/ping") or 0)
+        r1 = client.post("/api/v1/x402/ping", json={"ping": "idem"}, headers={"X-Payment": valid_tx, "X-Idempotency-Key": idem_k})
+        r2 = client.post("/api/v1/x402/ping", json={"ping": "idem"}, headers={"X-Payment": valid_tx, "X-Idempotency-Key": idem_k})
+        self.assertEqual(r1.status_code, 200)
+        self.assertEqual(r2.status_code, 200)
+        self.assertTrue(r2.json().get("idempotent_replay"))
+        st = client.get("/stats").json()
+        self.assertEqual(st["paid_endpoints"].get("/api/v1/x402/ping"), before_cnt + 1)
+
+        # 3. Multi-bot AEO probe catches silent WAF 403 on Bingbot/ClaudeBot + main_text_sha256
+        def fake_aeo_get(url, headers=None, timeout=6, allow_redirects=True):
+            ua = (headers or {}).get("User-Agent", "")
+            if url.endswith("/robots.txt"):
+                return MagicMock(status_code=200, text="User-agent: *\nAllow: /\n")
+            if url.endswith("/llms.txt"):
+                return MagicMock(status_code=404, text="")
+            if "Bingbot" in ua or "bingbot" in ua or "ClaudeBot" in ua:
+                return MagicMock(status_code=403, text="Cloudflare Blocked")
+            return MagicMock(status_code=200, text='<html><head><title>Site</title><meta name="description" content="Desc"></head><body><main><h1>Hi</h1><p>Hello world</p></main></body></html>')
+
+        with patch.object(self.server, "_is_public_http_url", return_value=True), patch(
+            "tools.live_x402_api_server.requests.get", side_effect=fake_aeo_get
+        ), patch("tools.live_x402_api_server.requests.head", return_value=MagicMock(status_code=404)):
+            res = self.server.handle_request("/api/v1/agent/aeo-audit", {"url": "https://waf-test.dev"}, allow_free_trial=True)
+            dt = res["data"]
+            self.assertIn("main_text_sha256", dt["checks"]["homepage"]["freshness_signals"])
+            probe = dt["checks"]["live_bot_probe"]
+            self.assertTrue(probe["Bingbot"]["silent_waf_mismatch"])
+            self.assertTrue(probe["ClaudeBot"]["silent_waf_mismatch"])
+            self.assertFalse(probe["GPTBot"]["silent_waf_mismatch"])
+
+    def test_38_mcp_discover_tools_tables_ssr_ratio_and_research_dedup(self):
+        from fastapi.testclient import TestClient
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+
+        # 1. MCP free_discover_tools & intent-filtered tools/list prevent token bloat
+        disc = client.post(
+            "/mcp",
+            json={"jsonrpc": "2.0", "id": 38, "method": "tools/call", "params": {"name": "free_discover_tools", "arguments": {"intent": "aeo", "limit": 3}}},
+        )
+        self.assertEqual(disc.status_code, 200)
+        sc = disc.json()["result"]["structuredContent"]
+        self.assertGreaterEqual(sc["count"], 1)
+        self.assertLessEqual(sc["count"], 3)
+
+        flist = client.post("/mcp", json={"jsonrpc": "2.0", "id": 39, "method": "tools/list", "params": {"intent": "wallet"}})
+        self.assertLess(len(flist.json()["result"]["tools"]), 15)
+
+        # 2. _extract_clean_web preserves Markdown tables and code fences
+        html_doc = "<html><title>Docs</title><body><table><tr><th>Plan</th><th>Price</th></tr><tr><td>Pro</td><td>$10</td></tr></table><pre><code>curl https://x.dev</code></pre></body></html>"
+        with patch.object(self.server, "_is_public_http_url", return_value=True), patch(
+            "tools.live_x402_api_server.requests.get", return_value=MagicMock(status_code=200, text=html_doc)
+        ):
+            ext = self.server._extract_clean_web("https://docs.example.org")
+            self.assertIn("| Plan | Price |", ext["content"])
+            self.assertIn("```", ext["content"])
+            self.assertIn("curl https://x.dev", ext["content"])
+
+        # 3. _deep_research deduplicates identical content and flags distinct percentage conflicts
+        with patch.object(
+            self.server,
+            "_search_web_lite",
+            return_value={
+                "results": [
+                    {"title": "A", "url": "https://a.example/1"},
+                    {"title": "A-dup", "url": "https://b.example/2"},
+                    {"title": "C", "url": "https://c.example/3"},
+                ]
+            },
+        ), patch.object(
+            self.server,
+            "_safe_fetch_markdown",
+            side_effect=[
+                {"safe_for_rag": True, "title": "A", "markdown": "Conversion rose 12% in Q4.", "char_count": 26},
+                {"safe_for_rag": True, "title": "A-dup", "markdown": "Conversion rose 12% in Q4.", "char_count": 26},
+                {"safe_for_rag": True, "title": "C", "markdown": "Conversion rose 48% in Q4.", "char_count": 26},
+            ],
+        ):
+            dr = self.server._deep_research("conversion q4", max_results=3)
+            self.assertEqual(dr["clean_documents_count"], 2)
+            self.assertEqual(dr["dedup_skipped_count"], 1)
+            self.assertEqual(len(dr["conflicts_or_caveats"]), 1)
+
+        # 4. _audit_aeo_readiness splits search vs training bots & calculates ssr_text_to_html_ratio
+        def fake_split(url, headers=None, timeout=6, allow_redirects=True):
+            if url.endswith("/robots.txt"):
+                return MagicMock(status_code=200, text="User-agent: GPTBot\nDisallow: /\nUser-agent: OAI-SearchBot\nAllow: /\n")
+            if url.endswith("/llms.txt"):
+                return MagicMock(status_code=404, text="")
+            return MagicMock(status_code=200, text="<html><head><title>Hi</title></head><body><p>Hello</p></body></html>")
+
+        with patch.object(self.server, "_is_public_http_url", return_value=True), patch(
+            "tools.live_x402_api_server.requests.get", side_effect=fake_split
+        ), patch("tools.live_x402_api_server.requests.head", return_value=MagicMock(status_code=404)):
+            aeo = self.server._audit_aeo_readiness("https://split-test.dev")
+            self.assertIn("ssr_text_to_html_ratio", aeo["checks"]["homepage"])
+            self.assertIn("GPTBot", aeo["checks"]["robots_txt"]["training_blocked"])
+            self.assertEqual(aeo["checks"]["robots_txt"]["search_retrieval_blocked"], [])
+            self.assertIn("robots_txt_search_only", aeo["generated_fixes"])
+
 
 if __name__ == "__main__":
     unittest.main()
