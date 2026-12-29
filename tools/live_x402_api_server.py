@@ -223,6 +223,16 @@ class LiveX402MicroServiceServer:
             )
             conn.execute(
                 """
+                CREATE TABLE IF NOT EXISTS x402_idempotency_cache (
+                    idem_key TEXT PRIMARY KEY,
+                    endpoint TEXT NOT NULL,
+                    response_json TEXT NOT NULL,
+                    created_at INTEGER NOT NULL
+                )
+                """
+            )
+            conn.execute(
+                """
                 CREATE TABLE IF NOT EXISTS aeo_alert_subscriptions (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     email TEXT NOT NULL,
@@ -289,6 +299,39 @@ class LiveX402MicroServiceServer:
                 (clean_email, clean_dom, baseline_score, int(time.time())),
             )
             conn.commit()
+
+    def _get_idempotent_response(self, idem_key: str) -> Optional[Dict[str, Any]]:
+        if not idem_key:
+            return None
+        cutoff = int(time.time()) - 86400
+        with sqlite3.connect(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT response_json FROM x402_idempotency_cache WHERE idem_key = ? AND created_at >= ?",
+                (idem_key, cutoff),
+            ).fetchone()
+        if not row:
+            return None
+        try:
+            cached = json.loads(row[0])
+            if isinstance(cached, dict):
+                cached["idempotent_replay"] = True
+                return cached
+        except Exception:
+            pass
+        return None
+
+    def _save_idempotent_response(self, idem_key: str, endpoint: str, out: Dict[str, Any]) -> None:
+        if not idem_key:
+            return
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO x402_idempotency_cache (idem_key, endpoint, response_json, created_at)
+                VALUES (?, ?, ?, ?)
+                """,
+                (idem_key, endpoint, json.dumps(out, ensure_ascii=False), int(time.time())),
+            )
+            conn.commit()
             cnt = int((conn.execute("SELECT COUNT(*) FROM aeo_alert_subscriptions").fetchone() or [0])[0])
         return {"ok": True, "email": clean_email, "domain": clean_dom, "cadence": "monthly", "total_subscribers": cnt}
 
@@ -331,6 +374,39 @@ class LiveX402MicroServiceServer:
                 VALUES (?, ?, ?, ?, ?, 'owed', ?)
                 """,
                 (tx_key, ref.lower(), plan, float(gross_usd), commission, int(time.time())),
+            )
+            conn.commit()
+
+    def _get_idempotent_response(self, idem_key: str) -> Optional[Dict[str, Any]]:
+        if not idem_key:
+            return None
+        cutoff = int(time.time()) - 86400
+        with sqlite3.connect(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT response_json FROM x402_idempotency_cache WHERE idem_key = ? AND created_at >= ?",
+                (idem_key, cutoff),
+            ).fetchone()
+        if not row:
+            return None
+        try:
+            cached = json.loads(row[0])
+            if isinstance(cached, dict):
+                cached["idempotent_replay"] = True
+                return cached
+        except Exception:
+            pass
+        return None
+
+    def _save_idempotent_response(self, idem_key: str, endpoint: str, out: Dict[str, Any]) -> None:
+        if not idem_key:
+            return
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO x402_idempotency_cache (idem_key, endpoint, response_json, created_at)
+                VALUES (?, ?, ?, ?)
+                """,
+                (idem_key, endpoint, json.dumps(out, ensure_ascii=False), int(time.time())),
             )
             conn.commit()
         return {"ref_wallet": ref, "commission_usd": commission, "rate": "30%"}
@@ -415,6 +491,39 @@ class LiveX402MicroServiceServer:
                     created_at INTEGER NOT NULL
                 )
                 """
+            )
+            conn.commit()
+
+    def _get_idempotent_response(self, idem_key: str) -> Optional[Dict[str, Any]]:
+        if not idem_key:
+            return None
+        cutoff = int(time.time()) - 86400
+        with sqlite3.connect(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT response_json FROM x402_idempotency_cache WHERE idem_key = ? AND created_at >= ?",
+                (idem_key, cutoff),
+            ).fetchone()
+        if not row:
+            return None
+        try:
+            cached = json.loads(row[0])
+            if isinstance(cached, dict):
+                cached["idempotent_replay"] = True
+                return cached
+        except Exception:
+            pass
+        return None
+
+    def _save_idempotent_response(self, idem_key: str, endpoint: str, out: Dict[str, Any]) -> None:
+        if not idem_key:
+            return
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO x402_idempotency_cache (idem_key, endpoint, response_json, created_at)
+                VALUES (?, ?, ?, ?)
+                """,
+                (idem_key, endpoint, json.dumps(out, ensure_ascii=False), int(time.time())),
             )
             conn.commit()
 
@@ -1245,6 +1354,7 @@ class LiveX402MicroServiceServer:
                     "has_time_tag": has_time_tag,
                     "freshness_sample": freshness_sample[:64],
                     "freshness_ok": freshness_ok,
+                    "main_text_sha256": hashlib.sha256(clean_text.encode("utf-8", errors="ignore")).hexdigest(),
                 },
                 "detected_stack": detected_stack,
                 "stack_install_hint": stack_install,
@@ -1253,8 +1363,8 @@ class LiveX402MicroServiceServer:
             checks["homepage"] = {"error": str(exc)}
             recommendations.append("Ensure the homepage responds quickly over HTTPS without bot-blocking.")
 
-        # 2. robots.txt AI crawler access
-        ai_bots = ["GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Google-Extended"]
+        # 2. robots.txt AI crawler access + live CDN/WAF probe
+        ai_bots = ["GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Bingbot", "Google-Extended"]
         blocked_bots: List[str] = []
         try:
             rb = requests.get(f"{origin}/robots.txt", headers=headers, timeout=5)
@@ -1270,9 +1380,39 @@ class LiveX402MicroServiceServer:
             else:
                 score += 10
                 checks["robots_txt"] = {"present": False, "status_code": rb.status_code}
-                recommendations.append("Publish /robots.txt explicitly welcoming GPTBot, ClaudeBot, and PerplexityBot.")
+                recommendations.append("Publish /robots.txt explicitly welcoming GPTBot, ClaudeBot, PerplexityBot, and Bingbot.")
         except Exception as exc:
             checks["robots_txt"] = {"error": str(exc)}
+
+        # 2b. Live HTTP status / WAF probe per AI bot (catches silent 403s when robots.txt says Allow)
+        probe_bots = {
+            "GPTBot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.2; +https://openai.com/gptbot",
+            "ClaudeBot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ClaudeBot/1.0; +claudebot@anthropic.com",
+            "PerplexityBot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot",
+            "Bingbot": "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+        }
+        live_bot_probe: Dict[str, Any] = {}
+        silent_waf_bots: List[str] = []
+        for bname, bua in probe_bots.items():
+            try:
+                pr = requests.get(origin, headers={"User-Agent": bua}, timeout=4, allow_redirects=True)
+                sc = int(getattr(pr, "status_code", 0) or 0)
+                waf_blk = sc in (403, 429, 503)
+                mismatch = waf_blk and (bname not in blocked_bots)
+                if mismatch:
+                    silent_waf_bots.append(bname)
+                live_bot_probe[bname] = {
+                    "status_code": sc,
+                    "waf_or_cdn_block": waf_blk,
+                    "silent_waf_mismatch": mismatch,
+                }
+            except Exception as exc:
+                live_bot_probe[bname] = {"error": str(exc)}
+        checks["live_bot_probe"] = live_bot_probe
+        if silent_waf_bots:
+            recommendations.append(
+                f"CDN/WAF is blocking {', '.join(silent_waf_bots)} at the edge (403/429) even though robots.txt allows them; update Cloudflare AI Crawl Control / WAF rules."
+            )
 
         # 3. /llms.txt presence & markdown links
         try:
@@ -2610,6 +2750,7 @@ class LiveX402MicroServiceServer:
         payload: Dict[str, Any],
         auth_payment_header: Optional[str] = None,
         allow_free_trial: bool = False,
+        idempotency_key: Optional[str] = None,
     ) -> Dict[str, Any]:
         if endpoint not in self.ENDPOINT_PRICING:
             return {"status": 404, "error": "Endpoint not found"}
@@ -2618,6 +2759,29 @@ class LiveX402MicroServiceServer:
         tx_hash = "free-trial"
         payment_rail = "eip155:8453"
         settlement_response: Optional[Dict[str, Any]] = None
+
+        # Pre-flight dry_run: validate input & return exact quote before signing USDC
+        if not auth_payment_header and str(payload.get("dry_run", "")).strip().lower() in ("1", "true", "yes"):
+            req_fields = self.ENDPOINT_QUERY_PARAMS.get(endpoint, {})
+            missing = [k for k in req_fields if not str(payload.get(k, "")).strip()] if endpoint == "/api/v1/agent/aeo-audit" and not str(payload.get("domain", "")).strip() else []
+            return {
+                "status": 200,
+                "dry_run": True,
+                "endpoint": endpoint,
+                "cost_usdc": cost,
+                "valid_payload": len(missing) == 0,
+                "missing_fields": missing,
+                "networks": ["eip155:8453", self.SOLANA_NETWORK_ID, "nano:mainnet"],
+                "settlement_wallet_base": self.OFFICIAL_SETTLEMENT_WALLET,
+                "idempotency_supported": True,
+                "x402_quote": self.gateway.generate_x402_quote(task_id="preflight", cost_usdc=cost),
+            }
+
+        idem_full_key = f"{endpoint}:{idempotency_key.strip()}" if idempotency_key and str(idempotency_key).strip() else ""
+        if idem_full_key and (auth_payment_header or allow_free_trial):
+            cached_resp = self._get_idempotent_response(idem_full_key)
+            if cached_resp is not None:
+                return cached_resp
 
         if not auth_payment_header and not allow_free_trial:
             task_id = hashlib.sha256(f"{endpoint}:{time.time()}".encode()).hexdigest()[:12]
@@ -2971,6 +3135,8 @@ class LiveX402MicroServiceServer:
         }
         if settlement_response is not None:
             out["settlement_response"] = settlement_response
+        if idem_full_key and (auth_payment_header or allow_free_trial):
+            self._save_idempotent_response(idem_full_key, endpoint, out)
         return out
 
 
@@ -5283,7 +5449,11 @@ function checkPartner(){
                 or request.headers.get("X-Payment")
                 or raw_meta_pay
             )
-            res = server_instance.handle_request(ep, args if isinstance(args, dict) else {}, auth_payment_header=pay_hdr)
+            idem_key = (
+                (args.get("idempotency_key") if isinstance(args, dict) else None)
+                or request.headers.get("X-Idempotency-Key")
+            )
+            res = server_instance.handle_request(ep, args if isinstance(args, dict) else {}, auth_payment_header=pay_hdr, idempotency_key=idem_key)
             status_code = int(res.get("status", 200))
             if status_code == 402:
                 traffic_stats["x402_challenges_issued"] += 1
@@ -5368,11 +5538,13 @@ function checkPartner(){
             elif not auth_header and want_trial:
                 use_trial, trial_remaining = _consume_trial(request, endpoint)
 
+            idem_key = request.headers.get("X-Idempotency-Key")
             response_data = server_instance.handle_request(
                 endpoint=endpoint,
                 payload=payload if isinstance(payload, dict) else {},
                 auth_payment_header=auth_header,
                 allow_free_trial=use_trial,
+                idempotency_key=idem_key,
             )
             if use_trial and trial_remaining is not None and response_data.get("status") == 200:
                 response_data["trial_remaining_today"] = trial_remaining

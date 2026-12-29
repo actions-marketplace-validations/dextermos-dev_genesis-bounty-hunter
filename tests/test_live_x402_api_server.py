@@ -1817,6 +1817,52 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             self.assertGreaterEqual(dt["bot_eye"]["words_extracted"], 40)
             self.assertFalse(dt["bot_eye"]["spa_empty_warning"])
 
+    def test_37_preflight_dry_run_idempotency_and_multibot_aeo(self):
+        from fastapi.testclient import TestClient
+
+        app = create_fastapi_app(verify_onchain=False)
+        client = TestClient(app)
+
+        # 1. Pre-flight dry_run returns 200 with exact quote & valid_payload check
+        dr = client.get("/api/v1/agent/aeo-audit?dry_run=1&url=https://example.com")
+        self.assertEqual(dr.status_code, 200)
+        dr_j = dr.json()
+        self.assertTrue(dr_j["dry_run"])
+        self.assertTrue(dr_j["valid_payload"])
+        self.assertEqual(dr_j["cost_usdc"], 0.015)
+
+        # 2. Idempotency via X-Idempotency-Key avoids double charge on retry
+        valid_tx = "0x" + "1" * 64
+        r1 = client.post("/api/v1/x402/ping", json={"ping": "idem"}, headers={"X-Payment": valid_tx, "X-Idempotency-Key": "req-abc-123"})
+        r2 = client.post("/api/v1/x402/ping", json={"ping": "idem"}, headers={"X-Payment": valid_tx, "X-Idempotency-Key": "req-abc-123"})
+        self.assertEqual(r1.status_code, 200)
+        self.assertEqual(r2.status_code, 200)
+        self.assertTrue(r2.json().get("idempotent_replay"))
+        st = client.get("/stats").json()
+        self.assertEqual(st["paid_endpoints"].get("/api/v1/x402/ping"), 1)
+
+        # 3. Multi-bot AEO probe catches silent WAF 403 on Bingbot/ClaudeBot + main_text_sha256
+        def fake_aeo_get(url, headers=None, timeout=6, allow_redirects=True):
+            ua = (headers or {}).get("User-Agent", "")
+            if url.endswith("/robots.txt"):
+                return MagicMock(status_code=200, text="User-agent: *\nAllow: /\n")
+            if url.endswith("/llms.txt"):
+                return MagicMock(status_code=404, text="")
+            if "Bingbot" in ua or "bingbot" in ua or "ClaudeBot" in ua:
+                return MagicMock(status_code=403, text="Cloudflare Blocked")
+            return MagicMock(status_code=200, text='<html><head><title>Site</title><meta name="description" content="Desc"></head><body><main><h1>Hi</h1><p>Hello world</p></main></body></html>')
+
+        with patch.object(self.server, "_is_public_http_url", return_value=True), patch(
+            "tools.live_x402_api_server.requests.get", side_effect=fake_aeo_get
+        ), patch("tools.live_x402_api_server.requests.head", return_value=MagicMock(status_code=404)):
+            res = self.server.handle_request("/api/v1/agent/aeo-audit", {"url": "https://waf-test.dev"}, allow_free_trial=True)
+            dt = res["data"]
+            self.assertIn("main_text_sha256", dt["checks"]["homepage"]["freshness_signals"])
+            probe = dt["checks"]["live_bot_probe"]
+            self.assertTrue(probe["Bingbot"]["silent_waf_mismatch"])
+            self.assertTrue(probe["ClaudeBot"]["silent_waf_mismatch"])
+            self.assertFalse(probe["GPTBot"]["silent_waf_mismatch"])
+
 
 if __name__ == "__main__":
     unittest.main()
