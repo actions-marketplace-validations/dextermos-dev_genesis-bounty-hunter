@@ -3998,6 +3998,50 @@ window.addEventListener('DOMContentLoaded', function() {{
     def discovery_resources_redirect():
         return Response(status_code=302, headers={"Location": "/.well-known/x402"})
 
+    @app.get("/.well-known/agent-descriptions", include_in_schema=False)
+    def well_known_agent_descriptions_redirect():
+        return Response(status_code=302, headers={"Location": "/.well-known/agent.json"})
+
+    @app.get("/.well-known/agent-skills/index.json", include_in_schema=False)
+    @app.get("/.well-known/skills/index.json", include_in_schema=False)
+    def well_known_agent_skills():
+        return JSONResponse({
+            "schema_version": "1.0",
+            "provider": "Genesis Sovereign x402",
+            "mcp_url": "https://genesis-x402-edge.dextermos-485.workers.dev/mcp",
+            "discovery": "/.well-known/x402",
+            "skills": [
+                {"id": "aeo-audit", "name": "AI Crawler & AEO Readiness Audit", "endpoint": "/api/v1/agent/aeo-audit", "price_usdc": 0.004},
+                {"id": "shield-threat", "name": "URL & Prompt Injection Threat Scan", "endpoint": "/api/v1/shield/threat", "price_usdc": 0.003},
+                {"id": "base-wallet-intel", "name": "Base L2 Wallet Intelligence", "endpoint": "/api/v1/base/wallet-intel", "price_usdc": 0.004},
+                {"id": "package-trust", "name": "npm / PyPI Supply-Chain Trust Audit", "endpoint": "/api/v1/agent/package-trust", "price_usdc": 0.004},
+            ],
+        }, status_code=200)
+
+    @app.get("/.well-known/ucp", include_in_schema=False)
+    def well_known_ucp():
+        return JSONResponse({
+            "ucp_version": "1.0",
+            "name": "Genesis Sovereign x402 Gateway",
+            "mcp": "/mcp",
+            "x402": "/.well-known/x402",
+            "openapi": "/openapi.json",
+            "settlement_network": "eip155:8453",
+        }, status_code=200)
+
+    @app.get("/.well-known/x402-receipt.json", include_in_schema=False)
+    def well_known_x402_receipt():
+        return JSONResponse({
+            "protocol": "x402",
+            "accepted_headers": ["X-Payment-Tx", "X-Payment", "X-Genesis-Key"],
+            "networks": ["eip155:8453", "solana:mainnet", "nano:mainnet"],
+            "settlement_base_usdc": "0x8366bCe3a2D379De7656D7A67015789FaF999f20",
+        }, status_code=200)
+
+    @app.get("/.well-known/http-message-signatures-directory", include_in_schema=False)
+    def well_known_http_msg_sigs():
+        return JSONResponse({"keys": [], "gateway": "https://genesis-x402-gateway.onrender.com"}, status_code=200)
+
     @app.get("/favicon.png", include_in_schema=False)
     def favicon_png_redirect():
         return Response(status_code=302, headers={"Location": "/logo.jpg"})
