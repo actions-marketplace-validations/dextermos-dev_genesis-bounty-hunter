@@ -908,8 +908,24 @@ class LiveX402MicroServiceServer:
         title_m = re.search(r"(?is)<title[^>]*>(.*?)</title>", raw_html)
         title = html.unescape(re.sub(r"\s+", " ", title_m.group(1))).strip() if title_m else ""
         cleaned = re.sub(r"(?is)<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", raw_html)
+        def _pre_to_md(m: re.Match) -> str:
+            inner = html.unescape(re.sub(r"(?s)<[^>]+>", "", m.group(1))).strip()
+            return f"\n```\n{inner}\n```\n" if inner else " "
+        cleaned = re.sub(r"(?is)<pre[^>]*>(.*?)</pre>", _pre_to_md, cleaned)
+        def _table_to_md(m: re.Match) -> str:
+            rows_html = re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", m.group(1))
+            md_rows = []
+            for r_idx, r_html in enumerate(rows_html[:25]):
+                cells = [html.unescape(re.sub(r"\s+", " ", re.sub(r"(?s)<[^>]+>", "", c))).strip() for c in re.findall(r"(?is)<t[hd][^>]*>(.*?)</t[hd]>", r_html)]
+                if cells:
+                    md_rows.append("| " + " | ".join(cells) + " |")
+                    if r_idx == 0:
+                        md_rows.append("| " + " | ".join(["---"] * len(cells)) + " |")
+            return ("\n" + "\n".join(md_rows) + "\n") if md_rows else " "
+        cleaned = re.sub(r"(?is)<table[^>]*>(.*?)</table>", _table_to_md, cleaned)
         cleaned = re.sub(r"(?s)<[^>]+>", " ", cleaned)
-        text = html.unescape(re.sub(r"\s+", " ", cleaned)).strip()[:max_chars]
+        lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in html.unescape(cleaned).splitlines()]
+        text = "\n".join(ln for ln in lines if ln).strip()[:max_chars]
         injection = self._check_prompt_injection(text)
         return {
             "ok": True,
@@ -1340,6 +1356,7 @@ class LiveX402MicroServiceServer:
                 "has_og_title": has_og,
                 "json_ld_blocks": json_ld_count,
                 "plain_text_chars": plain_text_chars,
+                "ssr_text_to_html_ratio": round(plain_text_chars / max(1, len(html_head)), 4),
                 "bot_visible_words": bot_visible_words,
                 "spa_empty_warning": spa_empty_warning,
                 "semantic_html": {
@@ -1374,7 +1391,14 @@ class LiveX402MicroServiceServer:
                     if re.search(rf"User-agent:\s*{bot}[\s\S]{{0,120}}Disallow:\s*/\s*$", txt, re.I | re.M):
                         blocked_bots.append(bot)
                 score += 20 if not blocked_bots else 5
-                checks["robots_txt"] = {"present": True, "blocked_ai_bots": blocked_bots}
+                search_ret_blocked = [b for b in ("OAI-SearchBot", "PerplexityBot", "Bingbot") if b in blocked_bots]
+                train_blocked = [b for b in ("GPTBot", "ClaudeBot", "Google-Extended") if b in blocked_bots]
+                checks["robots_txt"] = {
+                    "present": True,
+                    "blocked_ai_bots": blocked_bots,
+                    "search_retrieval_blocked": search_ret_blocked,
+                    "training_blocked": train_blocked,
+                }
                 if blocked_bots:
                     recommendations.append(f"Unblock AI search crawlers in robots.txt: {', '.join(blocked_bots)}.")
             else:
@@ -1485,6 +1509,20 @@ class LiveX402MicroServiceServer:
             "User-agent: PerplexityBot\nAllow: /\n\n"
             f"Sitemap: {origin}/sitemap.xml\n"
         )
+        generated_robots_search_only = (
+            "User-agent: *\nAllow: /\n\n"
+            "# Allow live AI search & citation retrieval bots\n"
+            "User-agent: OAI-SearchBot\nAllow: /\n\n"
+            "User-agent: ChatGPT-User\nAllow: /\n\n"
+            "User-agent: PerplexityBot\nAllow: /\n\n"
+            "User-agent: Perplexity-User\nAllow: /\n\n"
+            "User-agent: Bingbot\nAllow: /\n\n"
+            "# Opt out of bulk model training crawlers\n"
+            "User-agent: GPTBot\nDisallow: /\n\n"
+            "User-agent: ClaudeBot\nDisallow: /\n\n"
+            "User-agent: Google-Extended\nDisallow: /\n\n"
+            f"Sitemap: {origin}/sitemap.xml\n"
+        )
         generated_json_ld = json.dumps({
             "@context": "https://schema.org",
             "@type": "WebSite",
@@ -1527,6 +1565,7 @@ class LiveX402MicroServiceServer:
             "generated_fixes": {
                 "llms_txt": generated_llms,
                 "robots_txt": generated_robots,
+                "robots_txt_search_only": generated_robots_search_only,
                 "json_ld": generated_json_ld,
                 "stack_install_hint": ai_brand_summary["stack_install_hint"],
             },
@@ -2148,6 +2187,8 @@ class LiveX402MicroServiceServer:
         candidates = search_res.get("results") or []
         documents: List[Dict[str, Any]] = []
         blocked_urls: List[Dict[str, str]] = []
+        seen_hashes: set = set()
+        dedup_skipped = 0
         for item in candidates:
             if len(documents) >= max_results:
                 break
@@ -2156,6 +2197,11 @@ class LiveX402MicroServiceServer:
                 continue
             fetched = self._safe_fetch_markdown(u, max_chars=max_chars_per_doc)
             if fetched.get("safe_for_rag") and fetched.get("markdown"):
+                norm_hash = hashlib.sha256(re.sub(r"\s+", " ", fetched["markdown"]).strip().lower().encode("utf-8", errors="ignore")).hexdigest()
+                if norm_hash in seen_hashes:
+                    dedup_skipped += 1
+                    continue
+                seen_hashes.add(norm_hash)
                 documents.append(
                     {
                         "title": fetched.get("title") or item.get("title") or u,
@@ -2168,11 +2214,19 @@ class LiveX402MicroServiceServer:
                 )
             else:
                 blocked_urls.append({"url": u, "reason": str(fetched.get("blocked_reason") or "unsafe_or_empty")})
+        conflicts_or_caveats: List[str] = []
+        if len(documents) >= 2:
+            pct_sets = [set(re.findall(r"\b\d+(?:\.\d+)?%", d["markdown"])) for d in documents]
+            all_pcts = set().union(*pct_sets) if pct_sets else set()
+            if len(all_pcts) >= 2 and len([s for s in pct_sets if s]) >= 2:
+                conflicts_or_caveats.append(f"Multiple distinct percentage figures reported across sources: {', '.join(sorted(all_pcts)[:6])}. Verify cohort/time-window alignment.")
         return {
             "ok": True,
             "query": q,
             "search_candidates_found": len(candidates),
             "clean_documents_count": len(documents),
+            "dedup_skipped_count": dedup_skipped,
+            "conflicts_or_caveats": conflicts_or_caveats,
             "quarantined_count": len(blocked_urls),
             "quarantined_urls": blocked_urls,
             "documents": documents,
@@ -5103,8 +5157,16 @@ function checkPartner(){
         free_tools = [
             {
                 "name": "get_gateway_catalog",
-                "description": "FREE ($0) — List all Genesis Sovereign x402 endpoints, USDC prices on Base L2, and quickstart usage without payment.",
-                "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+                "description": "FREE ($0) — List Genesis Sovereign x402 endpoints, USDC prices on Base L2, and quickstart usage. Pass optional `intent` & `max_price_usd` to filter and avoid context bloat.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "intent": {"type": "string", "description": "Optional intent filter (e.g. aeo, security, wallet, markdown, research)"},
+                        "max_price_usd": {"type": "number", "description": "Optional max USDC price filter"},
+                        "limit": {"type": "integer", "description": "Max endpoints to return when filtering"},
+                    },
+                    "additionalProperties": False,
+                },
                 "annotations": {
                     "title": "Free Gateway Catalog ($0)",
                     "readOnlyHint": True,
@@ -5328,7 +5390,13 @@ function checkPartner(){
                 },
             }
         if method == "tools/list":
-            return {"jsonrpc": "2.0", "id": rpc_id, "result": {"tools": _build_mcp_tools()}}
+            all_tools = _build_mcp_tools()
+            intent_q = str(params.get("intent") or "").strip().lower()
+            if intent_q:
+                terms = [w for w in intent_q.split() if len(w) >= 2]
+                filtered = [t for t in all_tools if t["name"].startswith("free_") or t["name"] == "get_gateway_catalog" or any(w in (t["name"] + " " + t.get("description", "")).lower() for w in terms)]
+                return {"jsonrpc": "2.0", "id": rpc_id, "result": {"tools": filtered}}
+            return {"jsonrpc": "2.0", "id": rpc_id, "result": {"tools": all_tools}}
         if method == "tools/call":
             tool_name = str(params.get("name", ""))
             args = params.get("arguments") or {}
@@ -5372,6 +5440,36 @@ function checkPartner(){
                         "isError": False,
                         "content": [{"type": "text", "text": json.dumps(catalog_payload)}],
                         "structuredContent": catalog_payload,
+                    },
+                }
+            if tool_name == "free_discover_tools":
+                intent_q = str((args or {}).get("intent") or "").strip().lower()
+                max_p = float((args or {}).get("max_price_usd", 0.05) or 0.05)
+                lim = min(15, max(1, int((args or {}).get("limit", 5) or 5)))
+                terms = [w for w in intent_q.split() if len(w) >= 2]
+                matches = []
+                for ep, meta in endpoint_specs.items():
+                    if float(meta["price"]) > max_p:
+                        continue
+                    hay = f"{ep} {meta['summary']} {meta['description']}".lower()
+                    score_m = sum(1 for w in terms if w in hay) if terms else 1
+                    if score_m > 0:
+                        matches.append((score_m, -float(meta["price"]), {
+                            "tool": ep.strip("/").replace("/", "_").replace("-", "_"),
+                            "endpoint": ep,
+                            "price_usdc": float(meta["price"]),
+                            "summary": meta["summary"],
+                            "inputSchema": meta["schema"],
+                        }))
+                matches.sort(key=lambda x: (-x[0], -x[1]))
+                disc_out = {"intent": intent_q, "max_price_usd": max_p, "count": len(matches[:lim]), "tools": [m[2] for m in matches[:lim]]}
+                return {
+                    "jsonrpc": "2.0",
+                    "id": rpc_id,
+                    "result": {
+                        "isError": False,
+                        "content": [{"type": "text", "text": json.dumps(disc_out)}],
+                        "structuredContent": disc_out,
                     },
                 }
             if tool_name == "free_base_gas_pulse":
