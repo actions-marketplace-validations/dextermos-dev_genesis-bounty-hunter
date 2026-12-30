@@ -1937,6 +1937,43 @@ class TestLiveX402MicroServiceServer(unittest.TestCase):
             self.assertEqual(aeo["checks"]["robots_txt"]["search_retrieval_blocked"], [])
             self.assertIn("robots_txt_search_only", aeo["generated_fixes"])
 
+    def test_39_idempotency_conflict_409_on_payload_or_endpoint_mismatch(self):
+        first = self.server.handle_request(
+            "/api/v1/x402/ping",
+            {"echo": "alpha"},
+            allow_free_trial=True,
+            idempotency_key="idem-conflict-test-1",
+        )
+        self.assertEqual(first["status"], 200)
+        self.assertNotIn("idempotent_replay", first)
+
+        replay = self.server.handle_request(
+            "/api/v1/x402/ping",
+            {"echo": "alpha"},
+            allow_free_trial=True,
+            idempotency_key="idem-conflict-test-1",
+        )
+        self.assertEqual(replay["status"], 200)
+        self.assertTrue(replay.get("idempotent_replay"))
+
+        mismatch_payload = self.server.handle_request(
+            "/api/v1/x402/ping",
+            {"echo": "beta"},
+            allow_free_trial=True,
+            idempotency_key="idem-conflict-test-1",
+        )
+        self.assertEqual(mismatch_payload["status"], 409)
+        self.assertEqual(mismatch_payload["error"], "idempotency_key_conflict")
+
+        mismatch_endpoint = self.server.handle_request(
+            "/api/v1/market/dex-quote",
+            {"echo": "alpha"},
+            allow_free_trial=True,
+            idempotency_key="idem-conflict-test-1",
+        )
+        self.assertEqual(mismatch_endpoint["status"], 409)
+        self.assertEqual(mismatch_endpoint["error"], "idempotency_key_conflict")
+
 
 if __name__ == "__main__":
     unittest.main()

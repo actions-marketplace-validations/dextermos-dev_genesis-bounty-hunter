@@ -1,196 +1,156 @@
 {
-  "updated_at": "2026-12-29T10:43:45.272253+00:00",
-  "count": 30,
+  "updated_at": "2026-12-30T00:21:18.195110+00:00",
+  "count": 24,
   "hits": [
     {
-      "repo": "ezuoju2-maker/earn-engine",
-      "number": 3,
-      "title": "\ud83c\udfaf Bounty targets (auto-tracked)",
-      "url": "https://github.com/ezuoju2-maker/earn-engine/issues/3",
-      "reward_usd": 20000.0,
-      "age_hours": 0.3,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "menglingguo418-dotcom/bounty-radar",
-      "number": 3,
-      "title": "[Bounty Radar] Rules - AI Agents Hackathon 2025",
-      "url": "https://github.com/menglingguo418-dotcom/bounty-radar/issues/3",
-      "reward_usd": 20000.0,
-      "age_hours": 0.7,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "menglingguo418-dotcom/bounty-radar",
-      "number": 2,
-      "title": "[Bounty Radar] Rules - AI Agents Hackathon 2025",
-      "url": "https://github.com/menglingguo418-dotcom/bounty-radar/issues/2",
-      "reward_usd": 20000.0,
-      "age_hours": 0.7,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "xamimran/expensify-bounty-alert",
-      "number": 58,
-      "title": "$175 | [$175] Apps - Expenses - Receipt previews appear only after SmartScanning finishes",
-      "url": "https://github.com/xamimran/expensify-bounty-alert/issues/58",
-      "reward_usd": 175.0,
-      "age_hours": 0.8,
-      "repo_idle_days": 6,
-      "comments": 0
-    },
-    {
-      "repo": "firecrawl/firecrawl",
-      "number": 6791,
-      "title": "[Bounty Proposal $100] TypeScript example: extract job listings from a careers page into structured JSON",
-      "url": "https://github.com/firecrawl/firecrawl/issues/6791",
+      "repo": "gundarev/BountyScout",
+      "number": 21,
+      "title": "\ud83c\udfaf Bounty Alert: 13 New Opportunityies found",
+      "url": "https://github.com/gundarev/BountyScout/issues/21",
       "reward_usd": 100.0,
-      "age_hours": 0.2,
-      "repo_idle_days": 1,
+      "age_hours": 0.1,
+      "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "coder/registry",
-      "number": 1390,
-      "title": "[Bounty Proposal] Registry module: Qwen Code CLI \u2014 US$90",
-      "url": "https://github.com/coder/registry/issues/1390",
-      "reward_usd": 90.0,
-      "age_hours": 0.8,
+      "repo": "urllib3/urllib3",
+      "number": 5543,
+      "title": "Yield the first complete line before waiting for more non-chunked response data",
+      "url": "https://github.com/urllib3/urllib3/issues/5543",
+      "reward_usd": 100.0,
+      "age_hours": 1.0,
       "repo_idle_days": 0,
-      "comments": 1
+      "comments": 0
     },
     {
-      "repo": "screenpipe/screenpipe",
-      "number": 8287,
-      "title": "[Bounty Proposal] Example pipe: daily digest to Feishu \u2014 US$75",
-      "url": "https://github.com/screenpipe/screenpipe/issues/8287",
+      "repo": "superplanehq/superplane",
+      "number": 10481,
+      "title": "[Bounty Proposal][Docs] Indonesian (id) integration bounties guide (docs/contributing/bounties.id.md) \u2014 US$75",
+      "url": "https://github.com/superplanehq/superplane/issues/10481",
       "reward_usd": 75.0,
-      "age_hours": 0.8,
+      "age_hours": 0.0,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "cxlinux-ai/cx-distro",
+      "number": 134,
+      "title": "Collection validation silently drops packages when a YAML field is repeated",
+      "url": "https://github.com/cxlinux-ai/cx-distro/issues/134",
+      "reward_usd": 25.0,
+      "age_hours": 0.9,
+      "repo_idle_days": 5,
+      "comments": 0
+    },
+    {
+      "repo": "cxlinux-ai/cx-distro",
+      "number": 133,
+      "title": "ecosystem_install accepts npm ranges such as 4.x and 22.0 as version pins",
+      "url": "https://github.com/cxlinux-ai/cx-distro/issues/133",
+      "reward_usd": 25.0,
+      "age_hours": 0.9,
+      "repo_idle_days": 5,
+      "comments": 0
+    },
+    {
+      "repo": "bad-antics/lateralus-lang",
+      "number": 3375,
+      "title": "[bounty] Python port \u2014 daily snowpack and melt calculator",
+      "url": "https://github.com/bad-antics/lateralus-lang/issues/3375",
+      "reward_usd": 25.0,
+      "age_hours": 1.2,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "HCTDIP/corps-jobs",
+      "number": 311,
+      "title": "Railway \u8d4f\u91d1\uff1a\u6709 3 \u6761\u503c\u5f97\u62a2",
+      "url": "https://github.com/HCTDIP/corps-jobs/issues/311",
+      "reward_usd": 10.0,
+      "age_hours": 0.4,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "g1ddy/crawler-command-interface",
+      "number": 364,
+      "title": "Ratings: Replay-Aware Top-10 Crawler Leaderboard (Positions, Levels & Bounties)",
+      "url": "https://github.com/g1ddy/crawler-command-interface/issues/364",
+      "reward_usd": 0.0,
+      "age_hours": 0.0,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "BadswormWorkspace/Workspace",
+      "number": 84,
+      "title": "Scrap Arena: write the rewards and rubble numbers the owner left open",
+      "url": "https://github.com/BadswormWorkspace/Workspace/issues/84",
+      "reward_usd": 0.0,
+      "age_hours": 0.1,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "stxtxm/bitbrawler",
+      "number": 2149,
+      "title": "chore: Fix essence net negative -1.14/run, balance idle economy",
+      "url": "https://github.com/stxtxm/bitbrawler/issues/2149",
+      "reward_usd": 0.0,
+      "age_hours": 0.2,
+      "repo_idle_days": 0,
+      "comments": 0
+    },
+    {
+      "repo": "wraith-protocol/contracts",
+      "number": 356,
+      "title": "Security report ready \u2014 security@usewraith.xyz undeliverable (no MX), please enable PVR or confirm working private contact",
+      "url": "https://github.com/wraith-protocol/contracts/issues/356",
+      "reward_usd": 0.0,
+      "age_hours": 1.1,
       "repo_idle_days": 3,
       "comments": 0
     },
     {
-      "repo": "gundarev/BountyScout",
-      "number": 3,
-      "title": "\ud83c\udfaf Bounty Alert: 14 New Opportunityies found",
-      "url": "https://github.com/gundarev/BountyScout/issues/3",
-      "reward_usd": 60.0,
-      "age_hours": 0.6,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "triggerdotdev/examples",
-      "number": 181,
-      "title": "[Bounty Proposal] Example: scheduled digest to Feishu group bot \u2014 US$60",
-      "url": "https://github.com/triggerdotdev/examples/issues/181",
-      "reward_usd": 60.0,
-      "age_hours": 0.8,
+      "repo": "worknenjoy/gitpay",
+      "number": 1734,
+      "title": "[Feature] Nano (XNO) payment provider for bounties and payouts",
+      "url": "https://github.com/worknenjoy/gitpay/issues/1734",
+      "reward_usd": 0.0,
+      "age_hours": 1.2,
       "repo_idle_days": 12,
       "comments": 0
     },
     {
-      "repo": "bilalsatti12/youtube",
-      "number": 43,
-      "title": "Compare two saved growth snapshots without connecting to GitHub",
-      "url": "https://github.com/bilalsatti12/youtube/issues/43",
+      "repo": "Conflux-Chain/bug-bounty-program",
+      "number": 28,
+      "title": "Request: trusted reporter allowlist for private vulnerability reporting (@Hishashi27)",
+      "url": "https://github.com/Conflux-Chain/bug-bounty-program/issues/28",
       "reward_usd": 0.0,
-      "age_hours": 0.3,
+      "age_hours": 1.2,
+      "repo_idle_days": 1,
+      "comments": 0
+    },
+    {
+      "repo": "dagimhaile1627-ux/project-management-excel",
+      "number": 28,
+      "title": "\ud83d\udccb Weekly Triage Preparation - 2026-12-29",
+      "url": "https://github.com/dagimhaile1627-ux/project-management-excel/issues/28",
+      "reward_usd": 0.0,
+      "age_hours": 3.3,
       "repo_idle_days": 0,
       "comments": 0
     },
     {
-      "repo": "bilalsatti12/youtube",
-      "number": 42,
-      "title": "Add a shareable JSON summary to the local installation doctor",
-      "url": "https://github.com/bilalsatti12/youtube/issues/42",
+      "repo": "lucianowxc/quizzes",
+      "number": 13,
+      "title": "[Quiz] suco congelado saquinhos",
+      "url": "https://github.com/lucianowxc/quizzes/issues/13",
       "reward_usd": 0.0,
-      "age_hours": 0.3,
+      "age_hours": 7.0,
       "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "bilalsatti12/youtube",
-      "number": 41,
-      "title": "Preserve moderation flags when a comment appears twice in an analysis",
-      "url": "https://github.com/bilalsatti12/youtube/issues/41",
-      "reward_usd": 0.0,
-      "age_hours": 0.3,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "bilalsatti12/youtube",
-      "number": 40,
-      "title": "Reject impossible citation dates instead of silently changing them",
-      "url": "https://github.com/bilalsatti12/youtube/issues/40",
-      "reward_usd": 0.0,
-      "age_hours": 0.3,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "bilalsatti12/youtube",
-      "number": 39,
-      "title": "Keep the first and second completed video milestones in chronological order",
-      "url": "https://github.com/bilalsatti12/youtube/issues/39",
-      "reward_usd": 0.0,
-      "age_hours": 0.3,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "bilalsatti12/youtube",
-      "number": 38,
-      "title": "Report invalid channel configuration with field-specific errors",
-      "url": "https://github.com/bilalsatti12/youtube/issues/38",
-      "reward_usd": 0.0,
-      "age_hours": 0.3,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "bilalsatti12/youtube",
-      "number": 37,
-      "title": "Prevent overlapping SRT cues in dense Shorts captions",
-      "url": "https://github.com/bilalsatti12/youtube/issues/37",
-      "reward_usd": 0.0,
-      "age_hours": 0.3,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "bilalsatti12/youtube",
-      "number": 36,
-      "title": "Avoid suggesting the same Short twice when scene windows converge",
-      "url": "https://github.com/bilalsatti12/youtube/issues/36",
-      "reward_usd": 0.0,
-      "age_hours": 0.3,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "cantrip-rs/cantrip-rs",
-      "number": 5109,
-      "title": "Cards: mana rocks and activated abilities (17)",
-      "url": "https://github.com/cantrip-rs/cantrip-rs/issues/5109",
-      "reward_usd": 0.0,
-      "age_hours": 0.5,
-      "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "LootJunkieAzza/NVForever",
-      "number": 10699,
-      "title": "[Feature] Extender priority board: remaining partial, review, and stub commands ranked by real-mod usage",
-      "url": "https://github.com/LootJunkieAzza/NVForever/issues/10699",
-      "reward_usd": 0.0,
-      "age_hours": 0.6,
-      "repo_idle_days": 0,
-      "comments": 0
+      "comments": 1
     },
     {
       "repo": "SAKANA12138/AI-Paper-Daily-Agent",
@@ -198,18 +158,8 @@
       "title": "\ud83d\udc8e \u9876\u7ea7 AI \u8bba\u6587\u65e5\u62a5 (2026-12-29)",
       "url": "https://github.com/SAKANA12138/AI-Paper-Daily-Agent/issues/163",
       "reward_usd": 0.0,
-      "age_hours": 6.0,
+      "age_hours": 19.6,
       "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "LSPosed/LSPosed",
-      "number": 3082,
-      "title": "Lsposed 2.2.3 (7989 and later) crashes while Enable Screenshot module is enabled (Mi Note 10 / 10 Pro, tucana)",
-      "url": "https://github.com/LSPosed/LSPosed/issues/3082",
-      "reward_usd": 0.0,
-      "age_hours": 9.6,
-      "repo_idle_days": 10,
       "comments": 0
     },
     {
@@ -218,7 +168,7 @@
       "title": "\ud83d\udc8e WHR deep value on the 1 week chart \u2014 87% below fair value",
       "url": "https://github.com/Bas-de-G/stock_rsi_screener/issues/1617",
       "reward_usd": 0.0,
-      "age_hours": 15.5,
+      "age_hours": 29.1,
       "repo_idle_days": 0,
       "comments": 0
     },
@@ -228,7 +178,7 @@
       "title": "Design radar 2026-12-28",
       "url": "https://github.com/fergo5002/design-director/issues/23",
       "reward_usd": 0.0,
-      "age_hours": 16.8,
+      "age_hours": 30.5,
       "repo_idle_days": 3,
       "comments": 0
     },
@@ -238,18 +188,8 @@
       "title": "New map ideas for Farm Friends 2 \u2014 destinations, activities and open questions",
       "url": "https://github.com/lczpln/farm-friends-2/issues/878",
       "reward_usd": 0.0,
-      "age_hours": 18.1,
+      "age_hours": 31.8,
       "repo_idle_days": 0,
-      "comments": 0
-    },
-    {
-      "repo": "ifonlob/Algora",
-      "number": 171,
-      "title": "chore(backend): estudiar y planificar migraci\u00f3n a Spring Boot 4 (v1.3+)",
-      "url": "https://github.com/ifonlob/Algora/issues/171",
-      "reward_usd": 0.0,
-      "age_hours": 21.7,
-      "repo_idle_days": 5,
       "comments": 0
     },
     {
@@ -258,7 +198,7 @@
       "title": "[Crust DeFAI bounty] DEFAI-06: Read-only DeFAI MCP and independent conformance (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/816",
       "reward_usd": 0.0,
-      "age_hours": 57.7,
+      "age_hours": 71.3,
       "repo_idle_days": 0,
       "comments": 20
     },
@@ -268,7 +208,7 @@
       "title": "[Crust DeFAI bounty] DEFAI-04: LP accounting and reward distribution (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/814",
       "reward_usd": 0.0,
-      "age_hours": 57.7,
+      "age_hours": 71.3,
       "repo_idle_days": 0,
       "comments": 20
     },
@@ -278,7 +218,7 @@
       "title": "[Crust DeFAI bounty] DEFAI-03: Raydium and Orca farm discovery and provenance (0.25 SOL)",
       "url": "https://github.com/Solizardking/Crust/issues/813",
       "reward_usd": 0.0,
-      "age_hours": 57.7,
+      "age_hours": 71.3,
       "repo_idle_days": 0,
       "comments": 20
     },
@@ -288,7 +228,7 @@
       "title": "\ud83e\ude99 [Web3] [BOUNTY $7.47274e+51] paraspell/xcm-tools#2915 \u2014 [",
       "url": "https://github.com/alfrexo95/bounty-bot/issues/144",
       "reward_usd": 0.0,
-      "age_hours": 105.8,
+      "age_hours": 119.4,
       "repo_idle_days": 0,
       "comments": 1
     },
@@ -298,9 +238,9 @@
       "title": "[Bounty][Round 2] Close one core PR #2 limit (optimizer speedup, u128, or duplicate accounts) (0.25 SOL)",
       "url": "https://github.com/Solizardking/crust-svm/issues/7",
       "reward_usd": 0.0,
-      "age_hours": 127.6,
-      "repo_idle_days": 4,
-      "comments": 9
+      "age_hours": 141.2,
+      "repo_idle_days": 5,
+      "comments": 10
     }
   ]
 }
